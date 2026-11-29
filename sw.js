@@ -1,4 +1,4 @@
-const CACHE = 'sevenstore-v13-free-fire'
+const CACHE = 'sevenstore-v14-wallet-feedback'
 self.addEventListener('install', () => { self.skipWaiting() })
 self.addEventListener('activate', (e) => {
   e.waitUntil((async () => {
