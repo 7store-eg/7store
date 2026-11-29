@@ -1,4 +1,4 @@
-const CACHE = 'sevenstore-v12-mobile-admin'
+const CACHE = 'sevenstore-v13-free-fire'
 self.addEventListener('install', () => { self.skipWaiting() })
 self.addEventListener('activate', (e) => {
   e.waitUntil((async () => {
