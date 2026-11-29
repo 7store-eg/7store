@@ -34,10 +34,11 @@
     <link rel="apple-touch-icon" href="./icons/icon-192.png" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="7 Store" />
-  <link rel="icon" type="image/svg+xml" href="/7store/logo.svg"/>  <script type="module" crossorigin src="/7store/assets/index-BLlhZBXy.js"></script>
+  <link rel="icon" type="image/svg+xml" href="/7store/logo.svg"/>  <script type="module" crossorigin src="/7store/assets/index-R4fqe0IL.js"></script>
   <link rel="stylesheet" crossorigin href="/7store/assets/index-0f862NOc.css">
 </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><main id="boot-screen" style="min-height:100vh;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:18px;background:#101b31;color:#fff;text-align:center;padding:28px;font:18px/1.8 system-ui,sans-serif"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="92" height="92" role="img" aria-label="7 Store"><rect width="512" height="512" rx="120" fill="#101b31"/><path d="M116 111h280v73L244 402H137l160-211H116z" fill="#13c6ad"/><path d="M302 246h76l-37 59h-80z" fill="#fff"/></svg><strong dir="ltr" style="font-size:28px">7 Store</strong><p id="boot-status" role="status" style="margin:0;color:#bed4df">بنجهز المتجر ليك…</p><button id="boot-retry" type="button" hidden onclick="location.reload()" style="padding:12px 22px;border:1px solid #409c90;background:#087d6c;color:white;border-radius:12px;font:inherit;cursor:pointer">حاول تاني</button><noscript>فعّل JavaScript علشان تفتح المتجر وتعمل طلب.</noscript></main></div>
+    <script>window.setTimeout(function(){var s=document.getElementById('boot-status'),b=document.getElementById('boot-retry');if(s)s.textContent='التحميل واخد وقت. اتأكد من الاتصال، ومتحوّلش أي مبلغ قبل ما صفحة طلبك تفتح.';if(b)b.hidden=false},12000)</script>
   </body>
 </html>
