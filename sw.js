@@ -1,4 +1,4 @@
-const CACHE = 'sevenstore-v11-invoice-push-live'
+const CACHE = 'sevenstore-v12-mobile-admin'
 self.addEventListener('install', () => { self.skipWaiting() })
 self.addEventListener('activate', (e) => {
   e.waitUntil((async () => {
