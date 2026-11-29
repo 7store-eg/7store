@@ -1,7 +1,7 @@
 {
   "name": "7 Store — شحن الألعاب",
   "short_name": "7 Store",
-  "description": "اشحن شدات بجبي وجواهر فري فاير وأكثر بسرعة وأمان.",
+  "description": "اشحن شدات ببجي وجواهر فري فاير وأكثر بسرعة وأمان.",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "./",
@@ -10,8 +10,24 @@
   "background_color": "#f4f6f8",
   "theme_color": "#0f172a",
   "icons": [
-    { "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "./icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
-  ]
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "id": "./"
 }
