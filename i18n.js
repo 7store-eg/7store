@@ -111,9 +111,15 @@
       if (m && META_AR != null) { m.setAttribute('content', META_AR); META_AR = null }
     }
   }
+  function css() {
+    if (document.getElementById('sv-en-css')) return
+    var st = document.createElement('style'); st.id = 'sv-en-css'
+    st.textContent = 'html.sv-en body,html.sv-en body *:not(svg):not(svg *){direction:ltr}html.sv-en [data-sv-noi18n]{direction:ltr}html.sv-en .card,html.sv-en p,html.sv-en .callout,html.sv-en label,html.sv-en h1,html.sv-en h2,html.sv-en h3{text-align:start}html.sv-en .product-step>input{text-align:left}'
+    document.head.appendChild(st)
+  }
   function applyDir() {
     var h = document.documentElement
-    if (lang === 'en') { h.setAttribute('lang', 'en'); h.setAttribute('dir', 'ltr'); h.classList.add('sv-en') }
+    if (lang === 'en') { h.setAttribute('lang', 'en'); h.setAttribute('dir', 'ltr'); h.classList.add('sv-en'); if (document.head) css(); else document.addEventListener('DOMContentLoaded', css) }
     else { h.setAttribute('lang', 'ar'); h.setAttribute('dir', 'rtl'); h.classList.remove('sv-en') }
   }
   var busy = false
