@@ -16,3 +16,10 @@
 .gold-game.selected{background:#f9c92c;border-color:#f9c92c;color:#191409}
 .gold-game.selected small{color:#5a4a12}
 @media(max-width:560px){.gold-games{grid-template-columns:repeat(3,1fr);gap:8px}.gold-game{padding:10px 4px}.gold-game .gg-icon,.gold-game .gg-img{width:42px;height:42px}.gold-game b{font-size:12.5px}.gold-game small{display:none}}
+
+.gold-shop .gold-order,.gold-shop .gold-section-title,.gold-shop .gold-packages{display:none!important}
+.gold-shop{grid-template-columns:minmax(0,1fr)!important}
+a.gold-game{text-decoration:none;color:inherit}
+.product-back{display:inline-flex;align-items:center;gap:6px;margin-top:18px;padding:10px 18px;border:1px solid #947124;border-radius:12px;color:#ffde64;background:#1a1608;font-weight:800;font-size:14px;text-decoration:none;direction:rtl}
+.product-gameimg{width:92px;height:92px;flex-shrink:0;object-fit:cover;border-radius:22px;border:3px solid #2d2411;outline:1px solid #947124}
+@media(max-width:700px){.product-gameimg{width:64px;height:64px;border-radius:16px}}
