@@ -329,22 +329,39 @@
     cTx.textContent = text
     setSt('المساعد بيتكلم...', 'talk')
     text = String(text).replace(/https?:\/\/\S+/g, '').replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/gu, '')
-    if (voice) {
-      return new Promise(function (res) {
-        try {
-          speechSynthesis.cancel()
-          var u = new SpeechSynthesisUtterance(text); u.voice = voice; u.lang = voice.lang
-          var done = false; function fin() { if (!done) { done = true; res() } }
-          u.onend = u.onerror = fin; setTimeout(fin, 30000)
-          speechSynthesis.speak(u)
-        } catch (e) { res() }
-      })
+    var fx = fixedKey(text)
+    if (fx) {
+      return fetch('/7store/voice/' + fx + '.mp3').then(function (r) { if (!r.ok) throw 0; return r.blob() }).then(function (b) { if (alive(c)) return playBlob(c, b) }).catch(function () { return sayLive(c, text) })
     }
+    return sayLive(c, text)
+  }
+  function fixedKey(t) {
+    t = String(t).replace(/\s+/g, ' ').trim()
+    if (t.indexOf('هحولك لصاحب الشركة') > -1) return 'xfer'
+    if (t.indexOf('أنا المساعد الذكي. أقدر أساعدك') > -1) return 'greet'
+    if (t.indexOf('صاحب الشركة مش متاح') > -1) return 'busy'
+    if (t.indexOf('شكراً لاتصالك بسفن ستور') > -1) return 'bye'
+    if (t === 'لسه معايا؟') return 'still'
+    if (t.indexOf('ماسمعتش كويس') === 0) return 'again'
+    return ''
+  }
+  function browserSay(text) {
+    return new Promise(function (res) {
+      try {
+        speechSynthesis.cancel()
+        var u = new SpeechSynthesisUtterance(text); u.voice = voice; u.lang = voice.lang
+        var done = false; function fin() { if (!done) { done = true; res() } }
+        u.onend = u.onerror = fin; setTimeout(fin, 30000)
+        speechSynthesis.speak(u)
+      } catch (e) { res() }
+    })
+  }
+  function sayLive(c, text) {
     var cs = chunks(text), p = Promise.resolve(), next = cs.length ? fetchTts(cs[0]).catch(function () { return null }) : null
     cs.forEach(function (_, i) {
       var cur = next
       next = i + 1 < cs.length ? fetchTts(cs[i + 1]).catch(function () { return null }) : null
-      p = p.then(function () { return cur }).then(function (b) { if (b && alive(c)) return playBlob(c, b) })
+      p = p.then(function () { return cur }).then(function (b) { if (b && alive(c)) return playBlob(c, b); if (!b && voice && alive(c)) return browserSay(cs[i]) })
     })
     return p
   }
