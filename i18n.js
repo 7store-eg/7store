@@ -26,7 +26,7 @@
   function load(cb) {
     if (D) return cb()
     var s = document.createElement('script')
-    s.src = base + 'i18n-dict.js?v=2'
+    s.src = base + 'i18n-dict.js?v=3'
     s.onload = function () {
       D = window.__SV_EN || {}
       keys = Object.keys(D).filter(function (k) { return k.length >= 12 }).sort(function (a, b) { return b.length - a.length })
@@ -38,7 +38,7 @@
   function post(o) {
     o = o.replace(/ج\.م/g, 'EGP')
     if (/\d/.test(o) && /[\u0600-\u06FF]/.test(o)) {
-      o = o.replace(/بونص/g, 'Bonus').replace(/جوهرة|جواهر/g, 'Gems').replace(/كريستال/g, 'Crystals').replace(/روبوكس/g, 'Robux')
+      o = o.replace(/بونص/g, 'Bonus').replace(/جوهرة|جواهر/g, 'Gems').replace(/كريستال/g, 'Crystals').replace(/روبوكس/g, 'Robux').replace(/(\d+) كوين/g, '$1 Coins')
       o = o.replace(/(\d{1,2}:\d{2})\s*م/g, '$1 PM').replace(/(\d{1,2}:\d{2})\s*ص/g, '$1 AM')
       Object.keys(MONTHS).forEach(function (m) { o = o.split(m).join(MONTHS[m]) })
       o = o.replace(/،/g, ',')
