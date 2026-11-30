@@ -1,4 +1,4 @@
-const CACHE = 'sevenstore-v41-games'
+const CACHE = 'sevenstore-v42-signup'
 self.addEventListener('install', () => { self.skipWaiting() })
 self.addEventListener('activate', (e) => {
   e.waitUntil((async () => {
