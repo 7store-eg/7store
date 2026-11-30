@@ -5,8 +5,8 @@
   var base=p.indexOf('/7store')===0?'/7store/':'/'
   if(p.replace(/index\.html$/,'')!==base&&p!==base.slice(0,-1))return
   var ver='2.0.2',size=''
-  fetch(base+'app/version.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){ver=v.version;size=(v.size/1048576).toFixed(1);var m=document.getElementById('sv-app-meta');if(m)m.textContent=txt()}).catch(function(){})
-  function txt(){return 'الإصدار '+ver+(size?' • '+size+' ميجا':'')+' • أندرويد'}
+  fetch(base+'app/version.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){ver=v.version;size=Math.round(v.size/1024);var m=document.getElementById('sv-app-meta');if(m)m.textContent=txt()}).catch(function(){})
+  function txt(){return 'الإصدار '+ver+(size?' • '+size+' ك.ب':'')+' • أندرويد'}
   function build(){
     var s=document.createElement('section');s.id='sv-app-dl';s.dir='rtl'
     s.style.cssText='margin:28px auto;max-width:960px;padding:0 14px;font-family:inherit'

@@ -23,5 +23,5 @@ a.back{display:block;text-align:center;color:#f5c04a;margin-top:18px}
 <li>لو ظهرت رسالة منع، اضغط «الإعدادات» وفعّل «السماح بالتثبيت من هذا المصدر» (المصادر غير المعروفة).</li>
 <li>ارجع واضغط «تثبيت» ثم افتح التطبيق.</li></ol></div>
 <a class="back" href="../">العودة للمتجر</a></div>
-<script>fetch('version.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){document.getElementById('meta').textContent='الإصدار '+v.version+' • الحجم '+(v.size/1048576).toFixed(1)+' ميجا • أندرويد'}).catch(function(){})</script>
+<script>fetch('version.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){document.getElementById('meta').textContent='الإصدار '+v.version+' • الحجم '+Math.round(v.size/1024)+' ك.ب • أندرويد'}).catch(function(){})</script>
 </body></html>
