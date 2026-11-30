@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>سجل المكالمات - 7 Store</title>
+<style>
+body{margin:0;background:#0b0904;color:#f4ead2;font:15px/1.7 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:14px}
+h1{color:#ffe49a;font-size:20px;margin:6px 0 12px}h2{color:#f3c75a;font-size:16px;margin:18px 0 8px}
+.c{background:#15110a;border:1px solid #3b2f12;border-radius:14px;padding:12px;margin:10px 0}
+.m{color:#b8a77a;font-size:12px}.b{display:inline-block;border-radius:999px;padding:1px 10px;font-size:12px;margin-inline-end:4px;background:#2a2108;color:#f3c75a}
+.b.h{background:#12351f;color:#7ee2a0}.b.o{background:#3a1515;color:#ff9a9a}
+details summary{cursor:pointer;color:#f3c75a;margin-top:6px}pre{white-space:pre-wrap;font:13px/1.6 inherit;font-family:inherit;margin:6px 0 0;color:#d8c9a0}
+</style></head><body>
+<h1>سجل المكالمات</h1><div id="o" class="m">جاري التحميل...</div>
+<script>
+(function(){
+var FN='https://sqwwcgvtpbmhsksyrtol.supabase.co/functions/v1/support-chat?action=call_log_get',KEY='sb_publishable_zg1pd7on5tF3nU_rcrrZLA_uqDp_1oZ'
+var k=new URLSearchParams(location.search).get('k')||localStorage.getItem('sv_log_k')||''
+var o=document.getElementById('o')
+function esc(t){return String(t==null?'':t).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
+if(!k){o.textContent='اللينك ناقص. افتحه من رسالة تيليجرام.';return}
+fetch(FN,{method:'POST',headers:{'Content-Type':'application/json',apikey:KEY,Authorization:'Bearer '+KEY},body:JSON.stringify({k:k})}).then(function(r){return r.json().then(function(j){j._s=r.status;return j})}).then(function(d){
+  if(d._s!==200){o.textContent='اللينك مش صحيح.';return}
+  try{localStorage.setItem('sv_log_k',k);history.replaceState(null,'',location.pathname)}catch(e){}
+  var h=''
+  if(d.callbacks&&d.callbacks.length){h+='<h2>طلبات اتصال راجع</h2>';d.callbacks.forEach(function(x){h+='<div class="c"><b dir="ltr">'+esc(x.contact)+'</b><div class="m">'+esc(new Date(x.created_at).toLocaleString('ar-EG'))+'</div></div>'})}
+  h+='<h2>المكالمات ('+d.calls.length+')</h2>'
+  d.calls.forEach(function(x){
+    var out={human:'<span class="b h">اتحولت لصاحب الشركة</span>',owner_unavailable:'<span class="b o">صاحب الشركة مردش</span>',ai:'<span class="b">مع المساعد</span>'}[x.outcome]||'<span class="b">'+esc(x.outcome)+'</span>'
+    h+='<div class="c">'+out+(x.rating?'<span class="b">'+'★'.repeat(x.rating)+'</span>':'')+'<span class="m">'+esc(x.duration_s)+' ثانية · '+esc(new Date(x.created_at).toLocaleString('ar-EG'))+'</span>'+(x.transcript?'<details><summary>المحادثة</summary><pre>'+esc(x.transcript)+'</pre></details>':'')+'</div>'
+  })
+  o.innerHTML=h
+}).catch(function(){o.textContent='حصلت مشكلة في التحميل.'})
+})()
+</script></body></html>

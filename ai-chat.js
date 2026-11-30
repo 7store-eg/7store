@@ -53,6 +53,7 @@
     '@keyframes svr{0%{box-shadow:0 0 0 0 rgba(243,199,90,.5)}100%{box-shadow:0 0 0 34px rgba(243,199,90,0)}}' +
     '.svc-name{font-size:20px;font-weight:800;color:#ffe49a}.svc-ai{display:inline-block;margin-top:4px;padding:2px 12px;border-radius:999px;border:1px solid #8c6b27;color:#e8d9ae;font-size:12px}' +
     '.svc-st{margin-top:14px;font-size:17px;min-height:30px}.svc-tx{margin:10px auto 0;max-width:340px;font-size:14px;color:#b8a77a;min-height:64px}' +
+    '#sv-call.ended>.svm,#sv-call.ended>.svb{display:none}#sv-call .sve{display:none}#sv-call.ended .sve{display:block;margin:auto;padding:0 24px;text-align:center}.sve h3{margin:0 0 10px;color:#ffe49a;font-size:20px}.sve .st{font-size:34px;letter-spacing:6px;cursor:pointer;direction:ltr;margin:6px 0 12px}.sve .st span{opacity:.35;transition:.15s}.sve .st span.on{opacity:1;color:#f3c75a}.sve input{width:100%;max-width:280px;padding:12px;border-radius:12px;border:1px solid #6b5420;background:#15110a;color:#f4ead2;font-size:16px;text-align:center;direction:ltr;margin:6px 0}.sve button{border:0;border-radius:999px;padding:11px 26px;font:700 15px inherit;font-family:inherit;margin:6px 4px;cursor:pointer;background:linear-gradient(145deg,#f3c75a,#b5811c);color:#1a1405}.sve .sec{background:transparent;color:#cdbb8a;border:1px solid #5a4a22}.sve p{color:#b8a77a;font-size:13px;margin:4px 0}' +
     '.svc-hint{font-size:12px;color:#8f7f58;max-width:300px;margin:0 auto}' +
     '.svc-row{display:flex;gap:22px;justify-content:center;align-items:flex-start;margin-top:10px}' +
     '.svc-b{width:64px;height:64px;border-radius:50%;border:0;color:#fff;font-size:26px;cursor:pointer;display:grid;place-items:center;padding:0}' +
@@ -275,7 +276,31 @@
   var c2 = el('div', 'svc-col'); c2.appendChild(bEnd); c2.appendChild(el('span', 'svc-lb', 'إنهاء'))
   var cRow = el('div', 'svc-row'); cRow.appendChild(c1); cRow.appendChild(c2)
   var cBot = el('div'); cBot.appendChild(cRow); cBot.appendChild(cHint)
-  cv.appendChild(cTop); cv.appendChild(cMid); cv.appendChild(cBot)
+  cMid.className = 'svm'; cBot.className = 'svb'
+  var cEnd = el('div', 'sve')
+  var eT = el('h3', '', 'المكالمة خلصت'); var eP = el('p', '', 'قيّم المكالمة:')
+  var eStars = el('div', 'st'); var starEls = []
+  for (var si = 1; si <= 5; si++) (function (n) { var sp = el('span', '', '★'); sp.onclick = function () { rateCall(n) }; starEls.push(sp); eStars.appendChild(sp) })(si)
+  var eCb = el('div'); eCb.style.display = 'none'
+  var eCbP = el('p', '', 'سيب رقمك وهنبلّغ صاحب الشركة يتصل بيك:')
+  var eIn = el('input'); eIn.type = 'tel'; eIn.placeholder = '01xxxxxxxxx'; eIn.maxLength = 14; eIn.setAttribute('inputmode', 'tel')
+  var eSend = el('button', '', 'ابعت الرقم'); var eMsg = el('p', '')
+  eCb.appendChild(eCbP); eCb.appendChild(eIn); eCb.appendChild(el('br')); eCb.appendChild(eSend); eCb.appendChild(eMsg)
+  var eClose = el('button', 'sec', 'تمام'); eClose.onclick = function () { cv.classList.remove('on', 'ended') }
+  cEnd.appendChild(eT); cEnd.appendChild(eP); cEnd.appendChild(eStars); cEnd.appendChild(eCb); cEnd.appendChild(eClose)
+  cv.appendChild(cTop); cv.appendChild(cMid); cv.appendChild(cBot); cv.appendChild(cEnd)
+  var lastLogId = ''
+  function rateCall(n) {
+    starEls.forEach(function (x, i) { x.className = i < n ? 'on' : '' })
+    eP.textContent = 'شكراً على تقييمك 🙏'
+    if (lastLogId) api('call_rate', { id: lastLogId, rating: n })
+  }
+  eSend.onclick = function () {
+    var v = eIn.value.replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d) }).replace(/\D/g, '')
+    if (!/^01[0-25]\d{8}$/.test(v)) { eMsg.textContent = 'اكتب رقم موبايل مصري صح (11 رقم).'; return }
+    eSend.disabled = true
+    api('callback', { phone: v, note: 'من شاشة نهاية المكالمة' }).then(function (r) { eMsg.textContent = r && r.ok ? 'وصل رقمك. صاحب الشركة هيراجع ويتواصل لو أمكن (من غير وعد بميعاد).' : 'حصلت مشكلة، جرّب كلّمنا على واتساب.'; eSend.disabled = false }).catch(function () { eMsg.textContent = 'حصلت مشكلة، جرّب كلّمنا على واتساب.'; eSend.disabled = false })
+  }
   function mountCall() { document.body.appendChild(cv) }
   if (document.body) mountCall(); else document.addEventListener('DOMContentLoaded', mountCall)
 
@@ -417,11 +442,24 @@
     try { c.remote && (c.remote.srcObject = null) } catch (e) {}
     clearInterval(c.timer)
   }
-  function endCall(announce) {
+  function endCall(announce, opts) {
     var c = call; if (!c) return
     if (c.callId) api('call_end', { id: c.callId })
-    cleanup(c); call = null; cv.classList.remove('on')
-    if (announce) addMsg('sys', announce)
+    cleanup(c); call = null
+    var dur = Math.round((Date.now() - (c.t0 || Date.now())) / 1000)
+    var turns = c.msgs.filter(function (m) { return m.role === 'user' }).length
+    if (turns >= 1 || c.connected || c.cb) {
+      lastLogId = ''
+      var tr = c.msgs.map(function (m) { return { r: m.role === 'user' ? 'u' : 'a', t: m.content } })
+      api('call_log', { transcript: tr, duration: dur, transferred: !!c.wasXfer, outcome: c.connected ? 'human' : (c.cb ? 'owner_unavailable' : 'ai'), sid: c.callId || c.lastId || '' }).then(function (r) { if (r && r.id) lastLogId = r.id }).catch(function () {})
+      eT.textContent = announce || 'المكالمة خلصت'
+      eP.textContent = 'قيّم المكالمة:'; starEls.forEach(function (x) { x.className = '' })
+      eCb.style.display = c.cb ? 'block' : 'none'; eMsg.textContent = ''
+      cv.classList.add('ended')
+    } else {
+      cv.classList.remove('on')
+      if (announce) addMsg('sys', announce)
+    }
   }
   bEnd.onclick = function () { endCall() }
   bX.onclick = function () {
@@ -433,7 +471,8 @@
     if (call || !CALL_OK) return
     if (Date.now() - lastCall < 15000) return
     lastCall = Date.now()
-    var c = { on: true, msgs: [], audio: new Audio(), human: false }
+    var c = { on: true, msgs: [], audio: new Audio(), human: false, t0: Date.now() }
+    cv.classList.remove('ended')
     call = c
     cv.classList.add('on'); cTx.textContent = ''; setSt('بنرن...', 'ring')
     try { c.ctx = new (window.AudioContext || window.webkitAudioContext)(); if (c.ctx.resume) c.ctx.resume() } catch (e) { endCall('الميكروفون أو الصوت مش شغال على جهازك.'); return }
@@ -447,7 +486,7 @@
         if (!alive(c)) return
         return say(c, 'أهلاً بيك في سفن ستور، أنا المساعد الذكي. أقدر أساعدك إزاي؟ ولو عايز تكلم صاحب الشركة قولي حوّلني.')
       }).then(function () { return loop(c) })
-    }).catch(function () { if (alive(c)) endCall('محتاج تسمح للميكروفون عشان تتصل بالصوت.') })
+    }).catch(function () { if (alive(c)) endCall('الميكروفون مقفول. افتح إعدادات الموقع (أيقونة القفل جنب اللينك) واختار الميكروفون: سماح، وبعدها جرب تاني. لو لسه مش شغال اكتب لنا في الشات.') })
   }
 
   function loop(c) {
@@ -502,7 +541,7 @@
     })
   }
   function transfer(c, callId) {
-    c.callId = callId; c.human = true
+    c.callId = callId; c.human = true; c.wasXfer = true
     setSt('بنرن على صاحب الشركة... استنى', 'ring')
     var ringIv = setInterval(function () { if (alive(c) && !c.connected) ringTone(c, 3) }, 3500)
     ringTone(c, 3)
@@ -510,7 +549,7 @@
       clearInterval(ringIv)
       if (!alive(c)) return
       try { c.pc && c.pc.close() } catch (e) {}
-      c.pc = null; c.human = false; c.connected = false
+      c.pc = null; c.human = false; c.connected = false; c.cb = true; eIn.value = ''
       api('call_end', { id: callId }); c.callId = ''
       addMsg('assistant', 'صاحب الشركة مش متاح دلوقتي. اتسجّل بلاغك وهو هيراجعه بنفسه.', [{ label: 'كلّم الدعم على واتساب', href: SUPPORT }])
       say(c, msg || 'صاحب الشركة مش متاح دلوقتي. سجلت بلاغك وهو هيراجعه بنفسه. تحب أساعدك في حاجة تانية؟').then(function () { return loop(c) })
