@@ -1,4 +1,4 @@
-const CACHE = 'sevenstore-v16-payment-proof'
+const CACHE = 'sevenstore-v17-social'
 self.addEventListener('install', () => { self.skipWaiting() })
 self.addEventListener('activate', (e) => {
   e.waitUntil((async () => {
