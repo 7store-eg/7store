@@ -1,4 +1,4 @@
-const CACHE = 'sevenstore-v43-delete'
+const CACHE = 'sevenstore-v44-stats'
 self.addEventListener('install', () => { self.skipWaiting() })
 self.addEventListener('activate', (e) => {
   e.waitUntil((async () => {
