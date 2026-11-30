@@ -1,0 +1,23 @@
+name: Mirror canonical site to Surge
+on:
+  push:
+    branches: [gh-pages]
+  workflow_dispatch:
+concurrency:
+  group: surge-production
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: python3 scripts/build-surge.py
+      - run: npx --yes surge@0.58.1 _surge 7store.surge.sh
+        env:
+          SURGE_TOKEN: ${{ secrets.SURGE_TOKEN }}
+          CI: 'true'
