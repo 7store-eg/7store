@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>مكالمة عميل - 7 Store</title>
+<style>
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(ellipse at top,#3a2a0a 0,#100d07 55%,#050505 100%);color:#f4ead2;font:17px/1.8 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:center;padding:24px}
+.av{width:96px;height:96px;border-radius:50%;background:linear-gradient(145deg,#f3c75a,#b5811c);color:#1a1405;display:grid;place-items:center;font-size:44px;font-weight:900}
+.av.ring{animation:r 1.2s infinite}@keyframes r{0%{box-shadow:0 0 0 0 rgba(243,199,90,.55)}100%{box-shadow:0 0 0 34px rgba(243,199,90,0)}}
+button{border:0;border-radius:999px;padding:14px 34px;font:700 18px inherit;font-family:inherit;cursor:pointer}
+#ans{background:#2e9e4f;color:#fff;display:none}#end{background:#c62828;color:#fff;display:none}
+.s{color:#b8a77a;font-size:14px;max-width:340px}
+</style></head><body>
+<div class="av" id="av">7</div>
+<div id="t" style="font-size:20px;font-weight:800;color:#ffe49a">مكالمة عميل</div>
+<div id="st" class="s">بنتأكد من المكالمة...</div>
+<div id="sum" class="s"></div>
+<button id="ans">📞 رد على العميل</button>
+<button id="end">إنهاء المكالمة</button>
+<audio id="ra" autoplay playsinline></audio>
+<script>
+(function(){
+var SB='https://sqwwcgvtpbmhsksyrtol.supabase.co',KEY='sb_publishable_zg1pd7on5tF3nU_rcrrZLA_uqDp_1oZ',FN=SB+'/functions/v1/support-chat'
+var q=new URLSearchParams(location.search),id=q.get('c')||'',k=q.get('k')||''
+var st=document.getElementById('st'),av=document.getElementById('av'),ans=document.getElementById('ans'),endb=document.getElementById('end'),sum=document.getElementById('sum'),ra=document.getElementById('ra')
+function api(a,b){return fetch(FN+'?action='+a,{method:'POST',headers:{'Content-Type':'application/json',apikey:KEY,Authorization:'Bearer '+KEY},body:JSON.stringify(b||{})}).then(function(r){return r.json().then(function(j){j._s=r.status;return j})})}
+function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
+var pc=null,stream=null,offer=null,done=false,timer=null
+function stop(msg){done=true;clearInterval(timer);try{pc&&pc.close()}catch(e){}try{stream&&stream.getTracks().forEach(function(t){t.stop()})}catch(e){}av.className='av';ans.style.display='none';endb.style.display='none';st.textContent=msg}
+function poll(){
+  if(done||pc)return
+  api('call_get',{id:id,k:k}).then(function(d){
+    if(d._s===403){stop('اللينك ده مش صحيح.');return}
+    if(d._s===404){stop('المكالمة دي خلصت أو انتهت. (اللينك صالح 15 دقيقة بس)');return}
+    if(d.summary)sum.textContent='موضوع العميل: '+d.summary
+    if(d.status==='ringing'&&d.offer){offer=d.offer;av.className='av ring';st.textContent='العميل بيرن عليك دلوقتي';ans.style.display='inline-block'}
+    else if(/ended/.test(d.status||'')){stop('العميل قفل المكالمة.');return}
+    else if(d.status==='answered'){stop('المكالمة اتردّ عليها خلاص.');return}
+    else{st.textContent='مستني العميل...'}
+    setTimeout(poll,2000)
+  }).catch(function(){setTimeout(poll,3000)})
+}
+ans.onclick=function(){
+  ans.style.display='none';st.textContent='بنوصّل...';av.className='av'
+  navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}}).then(function(s){
+    stream=s
+    return api('ice')
+  }).then(function(d){
+    pc=new RTCPeerConnection({iceServers:(d&&d.iceServers)||[{urls:'stun:stun.l.google.com:19302'}]})
+    stream.getTracks().forEach(function(t){pc.addTrack(t,stream)})
+    pc.ontrack=function(e){ra.srcObject=e.streams[0];var p=ra.play();if(p&&p.catch)p.catch(function(){})}
+    pc.onconnectionstatechange=function(){
+      if(pc.connectionState==='connected'){var t0=Date.now();endb.style.display='inline-block';timer=setInterval(function(){var s=Math.floor((Date.now()-t0)/1000);st.textContent='متصل بالعميل '+('0'+Math.floor(s/60)).slice(-2)+':'+('0'+s%60).slice(-2)},1000);av.className='av ring'}
+      else if(pc.connectionState==='failed'||pc.connectionState==='disconnected'||pc.connectionState==='closed'){stop('المكالمة خلصت أو الاتصال فشل (ممكن شبكة العميل مش بتسمح بالاتصال المباشر).')}
+    }
+    return pc.setRemoteDescription({type:'offer',sdp:offer}).then(function(){return pc.createAnswer()}).then(function(a){return pc.setLocalDescription(a)}).then(function(){
+      return new Promise(function(res){if(pc.iceGatheringState==='complete')return res();var t=setTimeout(res,5000);pc.addEventListener('icegatheringstatechange',function(){if(pc.iceGatheringState==='complete'){clearTimeout(t);res()}})})
+    }).then(function(){return api('call_answer',{id:id,k:k,answer:pc.localDescription.sdp})}).then(function(r){
+      if(!r.ok){stop('المكالمة مبقتش متاحة (العميل ممكن يكون قفل).');return}
+      st.textContent='بنوصّل بالعميل...'
+      setTimeout(function(){if(!done&&pc&&pc.connectionState!=='connected')stop('ماقدرناش نوصّل الصوت. جرب كلّم العميل على واتساب.')},25000)
+    })
+  }).catch(function(){stop('محتاج تسمح للميكروفون وتفتح اللينك تاني.')})
+}
+endb.onclick=function(){api('call_end',{id:id,k:k});stop('المكالمة خلصت.')}
+if(!id||!k){stop('اللينك ناقص.')}else poll()
+})()
+</script></body></html>

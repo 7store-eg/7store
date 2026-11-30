@@ -46,6 +46,19 @@
     '.sv-note{font-size:11px;color:#8f7f58;text-align:center;padding:0 10px 6px}' +
     '.sv-typing{display:inline-flex;gap:4px}.sv-typing i{width:6px;height:6px;border-radius:50%;background:#c79a33;animation:svb 1s infinite}.sv-typing i:nth-child(2){animation-delay:.15s}.sv-typing i:nth-child(3){animation-delay:.3s}' +
     '@keyframes svb{0%,80%,100%{opacity:.25}40%{opacity:1}}@keyframes svp{50%{opacity:.6}}' +
+    '#sv-call{position:fixed;inset:0;z-index:10000;display:none;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(28px + env(safe-area-inset-top,0px)) 20px calc(28px + env(safe-area-inset-bottom,0px));background:radial-gradient(ellipse at top,#3a2a0a 0,#100d07 55%,#050505 100%);color:#f4ead2;font:16px/1.7 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;direction:rtl;text-align:center}' +
+    '#sv-call.on{display:flex}' +
+    '.svc-av{width:112px;height:112px;border-radius:50%;background:linear-gradient(145deg,#f3c75a,#b5811c);color:#1a1405;display:grid;place-items:center;font-size:52px;font-weight:900;margin:18px auto 12px;box-shadow:0 0 0 8px rgba(243,199,90,.12)}' +
+    '.svc-av.talk{animation:svr 1.1s infinite}.svc-av.ring{animation:svr 1.6s infinite}' +
+    '@keyframes svr{0%{box-shadow:0 0 0 0 rgba(243,199,90,.5)}100%{box-shadow:0 0 0 34px rgba(243,199,90,0)}}' +
+    '.svc-name{font-size:20px;font-weight:800;color:#ffe49a}.svc-ai{display:inline-block;margin-top:4px;padding:2px 12px;border-radius:999px;border:1px solid #8c6b27;color:#e8d9ae;font-size:12px}' +
+    '.svc-st{margin-top:14px;font-size:17px;min-height:30px}.svc-tx{margin:10px auto 0;max-width:340px;font-size:14px;color:#b8a77a;min-height:64px}' +
+    '.svc-hint{font-size:12px;color:#8f7f58;max-width:300px;margin:0 auto}' +
+    '.svc-row{display:flex;gap:22px;justify-content:center;align-items:flex-start;margin-top:10px}' +
+    '.svc-b{width:64px;height:64px;border-radius:50%;border:0;color:#fff;font-size:26px;cursor:pointer;display:grid;place-items:center;padding:0}' +
+    '.svc-b.end{background:#c62828}.svc-b.xfer{background:#241c0c;border:1px solid #8c6b27;color:#ffe49a;font-size:22px}' +
+    '.svc-lb{display:block;font-size:12px;color:#b8a77a;margin-top:6px;width:80px}' +
+    '.svc-col{display:flex;flex-direction:column;align-items:center}' +
     '@media (min-width:700px){#sv-ai-fab{bottom:24px}#sv-ai{bottom:90px}}'
   var st = document.createElement('style')
   st.textContent = css
@@ -61,9 +74,10 @@
   var head = el('div', 'sv-h')
   var logo = el('div', 'sv-logo', '7')
   var ttl = el('div', 'sv-t'); ttl.appendChild(el('b', '', 'مساعد 7 Store')); ttl.appendChild(el('span', '', 'ذكاء اصطناعي · بيرد بالصوت والكتابة'))
+  var btnCall = el('button', 'sv-ib', '📞'); btnCall.title = 'اتصل بنا'; btnCall.setAttribute('aria-label', 'اتصل بنا (مكالمة صوتية)')
   var btnSpk = el('button', 'sv-ib', '🔊'); btnSpk.title = 'قراءة الردود بصوت'; btnSpk.setAttribute('aria-label', 'قراءة الردود بصوت')
   var btnClose = el('button', 'sv-ib', '✕'); btnClose.setAttribute('aria-label', 'إغلاق')
-  head.appendChild(logo); head.appendChild(ttl); head.appendChild(btnSpk); head.appendChild(btnClose)
+  head.appendChild(logo); head.appendChild(ttl); head.appendChild(btnCall); head.appendChild(btnSpk); head.appendChild(btnClose)
   var body = el('div', 'sv-b'); body.setAttribute('aria-live', 'polite')
   var chips = el('div', 'sv-chips')
   var note = el('div', 'sv-note', 'ماتبعتش كلمة سر أو كود تأكيد أو بيانات كارت لأي حد.')
@@ -136,11 +150,11 @@
   }
   function typing() { var m = el('div', 'sv-m bot'); var t = el('span', 'sv-typing'); t.appendChild(el('i')); t.appendChild(el('i')); t.appendChild(el('i')); m.appendChild(t); body.appendChild(m); scroll(); return m }
 
-  var QUICK = ['اطلب إزاي؟', 'طرق الدفع', 'أسعار ببجي', 'أسعار فري فاير', 'تتبع طلبي', 'عندي مشكلة في طلبي']
+  var QUICK = ['📞 اتصل بنا', 'اطلب إزاي؟', 'طرق الدفع', 'أسعار ببجي', 'أسعار فري فاير', 'تتبع طلبي', 'عندي مشكلة في طلبي']
   function showChips(show) {
     chips.innerHTML = ''
     if (!show) return
-    QUICK.forEach(function (q) { var c = el('button', 'sv-chip', q); c.onclick = function () { send(q) }; chips.appendChild(c) })
+    QUICK.forEach(function (q) { var c = el('button', 'sv-chip', q); c.onclick = function () { if (q.indexOf('📞') === 0) startCall(); else send(q) }; chips.appendChild(c) })
   }
 
   function greet() {
@@ -243,6 +257,285 @@
       try { r.start(); btnMic.classList.add('rec') } catch (e) { recognizing = null; viaWhisper() }
     } else viaWhisper()
   }
+
+
+  // ================= مكالمة صوتية =================
+  var CALL_OK = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder && (window.AudioContext || window.webkitAudioContext))
+  if (!CALL_OK) btnCall.style.display = 'none'
+  var cv = el('div'); cv.id = 'sv-call'
+  var cAv = el('div', 'svc-av', '7')
+  var cName = el('div', 'svc-name', 'مساعد 7 Store'); var cAi = el('div', 'svc-ai', '🤖 مساعد ذكاء اصطناعي، مش إنسان')
+  var cTop = el('div'); cTop.appendChild(cAv); cTop.appendChild(cName); cTop.appendChild(cAi)
+  var cSt = el('div', 'svc-st'); var cTx = el('div', 'svc-tx')
+  var cMid = el('div'); cMid.appendChild(cSt); cMid.appendChild(cTx)
+  var cHint = el('div', 'svc-hint', 'اتكلم عادي وسيبه يرد. لو عايز تكلم عبده (صاحب المتجر) اضغط "كلّم عبده" أو قول "حوّلني لعبده". المكالمة من غير رقم تليفون.')
+  var bEnd = el('button', 'svc-b end', '✕'); bEnd.setAttribute('aria-label', 'إنهاء المكالمة')
+  var bX = el('button', 'svc-b xfer', '👤'); bX.setAttribute('aria-label', 'كلّم عبده')
+  var c1 = el('div', 'svc-col'); c1.appendChild(bX); c1.appendChild(el('span', 'svc-lb', 'كلّم عبده'))
+  var c2 = el('div', 'svc-col'); c2.appendChild(bEnd); c2.appendChild(el('span', 'svc-lb', 'إنهاء'))
+  var cRow = el('div', 'svc-row'); cRow.appendChild(c1); cRow.appendChild(c2)
+  var cBot = el('div'); cBot.appendChild(cRow); cBot.appendChild(cHint)
+  cv.appendChild(cTop); cv.appendChild(cMid); cv.appendChild(cBot)
+  function mountCall() { document.body.appendChild(cv) }
+  if (document.body) mountCall(); else document.addEventListener('DOMContentLoaded', mountCall)
+
+  var call = null, lastCall = 0
+  function setSt(t, cls) { cSt.textContent = t; cAv.className = 'svc-av' + (cls ? ' ' + cls : '') }
+  function api(action, body) {
+    return fetch(FN + '?action=' + action, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: KEY, Authorization: 'Bearer ' + KEY }, body: JSON.stringify(body || {}) }).then(function (r) { return r.json() })
+  }
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms) }) }
+  function alive(c) { return call === c && c.on }
+
+  // نغمة الرنين
+  function ringTone(c, secs) {
+    return new Promise(function (res) {
+      try {
+        var t0 = c.ctx.currentTime
+        for (var i = 0; i < secs; i += 3) {
+          [0, 0.45].forEach(function (d) {
+            var o = c.ctx.createOscillator(), g = c.ctx.createGain()
+            o.frequency.value = 425; o.connect(g); g.connect(c.ctx.destination)
+            g.gain.setValueAtTime(0.0001, t0 + i + d); g.gain.exponentialRampToValueAtTime(0.18, t0 + i + d + 0.03); g.gain.setValueAtTime(0.18, t0 + i + d + 0.35); g.gain.exponentialRampToValueAtTime(0.0001, t0 + i + d + 0.4)
+            o.start(t0 + i + d); o.stop(t0 + i + d + 0.45)
+          })
+        }
+      } catch (e) {}
+      setTimeout(res, secs * 1000)
+    })
+  }
+
+  // تشغيل الصوت: صوت المتصفح العربي لو موجود، غير كده صوت السيرفر (mp3)
+  function chunks(text) {
+    var out = [], parts = String(text).replace(/\s+/g, ' ').split(/(?<=[.!؟?،,:\n])\s*/)
+    var cur = ''
+    parts.forEach(function (p) { if ((cur + ' ' + p).length > 170) { if (cur) out.push(cur); cur = p } else cur = (cur + ' ' + p).trim() })
+    if (cur) out.push(cur)
+    return out.filter(function (x) { return x.trim() })
+  }
+  function fetchTts(t) {
+    return fetch(FN + '?action=tts', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: KEY, Authorization: 'Bearer ' + KEY }, body: JSON.stringify({ text: t }) })
+      .then(function (r) { if (!r.ok) throw new Error('tts'); return r.blob() })
+  }
+  function playBlob(c, blob) {
+    return new Promise(function (res) {
+      var a = c.audio, url = URL.createObjectURL(blob)
+      a.onended = a.onerror = function () { URL.revokeObjectURL(url); res() }
+      a.src = url
+      var pr = a.play(); if (pr && pr.catch) pr.catch(function () { res() })
+    })
+  }
+  function say(c, text) {
+    cTx.textContent = text
+    setSt('المساعد بيتكلم...', 'talk')
+    text = String(text).replace(/https?:\/\/\S+/g, '').replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/gu, '')
+    if (voice) {
+      return new Promise(function (res) {
+        try {
+          speechSynthesis.cancel()
+          var u = new SpeechSynthesisUtterance(text); u.voice = voice; u.lang = voice.lang
+          var done = false; function fin() { if (!done) { done = true; res() } }
+          u.onend = u.onerror = fin; setTimeout(fin, 30000)
+          speechSynthesis.speak(u)
+        } catch (e) { res() }
+      })
+    }
+    var cs = chunks(text), p = Promise.resolve(), next = cs.length ? fetchTts(cs[0]).catch(function () { return null }) : null
+    cs.forEach(function (_, i) {
+      var cur = next
+      next = i + 1 < cs.length ? fetchTts(cs[i + 1]).catch(function () { return null }) : null
+      p = p.then(function () { return cur }).then(function (b) { if (b && alive(c)) return playBlob(c, b) })
+    })
+    return p
+  }
+
+  // الاستماع: تسجيل لحد ما العميل يسكت، وبعدين تفريغ بـ Whisper
+  function listen(c) {
+    return new Promise(function (resolve) {
+      setSt('بسمعك... اتكلم', 'ring')
+      var rec, chunksArr = [], speech = false, t0 = Date.now(), lastVoice = 0, floor = null, calib = []
+      var mime = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg'].filter(function (m) { return MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m) })[0] || ''
+      try { rec = mime ? new MediaRecorder(c.stream, { mimeType: mime }) : new MediaRecorder(c.stream) } catch (e) { resolve(null); return }
+      rec.ondataavailable = function (e) { if (e.data && e.data.size) chunksArr.push(e.data) }
+      var finished = false
+      function finish(hadSpeech) {
+        if (finished) return; finished = true; clearInterval(iv)
+        rec.onstop = function () {
+          if (!hadSpeech) { resolve({ silent: true }); return }
+          resolve({ blob: new Blob(chunksArr, { type: (rec.mimeType || mime || 'audio/webm') }) })
+        }
+        try { rec.stop() } catch (e) { resolve(null) }
+      }
+      var buf = new Uint8Array(c.an.fftSize)
+      var iv = setInterval(function () {
+        if (!alive(c) || c.wantX) { finish(false); return }
+        c.an.getByteTimeDomainData(buf)
+        var s = 0; for (var i = 0; i < buf.length; i++) { var v = (buf[i] - 128) / 128; s += v * v }
+        var rms = Math.sqrt(s / buf.length), now = Date.now()
+        if (floor === null) { calib.push(rms); if (now - t0 > 500) { floor = calib.reduce(function (a, b) { return a + b }, 0) / calib.length } return }
+        var th = Math.max(0.025, floor * 3)
+        if (rms > th) { speech = true; lastVoice = now; setSt('سامعك...', 'ring') }
+        if (speech && now - lastVoice > 1300) finish(true)
+        else if (speech && now - t0 > 14000) finish(true)
+        else if (!speech && now - t0 > 15000) finish(false)
+      }, 60)
+      rec.start()
+    })
+  }
+  function stt(blob) {
+    return fetch(FN + '?action=stt', { method: 'POST', headers: { 'Content-Type': blob.type.split(';')[0] || 'audio/webm', apikey: KEY, Authorization: 'Bearer ' + KEY }, body: blob }).then(function (r) { return r.json() }).then(function (d) { return d && d.text ? String(d.text).trim() : '' }).catch(function () { return '' })
+  }
+  function ask(c, text) {
+    c.msgs.push({ role: 'user', content: text.slice(0, 400) })
+    return fetch(FN, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: KEY, Authorization: 'Bearer ' + KEY }, body: JSON.stringify({ voice: true, messages: c.msgs.slice(-10) }) }).then(function (r) { return r.json() }).catch(function () { return null })
+  }
+
+  function cleanup(c) {
+    c.on = false
+    try { c.stream && c.stream.getTracks().forEach(function (t) { t.stop() }) } catch (e) {}
+    try { c.pc && c.pc.close() } catch (e) {}
+    try { c.ctx && c.ctx.close() } catch (e) {}
+    try { speechSynthesis.cancel() } catch (e) {}
+    try { c.audio.pause(); c.audio.src = '' } catch (e) {}
+    try { c.remote && (c.remote.srcObject = null) } catch (e) {}
+    clearInterval(c.timer)
+  }
+  function endCall(announce) {
+    var c = call; if (!c) return
+    if (c.callId) api('call_end', { id: c.callId })
+    cleanup(c); call = null; cv.classList.remove('on')
+    if (announce) addMsg('sys', announce)
+  }
+  bEnd.onclick = function () { endCall() }
+  bX.onclick = function () {
+    var c = call; if (!c || c.human || c.busyX) return
+    c.wantX = true
+  }
+
+  function startCall() {
+    if (call || !CALL_OK) return
+    if (Date.now() - lastCall < 15000) return
+    lastCall = Date.now()
+    var c = { on: true, msgs: [], audio: new Audio(), human: false }
+    call = c
+    cv.classList.add('on'); cTx.textContent = ''; setSt('بنرن...', 'ring')
+    try { c.ctx = new (window.AudioContext || window.webkitAudioContext)(); if (c.ctx.resume) c.ctx.resume() } catch (e) { endCall('الميكروفون أو الصوت مش شغال على جهازك.'); return }
+    try { c.audio.play().catch(function () {}) } catch (e) {} // فك قفل الصوت بلمسة المستخدم
+    close()
+    navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }).then(function (stream) {
+      if (!alive(c)) { stream.getTracks().forEach(function (t) { t.stop() }); return }
+      c.stream = stream
+      var src = c.ctx.createMediaStreamSource(stream); c.an = c.ctx.createAnalyser(); c.an.fftSize = 1024; src.connect(c.an)
+      return ringTone(c, 3).then(function () {
+        if (!alive(c)) return
+        return say(c, 'أهلاً بيك في سفن ستور، أنا المساعد الذكي. أقدر أساعدك إزاي؟ ولو عايز تكلم عبده قولي حوّلني.')
+      }).then(function () { return loop(c) })
+    }).catch(function () { if (alive(c)) endCall('محتاج تسمح للميكروفون عشان تتصل بالصوت.') })
+  }
+
+  function loop(c) {
+    if (!alive(c) || c.human) return Promise.resolve()
+    var silent = 0
+    function turn() {
+      if (!alive(c) || c.human) return Promise.resolve()
+      if (c.wantX) { c.wantX = false; return handle('حوّلني لعبده لو سمحت') }
+      return listen(c).then(function (r) {
+        if (!alive(c) || c.human) return
+        if (c.wantX) { c.wantX = false; return handle('حوّلني لعبده لو سمحت') }
+        if (!r) { endCall('الاتصال خلص.'); return }
+        if (r.silent) {
+          silent++
+          if (silent >= 2) { return say(c, 'شكراً لاتصالك بسفن ستور. لو احتجت حاجة كلمنا تاني.').then(function () { endCall('المكالمة خلصت.') }) }
+          return say(c, 'لسه معايا؟').then(turn)
+        }
+        silent = 0
+        setSt('بفهم كلامك...', 'ring')
+        return stt(r.blob).then(function (text) {
+          if (!alive(c)) return
+          if (!text) return say(c, 'ماسمعتش كويس، ممكن تعيد؟').then(turn)
+          cTx.textContent = '🗣 ' + text
+          return handle(text)
+        })
+      })
+    }
+    function handle(text) {
+      c.busyX = true
+      setSt('بفكر...', 'ring')
+      return ask(c, text).then(function (d) {
+        c.busyX = false
+        if (!alive(c)) return
+        var reply = d && d.reply ? String(d.reply) : 'حصلت مشكلة صغيرة، ممكن تعيد كلامك؟'
+        c.msgs.push({ role: 'assistant', content: reply })
+        return say(c, reply).then(function () {
+          if (!alive(c)) return
+          if (d && d.transfer && d.call_id) return transfer(c, d.call_id)
+          return turn()
+        })
+      })
+    }
+    return turn()
+  }
+
+  // ---------- تحويل لعبده (WebRTC) ----------
+  function waitGather(pc) {
+    return new Promise(function (res) {
+      if (pc.iceGatheringState === 'complete') return res()
+      var t = setTimeout(res, 5000)
+      pc.addEventListener('icegatheringstatechange', function () { if (pc.iceGatheringState === 'complete') { clearTimeout(t); res() } })
+    })
+  }
+  function transfer(c, callId) {
+    c.callId = callId; c.human = true
+    setSt('بنرن على عبده... استنى', 'ring')
+    var ringIv = setInterval(function () { if (alive(c) && !c.connected) ringTone(c, 3) }, 3500)
+    ringTone(c, 3)
+    function fail(msg) {
+      clearInterval(ringIv)
+      if (!alive(c)) return
+      try { c.pc && c.pc.close() } catch (e) {}
+      c.pc = null; c.human = false; c.connected = false
+      api('call_end', { id: callId }); c.callId = ''
+      addMsg('assistant', 'عبده مش متاح دلوقتي. اتسجّل بلاغك وهو هيراجعه بنفسه.', [{ label: 'كلّم الدعم على واتساب', href: SUPPORT }])
+      say(c, msg || 'عبده مش متاح دلوقتي. سجلت بلاغك وهو هيراجعه بنفسه. تحب أساعدك في حاجة تانية؟').then(function () { return loop(c) })
+    }
+    return api('ice').then(function (d) {
+      var pc = new RTCPeerConnection({ iceServers: (d && d.iceServers) || [{ urls: 'stun:stun.l.google.com:19302' }] })
+      c.pc = pc
+      c.stream.getTracks().forEach(function (t) { pc.addTrack(t, c.stream) })
+      c.remote = new Audio(); c.remote.autoplay = true
+      pc.ontrack = function (e) { c.remote.srcObject = e.streams[0]; var p = c.remote.play(); if (p && p.catch) p.catch(function () {}) }
+      pc.onconnectionstatechange = function () {
+        if (!alive(c)) return
+        if (pc.connectionState === 'connected') {
+          clearInterval(ringIv); c.connected = true
+          cAi.textContent = '👤 متصل بعبده (صاحب المتجر)'; cName.textContent = 'عبده'
+          var t0 = Date.now(); setSt('متصل 00:00', 'talk')
+          c.timer = setInterval(function () { var s = Math.floor((Date.now() - t0) / 1000); setSt('متصل ' + ('0' + Math.floor(s / 60)).slice(-2) + ':' + ('0' + (s % 60)).slice(-2), 'talk') }, 1000)
+        } else if (c.connected && (pc.connectionState === 'failed' || pc.connectionState === 'disconnected' || pc.connectionState === 'closed')) {
+          endCall('المكالمة مع عبده خلصت.')
+        } else if (!c.connected && pc.connectionState === 'failed') {
+          fail('مقدرتش أوصّلك بعبده بالصوت من شبكتك. سجلت بلاغك وهو هيراجعه.')
+        }
+      }
+      return pc.createOffer({ offerToReceiveAudio: true }).then(function (o) { return pc.setLocalDescription(o) }).then(function () { return waitGather(pc) }).then(function () {
+        return api('call_offer', { id: callId, offer: pc.localDescription.sdp })
+      }).then(function (r) {
+        if (!r || !r.ok) { fail(); return }
+        var t0 = Date.now()
+        return (function poll() {
+          if (!alive(c) || c.connected || !c.pc) return
+          if (Date.now() - t0 > 95000) { fail(); return }
+          return api('call_poll', { id: callId }).then(function (s) {
+            if (!alive(c)) return
+            if (s && s.answer && !c.gotAnswer) { c.gotAnswer = true; return pc.setRemoteDescription({ type: 'answer', sdp: s.answer }).then(function () { return sleep(2000).then(poll) }) }
+            if (s && /ended/.test(s.status || '')) { fail(); return }
+            return sleep(2000).then(poll)
+          }).catch(function () { return sleep(2500).then(poll) })
+        })()
+      })
+    }).catch(function () { fail() })
+  }
+  btnCall.onclick = function () { startCall() }
 
   // ---------- فتح/غلق ----------
   function open() {
