@@ -65,6 +65,7 @@
   st.textContent = css
   document.head.appendChild(st)
 
+  function userTok() { try { var j = JSON.parse(localStorage.getItem('sb-sqwwcgvtpbmhsksyrtol-auth-token') || 'null'); return (j && (j.access_token || (j.currentSession && j.currentSession.access_token))) || '' } catch (e) { return '' } }
   function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e }
   var ICON_CHAT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.4A8 8 0 1 1 21 12z"/><path d="M8.5 11h7M8.5 14h4"/></svg>'
   var ICON_MIC = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>'
@@ -183,7 +184,7 @@
     fetch(FN, {
       method: 'POST', signal: ctl.signal,
       headers: { 'Content-Type': 'application/json', apikey: KEY, Authorization: 'Bearer ' + KEY },
-      body: JSON.stringify({ messages: msgs.slice(-10).map(function (m) { return { role: m.role, content: m.content } }) })
+      body: JSON.stringify({ tok: userTok(), messages: msgs.slice(-10).map(function (m) { return { role: m.role, content: m.content } }) })
     }).then(function (r) { return r.json() }).then(function (d) {
       t.remove()
       var reply = d && d.reply ? String(d.reply) : 'مش قادر أرد دلوقتي، كلّم الدعم وصاحب الشركة هيراجع.'
@@ -425,7 +426,7 @@
   }
   function ask(c, text) {
     c.msgs.push({ role: 'user', content: text.slice(0, 400) })
-    return fetch(FN, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: KEY, Authorization: 'Bearer ' + KEY }, body: JSON.stringify({ voice: true, messages: c.msgs.slice(-10) }) }).then(function (r) { return r.json() }).catch(function () { return null })
+    return fetch(FN, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: KEY, Authorization: 'Bearer ' + KEY }, body: JSON.stringify({ tok: userTok(), voice: true, messages: c.msgs.slice(-10) }) }).then(function (r) { return r.json() }).catch(function () { return null })
   }
 
   function cleanup(c) {
@@ -447,7 +448,7 @@
     if (turns >= 1 || c.connected || c.cb) {
       lastLogId = ''
       var tr = c.msgs.map(function (m) { return { r: m.role === 'user' ? 'u' : 'a', t: m.content } })
-      api('call_log', { transcript: tr, duration: dur, transferred: !!c.wasXfer, outcome: c.connected ? 'human' : (c.cb ? 'owner_unavailable' : 'ai'), sid: c.callId || c.lastId || '' }).then(function (r) { if (r && r.id) lastLogId = r.id }).catch(function () {})
+      api('call_log', { tok: userTok(), transcript: tr, duration: dur, transferred: !!c.wasXfer, outcome: c.connected ? 'human' : (c.cb ? 'owner_unavailable' : 'ai'), sid: c.callId || c.lastId || '' }).then(function (r) { if (r && r.id) lastLogId = r.id }).catch(function () {})
       eT.textContent = announce || 'المكالمة خلصت'
       eP.textContent = 'قيّم المكالمة:'; starEls.forEach(function (x) { x.className = '' })
       eCb.style.display = c.cb ? 'block' : 'none'; eMsg.textContent = ''

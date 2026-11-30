@@ -31,11 +31,12 @@ function poll(){
     if(d._s===403){stop('اللينك ده مش صحيح.');return}
     if(d._s===404){stop('المكالمة دي خلصت أو انتهت. (اللينك صالح 15 دقيقة بس)');return}
     if(d.summary)sum.textContent='موضوع العميل: '+d.summary
-    if(d.card&&!window._cd){window._cd=1;var cd=document.getElementById('card'),h='<b>كارت العميل</b>';function e(t){return String(t==null?'':t).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
-      if(d.card.phone)h+='<div dir="ltr" style="text-align:right">'+e(d.card.phone)+'</div>'
-      ;(d.card.orders||[]).forEach(function(o){h+='<div>'+e(o.ref)+' · '+e(o.game_name)+' '+e(o.package_name)+' · '+e(o.price)+' ج · '+e(o.st)+'</div>'})
-      if(d.card.note)h+='<div>📝 '+e(d.card.note)+'</div>'
-      if(!d.card.phone&&!(d.card.orders||[]).length)h+='<div>مفيش بيانات عن العميل</div>'
+    if((d.card||d.caller)&&!window._cd){window._cd=1;var cd=document.getElementById('card'),h='<b>كارت العميل</b>';function e(t){return String(t==null?'':t).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
+      if(d.caller){h+='<div><b>'+e(d.caller.name||'عميل مسجّل')+'</b>'+(d.caller.city?' · '+e(d.caller.city):'')+'</div><div dir="ltr" style="text-align:right">'+e(d.caller.email||'')+'</div>'}
+      if((d.card||{}).phone)h+='<div dir="ltr" style="text-align:right">'+e((d.card||{}).phone)+'</div>'
+      ;((d.card||{}).orders||[]).forEach(function(o){h+='<div>'+e(o.ref)+' · '+e(o.game_name)+' '+e(o.package_name)+' · '+e(o.price)+' ج · '+e(o.st)+'</div>'})
+      if((d.card||{}).note)h+='<div>📝 '+e((d.card||{}).note)+'</div>'
+      if(!d.caller&&!(d.card||{}).phone&&!((d.card||{}).orders||[]).length)h+='<div>مفيش بيانات عن العميل</div>'
       cd.innerHTML=h;cd.style.display='block'}
     if(d.status==='ringing'&&d.offer){offer=d.offer;av.className='av ring';st.textContent='العميل بيرن عليك دلوقتي';ans.style.display='inline-block'}
     else if(/ended/.test(d.status||'')){stop('العميل قفل المكالمة.');return}
