@@ -22,25 +22,19 @@
   ov.querySelector('button').onclick = function () { ov.classList.remove('on') }
 
   // زرار في قايمة الأدمن (لو لقينا لينك اللوجز نكلونه، وإلا زرار عايم)
-  var placed = false
   function place() {
-    if (placed) return
-    var a = document.querySelector('a[href*="/admin/logs"]')
-    if (a && a.parentNode) {
-      var n = a.cloneNode(true); n.removeAttribute('aria-current'); n.setAttribute('href', '#calls')
-      var walker = document.createTreeWalker(n, NodeFilter.SHOW_TEXT), tn, last
-      while ((tn = walker.nextNode())) if (tn.nodeValue.trim()) last = tn
-      if (last) last.nodeValue = '📞 كول سنتر'; else n.textContent = '📞 كول سنتر'
-      n.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); openCc() }, true)
-      a.parentNode.insertBefore(n, a.nextSibling); placed = true; return
-    }
-    if (!document.getElementById('svc-fab') && document.readyState !== 'loading' && Date.now() - t0 > 4000) {
-      var b = document.createElement('button'); b.id = 'svc-fab'; b.type = 'button'; b.textContent = '📞 كول سنتر'; b.onclick = function () { openCc() }
-      document.body.appendChild(b); placed = true
-    }
+    var a = document.querySelector('aside a[href*="/admin/logs"], [aria-label="أقسام الإدارة"] a[href*="/admin/logs"]')
+    if (!a || !a.parentNode) return
+    var old = document.getElementById('svc-fab'); if (old) old.remove()
+    if (document.getElementById('svc-nav')) return
+    var n = a.cloneNode(true)
+    n.id = 'svc-nav'; n.classList.remove('active'); n.removeAttribute('aria-current'); n.setAttribute('href','#calls')
+    n.textContent = '📞 كول سنتر'
+    n.addEventListener('click', function(e){ e.preventDefault(); e.stopPropagation(); openCc() }, true)
+    a.parentNode.insertBefore(n, a.nextSibling)
   }
-  var t0 = Date.now()
-  setInterval(place, 800)
+  new MutationObserver(place).observe(document.body,{childList:true,subtree:true})
+  place()
 
   // إشعار مكالمة داخلة
   var ring = document.createElement('div'); ring.id = 'svc-ring'; document.body.appendChild(ring)
