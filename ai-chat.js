@@ -350,11 +350,11 @@
       var pr = a.play(); if (pr && pr.catch) pr.catch(function () { res() })
     })
   }
-  function say(c, text) {
+  function say(c, text, key) {
     cTx.textContent = text
     setSt('المساعد بيتكلم...', 'talk')
     text = String(text).replace(/https?:\/\/\S+/g, '').replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/gu, '')
-    var fx = fixedKey(text)
+    var fx = key || fixedKey(text)
     if (fx) {
       return fetch('/7store/voice/' + fx + '.mp3').then(function (r) { if (!r.ok) throw 0; return r.blob() }).then(function (b) { if (alive(c)) return playBlob(c, b) }).catch(function () { return sayLive(c, text) })
     }
@@ -370,23 +370,18 @@
     if (t.indexOf('ماسمعتش كويس') === 0) return 'again'
     return ''
   }
-  function browserSay(text) {
-    return new Promise(function (res) {
-      try {
-        speechSynthesis.cancel()
-        var u = new SpeechSynthesisUtterance(text); u.voice = voice; u.lang = voice.lang
-        var done = false; function fin() { if (!done) { done = true; res() } }
-        u.onend = u.onerror = fin; setTimeout(fin, 30000)
-        speechSynthesis.speak(u)
-      } catch (e) { res() }
-    })
+  function playStatic(c, key) {
+    return fetch('/7store/voice/' + key + '.mp3').then(function (r) { if (!r.ok) throw 0; return r.blob() }).then(function (b) { if (alive(c)) return playBlob(c, b) }).catch(function () {})
   }
   function sayLive(c, text) {
     var cs = chunks(text), p = Promise.resolve(), next = cs.length ? fetchTts(cs[0]).catch(function () { return null }) : null
     cs.forEach(function (_, i) {
       var cur = next
       next = i + 1 < cs.length ? fetchTts(cs[i + 1]).catch(function () { return null }) : null
-      p = p.then(function () { return cur }).then(function (b) { if (b && alive(c)) return playBlob(c, b); if (!b && voice && alive(c)) return browserSay(cs[i]) })
+      p = p.then(function () { return cur }).then(function (b) {
+        if (b && alive(c)) return playBlob(c, b)
+        if (!b && alive(c) && !c.vw) { c.vw = true; setSt('الصوت مشغول، الرد مكتوب قدامك', 'ring'); return playStatic(c, 'wait') }
+      })
     })
     return p
   }
@@ -522,7 +517,8 @@
         if (!alive(c)) return
         var reply = d && d.reply ? String(d.reply) : 'حصلت مشكلة صغيرة، ممكن تعيد كلامك؟'
         c.msgs.push({ role: 'assistant', content: reply })
-        return say(c, reply).then(function () {
+        if (d && d.cb) { c.cb = true; eIn.value = '' }
+        return say(c, reply, d && d.voice_key).then(function () {
           if (!alive(c)) return
           if (d && d.transfer && d.call_id) return transfer(c, d.call_id)
           return turn()

@@ -6,12 +6,13 @@ body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:ce
 .av.ring{animation:r 1.2s infinite}@keyframes r{0%{box-shadow:0 0 0 0 rgba(243,199,90,.55)}100%{box-shadow:0 0 0 34px rgba(243,199,90,0)}}
 button{border:0;border-radius:999px;padding:14px 34px;font:700 18px inherit;font-family:inherit;cursor:pointer}
 #ans{background:#2e9e4f;color:#fff;display:none}#end{background:#c62828;color:#fff;display:none}
-.s{color:#b8a77a;font-size:14px;max-width:340px}
+.s{color:#b8a77a;font-size:14px;max-width:340px}.cd{display:none;text-align:right;background:#15110a;border:1px solid #3b2f12;border-radius:14px;padding:10px 14px;max-width:340px;width:100%;font-size:13px;line-height:1.7;color:#d8c9a0}.cd b{color:#f3c75a}
 </style></head><body>
 <div class="av" id="av">7</div>
 <div id="t" style="font-size:20px;font-weight:800;color:#ffe49a">مكالمة عميل</div>
 <div id="st" class="s">بنتأكد من المكالمة...</div>
 <div id="sum" class="s"></div>
+<div id="card" class="cd"></div>
 <button id="ans">📞 رد على العميل</button>
 <button id="end">إنهاء المكالمة</button>
 <audio id="ra" autoplay playsinline></audio>
@@ -30,6 +31,12 @@ function poll(){
     if(d._s===403){stop('اللينك ده مش صحيح.');return}
     if(d._s===404){stop('المكالمة دي خلصت أو انتهت. (اللينك صالح 15 دقيقة بس)');return}
     if(d.summary)sum.textContent='موضوع العميل: '+d.summary
+    if(d.card&&!window._cd){window._cd=1;var cd=document.getElementById('card'),h='<b>كارت العميل</b>';function e(t){return String(t==null?'':t).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
+      if(d.card.phone)h+='<div dir="ltr" style="text-align:right">'+e(d.card.phone)+'</div>'
+      ;(d.card.orders||[]).forEach(function(o){h+='<div>'+e(o.ref)+' · '+e(o.game_name)+' '+e(o.package_name)+' · '+e(o.price)+' ج · '+e(o.st)+'</div>'})
+      if(d.card.note)h+='<div>📝 '+e(d.card.note)+'</div>'
+      if(!d.card.phone&&!(d.card.orders||[]).length)h+='<div>مفيش بيانات عن العميل</div>'
+      cd.innerHTML=h;cd.style.display='block'}
     if(d.status==='ringing'&&d.offer){offer=d.offer;av.className='av ring';st.textContent='العميل بيرن عليك دلوقتي';ans.style.display='inline-block'}
     else if(/ended/.test(d.status||'')){stop('العميل قفل المكالمة.');return}
     else if(d.status==='answered'){stop('المكالمة اتردّ عليها خلاص.');return}
