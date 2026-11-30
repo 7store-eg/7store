@@ -266,7 +266,7 @@
   if (!CALL_OK) btnCall.style.display = 'none'
   var cv = el('div'); cv.id = 'sv-call'
   var cAv = el('div', 'svc-av', '7')
-  var cName = el('div', 'svc-name', 'مساعد 7 Store'); var cAi = el('div', 'svc-ai', '🤖 مساعد ذكاء اصطناعي، مش إنسان')
+  var cName = el('div', 'svc-name', 'مساعد سفن ستور'); var cAi = el('div', 'svc-ai', '🤖 مساعد ذكاء اصطناعي، مش إنسان')
   var cTop = el('div'); cTop.appendChild(cAv); cTop.appendChild(cName); cTop.appendChild(cAi)
   var cSt = el('div', 'svc-st'); var cTx = el('div', 'svc-tx')
   var cMid = el('div'); cMid.appendChild(cSt); cMid.appendChild(cTx)
