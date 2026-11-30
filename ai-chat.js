@@ -549,8 +549,8 @@
       try { c.pc && c.pc.close() } catch (e) {}
       c.pc = null; c.human = false; c.connected = false; c.cb = true; eIn.value = ''
       api('call_end', { id: callId }); c.callId = ''
-      addMsg('assistant', 'صاحب الشركة مش متاح دلوقتي. اتسجّل بلاغك وهو هيراجعه بنفسه.', [{ label: 'كلّم الدعم على واتساب', href: SUPPORT }])
-      say(c, msg || 'صاحب الشركة مش متاح دلوقتي. سجلت بلاغك وهو هيراجعه بنفسه. تحب أساعدك في حاجة تانية؟').then(function () { return loop(c) })
+      addMsg('assistant', 'وصّلت طلبك لصاحب الشركة وهيتواصل معاك بنفسه.', [{ label: 'كلّم الدعم على واتساب', href: SUPPORT }])
+      say(c, msg || 'وصّلت طلبك لصاحب الشركة وهيتواصل معاك بنفسه. تحب أساعدك في حاجة تانية؟').then(function () { return loop(c) })
     }
     return api('ice').then(function (d) {
       var pc = new RTCPeerConnection({ iceServers: (d && d.iceServers) || [{ urls: 'stun:stun.l.google.com:19302' }] })

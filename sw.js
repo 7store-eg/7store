@@ -1,4 +1,4 @@
-const CACHE = 'sevenstore-v44-stats'
+const CACHE = 'sevenstore-v45-owner-escalate'
 self.addEventListener('install', () => { self.skipWaiting() })
 self.addEventListener('activate', (e) => {
   e.waitUntil((async () => {
