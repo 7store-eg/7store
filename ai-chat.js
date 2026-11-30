@@ -287,7 +287,8 @@
   var eSend = el('button', '', 'ابعت الرقم'); var eMsg = el('p', '')
   eCb.appendChild(eCbP); eCb.appendChild(eIn); eCb.appendChild(el('br')); eCb.appendChild(eSend); eCb.appendChild(eMsg)
   var eClose = el('button', 'sec', 'تمام'); eClose.onclick = function () { cv.classList.remove('on', 'ended') }
-  cEnd.appendChild(eT); cEnd.appendChild(eP); cEnd.appendChild(eStars); cEnd.appendChild(eCb); cEnd.appendChild(eClose)
+  var eWa = el('a', '', 'كمّل على واتساب'); eWa.href = 'https://wa.me/201027003721'; eWa.target = '_blank'; eWa.rel = 'noopener'; eWa.style.cssText = 'display:inline-block;text-decoration:none;border-radius:999px;padding:11px 26px;margin:6px 4px;font-weight:700;font-size:15px;background:linear-gradient(145deg,#f3c75a,#b5811c);color:#1a1405'
+  cEnd.appendChild(eT); cEnd.appendChild(eP); cEnd.appendChild(eStars); cEnd.appendChild(eCb); cEnd.appendChild(eWa); cEnd.appendChild(eClose)
   cv.appendChild(cTop); cv.appendChild(cMid); cv.appendChild(cBot); cv.appendChild(cEnd)
   var lastLogId = ''
   function rateCall(n) {
