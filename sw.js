@@ -1,4 +1,4 @@
-const CACHE = 'sevenstore-v18-ai'
+const CACHE = 'sevenstore-v19-ai'
 self.addEventListener('install', () => { self.skipWaiting() })
 self.addEventListener('activate', (e) => {
   e.waitUntil((async () => {
