@@ -61,5 +61,5 @@
         if (l.id !== seen) { seen = l.id; show(l); beep() }
       }).catch(function () {})
   }
-  setInterval(poll, 6000); setTimeout(poll, 2500)
+  setInterval(poll, 10000); setTimeout(poll, 2500)
 })()
