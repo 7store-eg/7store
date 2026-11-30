@@ -4,3 +4,4 @@
 .soc-btn{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:50%;background:#0a0a0a;color:#d4af37;border:1px solid #d4af37;transition:transform .15s,background .15s,color .15s;-webkit-tap-highlight-color:transparent}
 .soc-btn:hover,.soc-btn:focus-visible{background:#d4af37;color:#0a0a0a;transform:translateY(-2px);outline:none}
 .soc-compact .soc-btn{width:38px;height:38px}
+.soc-btn svg{display:block;margin:auto}
