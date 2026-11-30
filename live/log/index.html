@@ -17,7 +17,7 @@ pre{white-space:pre-wrap;font:13px/1.6 inherit;font-family:inherit;margin:6px 0 
 <script>
 (function(){
 var FN='https://sqwwcgvtpbmhsksyrtol.supabase.co/functions/v1/support-chat?action=',KEY='sb_publishable_zg1pd7on5tF3nU_rcrrZLA_uqDp_1oZ'
-var k=new URLSearchParams(location.search).get('k')||localStorage.getItem('sv_log_k')||'',D=null,tab='home',v=document.getElementById('v')
+var k=new URLSearchParams(location.search).get('k')||localStorage.getItem('sv_log_k')||'',D=null,tab=new URLSearchParams(location.search).get('t')||'home',v=document.getElementById('v')
 function e(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function api(a,b){b=b||{};b.k=k;return fetch(FN+a,{method:'POST',headers:{'Content-Type':'application/json',apikey:KEY,Authorization:'Bearer '+KEY},body:JSON.stringify(b)}).then(function(r){return r.json().then(function(j){j._s=r.status;return j})})}
 function dt(x){return new Date(x).toLocaleString('ar-EG',{dateStyle:'short',timeStyle:'short'})}
