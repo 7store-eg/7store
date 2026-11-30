@@ -185,11 +185,11 @@
       body: JSON.stringify({ messages: msgs.slice(-10).map(function (m) { return { role: m.role, content: m.content } }) })
     }).then(function (r) { return r.json() }).then(function (d) {
       t.remove()
-      var reply = d && d.reply ? String(d.reply) : 'مش قادر أرد دلوقتي، كلّم الدعم وعبده هيساعدك.'
+      var reply = d && d.reply ? String(d.reply) : 'مش قادر أرد دلوقتي، كلّم الدعم وصاحب الشركة هيراجع.'
       var acts = (d && d.actions && d.actions.length) ? d.actions : (d && d.reply ? [] : [{ label: 'كلّم الدعم على واتساب', href: SUPPORT }])
       msgs.push({ role: 'assistant', content: reply, actions: acts }); save()
       addMsg('assistant', reply, acts)
-      if (d && d.handoff) addMsg('sys', '✅ اتسجّلت مشكلتك وعبده هيراجعها بنفسه.')
+      if (d && d.handoff) addMsg('sys', '✅ اتسجّلت مشكلتك وصاحب الشركة هيراجعها بنفسه.')
       if (autoSpeak || voiceTurn) speak(reply)
       voiceTurn = false
     }).catch(function () {
@@ -268,10 +268,10 @@
   var cTop = el('div'); cTop.appendChild(cAv); cTop.appendChild(cName); cTop.appendChild(cAi)
   var cSt = el('div', 'svc-st'); var cTx = el('div', 'svc-tx')
   var cMid = el('div'); cMid.appendChild(cSt); cMid.appendChild(cTx)
-  var cHint = el('div', 'svc-hint', 'اتكلم عادي وسيبه يرد. لو عايز تكلم عبده (صاحب المتجر) اضغط "كلّم عبده" أو قول "حوّلني لعبده". المكالمة من غير رقم تليفون.')
+  var cHint = el('div', 'svc-hint', 'اتكلم عادي وسيبه يرد. لو عايز تكلم صاحب الشركة اضغط "كلّم صاحب الشركة" أو قول "حوّلني لصاحب الشركة". المكالمة من غير رقم تليفون.')
   var bEnd = el('button', 'svc-b end', '✕'); bEnd.setAttribute('aria-label', 'إنهاء المكالمة')
-  var bX = el('button', 'svc-b xfer', '👤'); bX.setAttribute('aria-label', 'كلّم عبده')
-  var c1 = el('div', 'svc-col'); c1.appendChild(bX); c1.appendChild(el('span', 'svc-lb', 'كلّم عبده'))
+  var bX = el('button', 'svc-b xfer', '👤'); bX.setAttribute('aria-label', 'كلّم صاحب الشركة')
+  var c1 = el('div', 'svc-col'); c1.appendChild(bX); c1.appendChild(el('span', 'svc-lb', 'كلّم صاحب الشركة'))
   var c2 = el('div', 'svc-col'); c2.appendChild(bEnd); c2.appendChild(el('span', 'svc-lb', 'إنهاء'))
   var cRow = el('div', 'svc-row'); cRow.appendChild(c1); cRow.appendChild(c2)
   var cBot = el('div'); cBot.appendChild(cRow); cBot.appendChild(cHint)
@@ -428,7 +428,7 @@
       var src = c.ctx.createMediaStreamSource(stream); c.an = c.ctx.createAnalyser(); c.an.fftSize = 1024; src.connect(c.an)
       return ringTone(c, 3).then(function () {
         if (!alive(c)) return
-        return say(c, 'أهلاً بيك في سفن ستور، أنا المساعد الذكي. أقدر أساعدك إزاي؟ ولو عايز تكلم عبده قولي حوّلني.')
+        return say(c, 'أهلاً بيك في سفن ستور، أنا المساعد الذكي. أقدر أساعدك إزاي؟ ولو عايز تكلم صاحب الشركة قولي حوّلني.')
       }).then(function () { return loop(c) })
     }).catch(function () { if (alive(c)) endCall('محتاج تسمح للميكروفون عشان تتصل بالصوت.') })
   }
@@ -438,10 +438,10 @@
     var silent = 0
     function turn() {
       if (!alive(c) || c.human) return Promise.resolve()
-      if (c.wantX) { c.wantX = false; return handle('حوّلني لعبده لو سمحت') }
+      if (c.wantX) { c.wantX = false; return handle('حوّلني لصاحب الشركة لو سمحت') }
       return listen(c).then(function (r) {
         if (!alive(c) || c.human) return
-        if (c.wantX) { c.wantX = false; return handle('حوّلني لعبده لو سمحت') }
+        if (c.wantX) { c.wantX = false; return handle('حوّلني لصاحب الشركة لو سمحت') }
         if (!r) { endCall('الاتصال خلص.'); return }
         if (r.silent) {
           silent++
@@ -476,7 +476,7 @@
     return turn()
   }
 
-  // ---------- تحويل لعبده (WebRTC) ----------
+  // ---------- تحويل لصاحب الشركة (WebRTC) ----------
   function waitGather(pc) {
     return new Promise(function (res) {
       if (pc.iceGatheringState === 'complete') return res()
@@ -486,7 +486,7 @@
   }
   function transfer(c, callId) {
     c.callId = callId; c.human = true
-    setSt('بنرن على عبده... استنى', 'ring')
+    setSt('بنرن على صاحب الشركة... استنى', 'ring')
     var ringIv = setInterval(function () { if (alive(c) && !c.connected) ringTone(c, 3) }, 3500)
     ringTone(c, 3)
     function fail(msg) {
@@ -495,8 +495,8 @@
       try { c.pc && c.pc.close() } catch (e) {}
       c.pc = null; c.human = false; c.connected = false
       api('call_end', { id: callId }); c.callId = ''
-      addMsg('assistant', 'عبده مش متاح دلوقتي. اتسجّل بلاغك وهو هيراجعه بنفسه.', [{ label: 'كلّم الدعم على واتساب', href: SUPPORT }])
-      say(c, msg || 'عبده مش متاح دلوقتي. سجلت بلاغك وهو هيراجعه بنفسه. تحب أساعدك في حاجة تانية؟').then(function () { return loop(c) })
+      addMsg('assistant', 'صاحب الشركة مش متاح دلوقتي. اتسجّل بلاغك وهو هيراجعه بنفسه.', [{ label: 'كلّم الدعم على واتساب', href: SUPPORT }])
+      say(c, msg || 'صاحب الشركة مش متاح دلوقتي. سجلت بلاغك وهو هيراجعه بنفسه. تحب أساعدك في حاجة تانية؟').then(function () { return loop(c) })
     }
     return api('ice').then(function (d) {
       var pc = new RTCPeerConnection({ iceServers: (d && d.iceServers) || [{ urls: 'stun:stun.l.google.com:19302' }] })
@@ -508,13 +508,13 @@
         if (!alive(c)) return
         if (pc.connectionState === 'connected') {
           clearInterval(ringIv); c.connected = true
-          cAi.textContent = '👤 متصل بعبده (صاحب المتجر)'; cName.textContent = 'عبده'
+          cAi.textContent = '👤 متصل بصاحب الشركة'; cName.textContent = 'صاحب الشركة'
           var t0 = Date.now(); setSt('متصل 00:00', 'talk')
           c.timer = setInterval(function () { var s = Math.floor((Date.now() - t0) / 1000); setSt('متصل ' + ('0' + Math.floor(s / 60)).slice(-2) + ':' + ('0' + (s % 60)).slice(-2), 'talk') }, 1000)
         } else if (c.connected && (pc.connectionState === 'failed' || pc.connectionState === 'disconnected' || pc.connectionState === 'closed')) {
-          endCall('المكالمة مع عبده خلصت.')
+          endCall('المكالمة مع صاحب الشركة خلصت.')
         } else if (!c.connected && pc.connectionState === 'failed') {
-          fail('مقدرتش أوصّلك بعبده بالصوت من شبكتك. سجلت بلاغك وهو هيراجعه.')
+          fail('مقدرتش أوصّلك بصاحب الشركة بالصوت من شبكتك. سجلت بلاغك وهو هيراجعه.')
         }
       }
       return pc.createOffer({ offerToReceiveAudio: true }).then(function (o) { return pc.setLocalDescription(o) }).then(function () { return waitGather(pc) }).then(function () {
