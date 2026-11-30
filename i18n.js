@@ -38,6 +38,7 @@
   function post(o) {
     o = o.replace(/ج\.م/g, 'EGP')
     if (/\d/.test(o) && /[\u0600-\u06FF]/.test(o)) {
+      o = o.replace(/بونص/g, 'Bonus').replace(/جوهرة|جواهر/g, 'Gems').replace(/كريستال/g, 'Crystals').replace(/روبوكس/g, 'Robux')
       o = o.replace(/(\d{1,2}:\d{2})\s*م/g, '$1 PM').replace(/(\d{1,2}:\d{2})\s*ص/g, '$1 AM')
       Object.keys(MONTHS).forEach(function (m) { o = o.split(m).join(MONTHS[m]) })
       o = o.replace(/،/g, ',')
@@ -46,6 +47,7 @@
   }
   function tr(text) {
     var t = text.trim()
+    if (t === 'بونص') return text.replace(t, 'Bonus')
     if (!t || !/[\u0600-\u06FF]/.test(t)) return text.replace(/ج\.م/g, 'EGP')
     if (cache.has(t)) { var c0 = cache.get(t); return text.replace(t, function () { return c0 }) }
     var out = null
