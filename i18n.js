@@ -20,7 +20,8 @@
     [/^منذ (\d+) دقيقة$/, '$1 minutes ago'],
     [/^منذ (\d+) يوم$/, '$1 days ago'],
     [/^(\d+) باقات?$/, '$1 packages'],
-    [/^(\d+) د$/, '$1 min']
+    [/^(\d+) د$/, '$1 min'],
+    [/^اختار باقة (.+)$/, function (m, g) { return 'Choose a package: ' + (D[g] || g) }]
   ]
   function load(cb) {
     if (D) return cb()
@@ -32,6 +33,16 @@
       cb()
     }
     document.head.appendChild(s)
+  }
+  var MONTHS = { 'يناير': 'Jan', 'فبراير': 'Feb', 'مارس': 'Mar', 'أبريل': 'Apr', 'إبريل': 'Apr', 'مايو': 'May', 'يونيو': 'Jun', 'يوليو': 'Jul', 'أغسطس': 'Aug', 'سبتمبر': 'Sep', 'أكتوبر': 'Oct', 'نوفمبر': 'Nov', 'ديسمبر': 'Dec' }
+  function post(o) {
+    o = o.replace(/ج\.م/g, 'EGP')
+    if (/\d/.test(o) && /[\u0600-\u06FF]/.test(o)) {
+      o = o.replace(/(\d{1,2}:\d{2})\s*م/g, '$1 PM').replace(/(\d{1,2}:\d{2})\s*ص/g, '$1 AM')
+      Object.keys(MONTHS).forEach(function (m) { o = o.split(m).join(MONTHS[m]) })
+      o = o.replace(/،/g, ',')
+    }
+    return o
   }
   function tr(text) {
     var t = text.trim()
@@ -46,7 +57,7 @@
         for (var j = 0; j < keys.length; j++) if (out.indexOf(keys[j]) > -1) out = out.split(keys[j]).join(D[keys[j]])
       }
     }
-    out = out.replace(/ج\.م/g, 'EGP')
+    out = post(out)
     cache.set(t, out)
     return text.replace(t, function () { return out })
   }
