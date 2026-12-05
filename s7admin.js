@@ -31,7 +31,7 @@ function build(email){
   d.id="s7otp";
   var box=el("div","max-width:430px;width:100%;background:#0f172a;border:1px solid #24304a;border-radius:18px;padding:18px;color:#e8eefc;font-family:inherit");
   box.appendChild(el("h3","margin:0 0 8px;font-size:18px","خطوة الأمان: تأكيد من بريدك"));
-  box.appendChild(el("p","margin:0 0 12px;font-size:13px;color:#9fb0cc","هنبعتلك كود دخول على "+email+". افتح الرسالة، ودوس على اللينك اللي جواها (أو اكتب الكود لو ظاهر)، واللوحة هتفتح لوحدها."));
+  box.appendChild(el("p","margin:0 0 12px;font-size:13px;color:#9fb0cc","هنبعتلك كود دخول على "+email+". افتح الرسالة، ودوس على اللينك اللي جواها (أو اكتب الكود لو ظاهر)، وبعدها ارجع افتح اللوحة."));
   var b1=el("button","width:100%;padding:12px;border-radius:12px;border:0;background:#d4af37;color:#111;font-weight:800;font-size:16px","ابعت الكود على بريدي");
   var inp=el("input","width:100%;padding:12px;border-radius:12px;border:1px solid #2a3852;background:#0b1220;color:#e8eefc;font-size:18px;margin:10px 0;box-sizing:border-box;text-align:center;letter-spacing:6px");
   inp.id="s7otp-code";inp.setAttribute("inputmode","numeric");inp.setAttribute("maxlength","6");inp.setAttribute("placeholder","000000");
