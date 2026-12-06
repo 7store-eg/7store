@@ -242,7 +242,10 @@ __css.textContent=".product-package{padding:8px 6px!important;background:#1c2236
  ".product-package-grid{gap:10px!important}"+
  "#s7-midas-tabs button[aria-selected=true]{background:#1f6fd0!important;color:#fff!important;border-color:#1f6fd0!important}"+
  "#s7-midas-tabs button{background:#1a1f33!important;color:#cfd6e8!important;border-color:rgba(255,255,255,.08)!important}"+
+ "#s7-midas-tabs{position:relative!important;z-index:75!important;background:#0b0f18!important;padding-top:4px!important;padding-bottom:4px!important}"+
+
  "@media (max-width:640px){body{padding-bottom:calc(158px + env(safe-area-inset-bottom,0px))!important}"+
+ "@media (max-width:640px){.bot-fab{bottom:calc(162px + env(safe-area-inset-bottom,0px))!important}}"+
  ".product-mobile-buy{background:#14151b!important;box-shadow:0 -8px 24px #000000a6!important}"+
  ".product-package-grid{padding-bottom:6px!important}"+
  ".s7-wowbadge{width:14px!important;height:14px!important}}";
