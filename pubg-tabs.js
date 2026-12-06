@@ -1,7 +1,7 @@
 (function(){
 "use strict";
 var U="https://sqwwcgvtpbmhsksyrtol.supabase.co",K="sb_publishable_zg1pd7on5tF3nU_rcrrZLA_uqDp_1oZ";
-var TABS=[["uc","UC"],["prime","PRIME"],["wow","WOW"],["feat","العناصر"]];
+var TABS=[["uc","UC"],["prime","PRIME"],["wow","WOW"],["feat","العناصر"],["redeem","استرداد"]];
 var cur="uc",map=null,busy=false,ucList=[];
 function norm(s){return String(s||"").replace(/\s+/g," ").trim()}
 function load(cb){
@@ -66,6 +66,8 @@ function apply(){
     });
     if(cur==="prime")primeUi(grid,cards);
     if(cur==="feat")itemsUi(grid,cards);
+    var rd=document.getElementById("s7-redeem");
+    if(cur==="redeem"){grid.style.display="none";redeemPanel(grid)}else if(rd){rd.style.display="none";grid.style.display=""}
     var pbar=document.getElementById("s7-prime-dur");if(pbar)pbar.style.display=(cur==="prime")?"flex":"none";
     var ibar=document.getElementById("s7-item-chips");if(ibar)ibar.style.display=(cur==="feat")?"flex":"none";
     var inp=document.querySelector('input[inputmode="numeric"],input[name*="player" i],input[id*="player" i]');
@@ -170,6 +172,49 @@ function itemsUi(grid,cards){
     var b=c.querySelector("b"),n=c.getAttribute("data-s7name")||(b?b.textContent:""),ok=(itemCur==="all")||itemCat(n)===itemCur;
     c.style.display=ok?"":"none";
   });
+}
+
+
+/* ---- Redeem tab: code + Player ID, order created, redeemed by hand ---- */
+function redeemPanel(grid){
+  var p=document.getElementById("s7-redeem");
+  if(!p){
+    p=document.createElement("div");p.id="s7-redeem";
+    p.style.cssText="background:#14110a;border:1px solid rgba(255,200,60,.35);border-radius:16px;padding:16px;margin:0 0 16px;font-family:Cairo,sans-serif;color:#f7e7b8;text-align:right";
+    p.setAttribute("dir","rtl");
+    p.innerHTML=
+      '<div style="font:800 16px Cairo,sans-serif;margin-bottom:6px">استرداد كود</div>'+
+      '<div style="font:400 13px Cairo,sans-serif;line-height:1.7;color:#cdbd93;margin-bottom:12px">اكتب كود الاسترداد وآي دي اللاعب. بنستلم الكود ونسترده لك على الموقع الرسمي بإيدينا، وبعدين تحصل على اللي ظاهر منه. الاسترداد بياخد وقت لحد ما نأكده.</div>'+
+      '<input id="s7-rd-code" placeholder="كود الاسترداد" dir="ltr" style="width:100%;padding:12px;border-radius:12px;border:1px solid #3a3320;background:#0d0b07;color:#f7e7b8;font:700 14px monospace;margin-bottom:8px">'+
+      '<input id="s7-rd-name" placeholder="اسمك" style="width:100%;padding:12px;border-radius:12px;border:1px solid #3a3320;background:#0d0b07;color:#f7e7b8;font:400 14px Cairo,sans-serif;margin-bottom:8px">'+
+      '<input id="s7-rd-phone" placeholder="رقم الموبايل" dir="ltr" inputmode="numeric" style="width:100%;padding:12px;border-radius:12px;border:1px solid #3a3320;background:#0d0b07;color:#f7e7b8;font:400 14px Cairo,sans-serif;margin-bottom:8px">'+
+      '<div id="s7-rd-fee" style="font:700 13px Cairo,sans-serif;color:#f5d27a;margin:6px 0 10px"></div>'+
+      '<button id="s7-rd-go" type="button" style="width:100%;padding:14px;border-radius:14px;border:0;background:linear-gradient(#ffd966,#e0a82a);color:#1a1200;font:800 15px Cairo,sans-serif">اطلب الاسترداد</button>'+
+      '<div id="s7-rd-msg" style="margin-top:10px;font:400 13px Cairo,sans-serif;color:#cdbd93;line-height:1.7"></div>';
+    grid.parentElement.insertBefore(p,grid);
+    var go=p.querySelector("#s7-rd-go");
+    go.addEventListener("click",function(){
+      var code=p.querySelector("#s7-rd-code").value,nm=p.querySelector("#s7-rd-name").value,ph=p.querySelector("#s7-rd-phone").value;
+      var msg=p.querySelector("#s7-rd-msg"),inp=idInput(),pid=inp?String(inp.value||"").replace(/\D/g,""):"";
+      if(!code||code.trim().length<6){msg.textContent="اكتب الكود الأول.";return}
+      if(pid.length<6||pid.length>12){msg.textContent="اكتب آي دي اللاعب في الخانة اللي فوق الأول.";return}
+      if(!/^01[0125][0-9]{8}$/.test(String(ph).replace(/\D/g,""))){msg.textContent="رقم الموبايل مش مظبوط، اكتبه 11 رقم.";return}
+      msg.textContent="بنرسل الطلب…";
+      api("create_redeem_order",{p_code:code.trim(),p_player_id:pid,p_name:nm,p_phone:String(ph).replace(/\D/g,""),p_method:"vodafone",p_idem:"rd-"+pid+"-"+code.trim().slice(0,10)}).then(function(j){
+        if(j&&j.order&&j.order.ref){msg.innerHTML="تم استلام طلب الاسترداد. رقم الطلب: <b>"+j.order.ref+"</b><br>تابع الطلب من صفحة التتبع، وهنكلمك على رقمك لو محتاجين أي حاجة.";}
+        else if(j&&j.message){msg.textContent=j.message}
+        else{msg.textContent="مش قادرين نستلم الطلب دلوقتي، جرب تاني أو كلمنا على واتساب."}
+      }).catch(function(){msg.textContent="مش قادرين نستلم الطلب دلوقتي، جرب تاني أو كلمنا على واتساب."});
+    });
+  }
+  api("redeem_config",{}).then(function(c){
+    var fee=document.getElementById("s7-rd-fee"),go=document.getElementById("s7-rd-go");
+    if(!fee||!go)return;
+    var ok=c&&c.active===true&&c.fee!==null&&c.fee!=="";
+    if(ok){fee.textContent="سعر الاسترداد: "+Number(c.fee).toLocaleString("ar-EG")+" ج.م";go.disabled=false;go.style.opacity="1";go.textContent="اطلب الاسترداد"}
+    else{fee.textContent="خدمة استرداد الأكواد لسه مش متاحة للطلب.";go.disabled=true;go.style.opacity=".5";go.textContent="مش متاحة دلوقتي"}
+  }).catch(function(){});
+  return p;
 }
 
 var tm=null;
