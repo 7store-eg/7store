@@ -168,7 +168,7 @@ var ICHIPS=[["all","الجميع","All"],["rp","ELITE PASS","ELITE PASS"],["week
 var itemCur="all";
 function itemCat(n){
   if(/ELITE PASS/i.test(n))return "rp";
-  if(/Weekly Deal/i.test(n))return "weekly";
+  if(/Weekly/i.test(n))return "weekly";
   return "growth";
 }
 function itemsUi(grid,cards){
