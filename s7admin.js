@@ -34,7 +34,7 @@ function build(email){
   box.appendChild(el("p","margin:0 0 12px;font-size:13px;color:#9fb0cc","هنبعتلك كود دخول على "+email+". افتح الرسالة، ودوس على اللينك اللي جواها (أو اكتب الكود لو ظاهر)، وبعدها ارجع افتح اللوحة."));
   var b1=el("button","width:100%;padding:12px;border-radius:12px;border:0;background:#d4af37;color:#111;font-weight:800;font-size:16px","ابعت الكود على بريدي");
   var inp=el("input","width:100%;padding:12px;border-radius:12px;border:1px solid #2a3852;background:#0b1220;color:#e8eefc;font-size:18px;margin:10px 0;box-sizing:border-box;text-align:center;letter-spacing:6px");
-  inp.id="s7otp-code";inp.setAttribute("inputmode","numeric");inp.setAttribute("maxlength","6");inp.setAttribute("placeholder","000000");
+  inp.id="s7otp-code";inp.setAttribute("inputmode","numeric");inp.setAttribute("maxlength","10");inp.setAttribute("placeholder","00000000");
   var b2=el("button","width:100%;padding:12px;border-radius:12px;border:0;background:#1f2c45;color:#e8eefc;font-weight:800;font-size:16px","عندي كود — تأكيد");
   var msg=el("p","margin:10px 0 0;font-size:13px;color:#f87171;min-height:18px","");
   var out=el("button","width:100%;padding:10px;margin-top:10px;border-radius:12px;border:1px solid #24304a;background:transparent;color:#9fb0cc;font-size:13px","خروج من الحساب");
@@ -55,7 +55,7 @@ function build(email){
   };
   b2.onclick=function(){
     var c=(inp.value||"").replace(/\D/g,"");
-    if(c.length!==6){msg.style.color="#f87171";msg.textContent="الكود 6 أرقام.";return}
+    if(c.length<6||c.length>10){msg.style.color="#f87171";msg.textContent="اكتب الكود زي ما هو في الرسالة.";return}
     msg.style.color="#9fb0cc";msg.textContent="بنراجع…";
     post("/auth/v1/verify",{type:"email",email:email,token:c}).then(function(r){
       if(!r.ok||!r.data||!r.data.access_token){msg.style.color="#f87171";msg.textContent="الكود غلط أو انتهت صلاحيته. اطلب كود جديد.";return null}
