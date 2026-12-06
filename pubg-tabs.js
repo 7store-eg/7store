@@ -315,8 +315,8 @@ function run(){
         if(s.status==="found"&&s.name){clearInterval(t);setTitle("الـ ID اتأكد");showName(s.name);return}
         if(s.status==="notfound"){clearInterval(t);setTitle("الـ ID مش ظاهر");setBody("مقدرناش نلاقي الحساب بالـ ID ده. راجعه في اللعبة قبل الدفع.");return}
       }).catch(function(){});
-      if(tries>=14){clearInterval(t);setTitle("مقدرناش نتأكد دلوقتي");setBody("هنراجع الـ ID قبل الشحن. كمّل عادي، ولو فيه مشكلة هنكلمك على رقمك.")}
-    },3000);
+      if(tries>=6){clearInterval(t);setTitle(L("هنراجع الـ ID قبل الشحن","We will check the ID before we top up"));setBody(L("الـ ID ده جديد علينا، فمش عندنا اسمه دلوقتي. الشحن مش هيتنفّذ غير بعد ما نتأكد من الاسم، والاسم هيظهر في صفحة تتبع الطلب.","This is a new ID for us, so we do not have its name yet. Nothing is topped up until we confirm the name, and the name will appear on your order tracking page."))}
+    },1000);
   }).catch(function(){setTitle("مش قادرين نتأكد دلوقتي");setBody("هنراجع الـ ID قبل ما نشحن. كمّل عادي.")});
 }
 function mount(){
