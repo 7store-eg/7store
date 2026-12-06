@@ -109,3 +109,88 @@ document.addEventListener("DOMContentLoaded",function(){
 
 /* admin gate loader */
 if(location.pathname.indexOf("/7store/admin")===0){var s7a=document.createElement("script");s7a.src="/7store/s7admin.js?v=5";s7a.defer=true;document.head.appendChild(s7a);}
+
+/* ---- verified player name, inline on the checkout steps (no dialog, no button) ---- */
+(function(){
+"use strict";
+var U="https://sqwwcgvtpbmhsksyrtol.supabase.co",K="sb_publishable_zg1pd7on5tF3nU_rcrrZLA_uqDp_1oZ";
+var cache={};
+function digits(s){return String(s||"").replace(/\D/g,"")}
+function rpc(fn,body){return fetch(U+"/rest/v1/rpc/"+fn,{method:"POST",headers:{apikey:K,Authorization:"Bearer "+K,"Content-Type":"application/json"},body:JSON.stringify(body||{})}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})}
+function confirmed(pid){try{var v=sessionStorage.getItem("s7conf")||"";var i=v.indexOf("|");if(i>0&&v.slice(0,i)===pid)return v.slice(i+1)}catch(e){}return ""}
+function lookup(pid){
+  if(cache[pid]!==undefined)return Promise.resolve(cache[pid]);
+  var c=confirmed(pid);
+  if(c){cache[pid]=c;return Promise.resolve(c)}
+  cache[pid]=null;
+  return rpc("player_name_lookup",{p_player_id:pid}).then(function(nm){
+    var name=(typeof nm==="string"&&nm.trim())?nm.trim():"";
+    cache[pid]=name;return name;
+  });
+}
+function sheet(){
+  var all=document.querySelectorAll(".sheet");
+  for(var i=0;i<all.length;i++){
+    var t=all[i].innerText||"";
+    if(t.indexOf("بيانات اللاعب")>-1||t.indexOf("طريقة الدفع")>-1||t.indexOf("مراجعة الطلب")>-1)return all[i];
+  }
+  return null;
+}
+function pidFromInput(sh){
+  var ins=sh.querySelectorAll("input");
+  for(var i=0;i<ins.length;i++){var v=digits(ins[i].value);if(v.length>=6&&v.length<=15)return {pid:v,after:ins[i]}}
+  return null;
+}
+function pidFromText(sh){
+  try{
+    var w=document.createTreeWalker(sh,NodeFilter.SHOW_TEXT,null,false),n;
+    while((n=w.nextNode())){
+      var t=(n.nodeValue||"").trim();
+      if(/^\d{6,15}$/.test(t)){var el=n.parentElement;if(el)return {pid:t,after:el}}
+    }
+  }catch(e){}
+  return null;
+}
+function build(pid,name){
+  var p=document.createElement("p");
+  p.className="s7-pname";
+  p.setAttribute("data-pid",pid);
+  p.setAttribute("data-name",name?"1":"0");
+  p.style.cssText="margin:8px 0 0;font-size:13px;line-height:1.6;font-weight:700;direction:rtl;text-align:right;"+(name?"color:#86efac":"color:#f2dfb5");
+  p.textContent=name?("✓ اسم الحساب: "+name):"مش لاقيين اسم الـ ID دلوقتي — هيتأكد مع الطلب.";
+  return p;
+}
+function sync(){
+  var sh=sheet();if(!sh)return;
+  var f=pidFromInput(sh)||pidFromText(sh);
+  if(!f)return;
+  var pid=f.pid;
+  var want=cache[pid];
+  var el=sh.querySelector('.s7-pname[data-pid="'+pid+'"]');
+  if(want!==undefined){
+    var have=el?(el.getAttribute("data-name")==="1"?1:0):-1;
+    var need=want?1:0;
+    if(have!==need){
+      if(el)el.parentNode.removeChild(el);
+      f.after.insertAdjacentElement("afterend",build(pid,want));
+    }
+    return;
+  }
+  if(el)return;
+  var tmp=build(pid,"");
+  tmp.setAttribute("data-name","pending");
+  tmp.style.color="#9fb0cc";
+  tmp.textContent="بنتأكد من اسم الحساب…";
+  f.after.insertAdjacentElement("afterend",tmp);
+  lookup(pid).then(function(){setTimeout(sync,60)});
+}
+var t=null;
+function fire(){clearTimeout(t);t=setTimeout(sync,220)}
+function boot(){
+  try{new MutationObserver(fire).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}
+  document.addEventListener("input",fire,true);
+  document.addEventListener("change",fire,true);
+  fire();
+}
+if(document.readyState!=="loading")boot();else document.addEventListener("DOMContentLoaded",boot);
+})();
