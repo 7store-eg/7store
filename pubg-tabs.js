@@ -28,12 +28,12 @@ function apply(force){
     cards.forEach(function(c){
       var b=c.querySelector("b"),n=norm(b&&b.textContent);
       if(!c.getAttribute("data-s7name"))c.setAttribute("data-s7name",n);else n=c.getAttribute("data-s7name");
-      var m=map[n],t=m?m.tab:"uc";
+      var m=map[n],t=m?m.tab:"uc";var exact=!!m;
       if(!m){var q=n.match(/\d+/);if(q&&ucList.length){var a=parseInt(q[0],10),best=null;ucList.forEach(function(u){if(!best||Math.abs(u.amt-a)<Math.abs(best.amt-a))best=u});if(best)m={tab:"uc",icon:best.icon}}}
       c.setAttribute("data-s7tab",t);counts[t]=(counts[t]||0)+1;
       var bn=n.match(/\+\s*(\d+)\s*بونص/),bonus=bn?parseInt(bn[1],10):0;
       var amt=parseInt(n,10)||0;
-      var inWow=(t==="uc"&&amt>=60&&amt<=6000);
+      var inWow=(t==="uc"&&exact&&amt>=60&&amt<=6000);
       c.setAttribute("data-s7wow",inWow?"1":"0");
       if(inWow)counts.wow=(counts.wow||0)+1;
       var showIt=(t===cur)||(cur==="wow"&&c.getAttribute("data-s7wow")==="1");
