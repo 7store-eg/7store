@@ -17,6 +17,36 @@ function load(cb){
     cb()}).catch(function(){map={};cb()});
 }
 var lastSig="";
+function makeBar(grid){
+  var bar=document.getElementById("s7-midas-tabs");
+  if(bar)return bar;
+  bar=document.createElement("div");bar.id="s7-midas-tabs";bar.setAttribute("role","tablist");
+  bar.style.cssText="display:flex;gap:6px;overflow-x:auto;margin:6px 0 14px;padding:2px";
+  TABS.forEach(function(t){
+    var b=document.createElement("button");b.type="button";b.setAttribute("role","tab");b.setAttribute("data-tab",t[0]);b.textContent=t[1];
+    b.style.cssText="flex:0 0 auto;padding:8px 11px;border-radius:12px;border:1px solid rgba(255,200,60,.35);background:#14110a;color:#f5d27a;font:700 14px Cairo,sans-serif;cursor:pointer";
+    b.addEventListener("click",function(){cur=t[0];busy=false;apply(true)});
+    bar.appendChild(b)});
+  if(grid&&grid.parentElement)grid.parentElement.insertBefore(bar,grid);
+  return bar;
+}
+function paintTabsNow(){
+  var grid=document.querySelector(".product-package-grid");if(!grid)return;
+  var bar=makeBar(grid);
+  bar.querySelectorAll("button").forEach(function(b){
+    var on=b.getAttribute("data-tab")===cur;
+    b.setAttribute("aria-selected",on?"true":"false");
+    b.style.background=on?"linear-gradient(#ffd966,#e0a82a)":"#14110a";b.style.color=on?"#1a1200":"#f5d27a";
+    b.style.display="";
+  });
+  if(!document.getElementById("s7-skel")){
+    var sk=document.createElement("div");sk.id="s7-skel";sk.dir="rtl";
+    sk.style.cssText="margin:0 0 12px;padding:14px;border-radius:14px;border:1px dashed rgba(255,200,60,.3);background:#0d1017;color:#cdbd93;font:700 13px Cairo,sans-serif;text-align:center";
+    sk.textContent="بنجهّز الباقات…";
+    grid.parentElement.insertBefore(sk,grid);
+  }
+}
+function clearSkel(){var sk=document.getElementById("s7-skel");if(sk)sk.remove()}
 function apply(force){
   if(busy||!map)return;busy=true;
   try{
@@ -63,16 +93,7 @@ function apply(force){
         else if(im2.hasAttribute("src")){im2.removeAttribute("src")}
       }
     });
-    if(!bar){
-      bar=document.createElement("div");bar.id="s7-midas-tabs";bar.setAttribute("role","tablist");
-      bar.style.cssText="display:flex;gap:6px;overflow-x:auto;margin:6px 0 14px;padding:2px";
-      TABS.forEach(function(t){
-        var b=document.createElement("button");b.type="button";b.setAttribute("role","tab");b.setAttribute("data-tab",t[0]);b.textContent=t[1];
-        b.style.cssText="flex:0 0 auto;padding:8px 11px;border-radius:12px;border:1px solid rgba(255,200,60,.35);background:#14110a;color:#f5d27a;font:700 14px Cairo,sans-serif;cursor:pointer";
-        b.addEventListener("click",function(){cur=t[0];busy=false;apply(true)});
-        bar.appendChild(b)});
-      grid.parentElement.insertBefore(bar,grid);
-    }
+    if(!bar){bar=makeBar(grid)}
     bar.querySelectorAll("button").forEach(function(b){
       var on=b.getAttribute("data-tab")===cur,n=counts[b.getAttribute("data-tab")]||0;
       b.setAttribute("aria-selected",on?"true":"false");
@@ -83,6 +104,7 @@ function apply(force){
     if(cur==="feat")itemsUi(grid,cards);
     var rd=document.getElementById("s7-redeem");
     if(cur==="redeem"){grid.style.display="none";redeemPanel(grid)}else if(rd){rd.style.display="none";grid.style.display=""}
+    clearSkel();
     var pbar=document.getElementById("s7-prime-dur");if(pbar)pbar.style.display=(cur==="prime")?"flex":"none";
     var ibar=document.getElementById("s7-item-chips");if(ibar)ibar.style.display=(cur==="feat")?"flex":"none";
     var inp=document.querySelector('input[inputmode="numeric"],input[name*="player" i],input[id*="player" i]');
@@ -251,7 +273,7 @@ __css.textContent=".product-package{padding:8px 6px!important;background:#1c2236
  ".product-package-grid{padding-bottom:6px!important}"+
  ".s7-wowbadge{width:14px!important;height:14px!important}}";
 document.head.appendChild(__css);
-function boot(){if(SLUG!=="pubg-mobile")return;load(function(){apply();new MutationObserver(sched).observe(document.body,{childList:true,subtree:true})})}
+function boot(){if(SLUG!=="pubg-mobile")return;paintTabsNow();var pt=0,pi=setInterval(function(){pt++;paintTabsNow();if(pt>20)clearInterval(pi)},250);load(function(){apply();clearSkel();new MutationObserver(sched).observe(document.body,{childList:true,subtree:true})})}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
 })();
 
