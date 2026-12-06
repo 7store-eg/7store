@@ -30,7 +30,7 @@ d.innerHTML='<a href="https://wa.me/'+num+'?text='+encodeURIComponent("أهلا�
 document.body.appendChild(d)}
 function settings(cb){var c=null;try{c=JSON.parse(localStorage.getItem("s7sup")||"null")}catch(e){}if(c&&c.v){cb(c.v);if(Date.now()-c.t<3600000)return}
 api("/rest/v1/settings?key=eq.main&select=value",{method:"GET"}).then(function(r){return r.json()}).then(function(j){var v=j&&j[0]&&j[0].value||{};var o={w:String(v.support_whatsapp||"").replace(/\D/g,""),g:v.ga4_id||""};try{localStorage.setItem("s7sup",JSON.stringify({t:Date.now(),v:o}))}catch(e){}cb(o)}).catch(function(){})}
-function init(){view();idle(function(){settings(function(o){var f=document.getElementById("s7-float");if(f)f.remove();if(o.g)loadGA(o.g)})})}
+function init(){view();idle(function(){settings(function(o){var f=document.getElementById("s7-float");if(f)f.remove();floatBtns(o.w);if(o.g)loadGA(o.g)})})}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 })();
 
