@@ -19,17 +19,29 @@ function token(){
 function inAdmin(){return location.pathname.indexOf(B+"admin")===0}
 function existing(){return document.querySelector('a[data-s7-admin], a[href*="/7store/admin"]')}
 function paint(){
-  if(inAdmin()||existing())return;
-  var d=document.getElementById("s7-admin-link");
-  if(!d){
-    d=document.createElement("a");
-    d.id="s7-admin-link";d.href=B+"admin";d.textContent="لوحة التحكم";
-    d.setAttribute("data-s7-admin","1");
-    d.style.cssText="position:fixed;right:14px;bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:45;background:#d4af37;color:#111;font-weight:800;font-size:13px;padding:9px 14px;border-radius:999px;box-shadow:0 6px 18px rgba(0,0,0,.35);text-decoration:none;font-family:inherit";
-    document.body.appendChild(d);
-  }
+  /* Retired on purpose: the site header already shows a "لوحة التحكم" entry to
+     allowlisted accounts, and this floating pill used to land on top of the
+     sticky "متابعة الطلب" bar (price + order button) and on the checkout
+     payment row on a phone. Keep the function so the rest of the file is
+     untouched, but never paint the pill again. */
+  return;
 }
 function clear(){var d=document.getElementById("s7-admin-link");if(d)d.remove()}
+/* the shortcut must never sit on top of the checkout: the payment row and the
+   total live in the bottom sheet, exactly where a fixed pill lands on a phone */
+function overlayOpen(){
+  try{
+    if(document.querySelector(".sheet-back,.sheet"))return true;
+    var t=document.body?document.body.innerText:"";
+    if(t.indexOf("طريقة الدفع")>-1)return true;
+    if(t.indexOf("بيانات اللاعب")>-1&&t.indexOf("مراجعة الطلب")>-1)return true;
+  }catch(e){}
+  return false;
+}
+function sync(){
+  var d=document.getElementById("s7-admin-link");
+  if(d)d.style.display=overlayOpen()?"none":"";
+}
 function check(){
   if(inAdmin()){clear();return}
   var t=token();
@@ -55,5 +67,13 @@ function later(){setTimeout(check,150)}
 })();
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",check);else check();
 window.addEventListener("load",later);
+(function watch(){
+  var t=null;
+  function fire(){clearTimeout(t);t=setTimeout(sync,180)}
+  try{
+    new MutationObserver(fire).observe(document.documentElement,{childList:true,subtree:true});
+    window.addEventListener("resize",fire);
+  }catch(e){}
+})();
 setInterval(function(){cache=null;check()},120000);
 })();
