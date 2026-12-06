@@ -64,3 +64,59 @@ function sched(){clearTimeout(tm);tm=setTimeout(apply,80)}
 function boot(){load(function(){apply();new MutationObserver(sched).observe(document.body,{childList:true,subtree:true})})}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
 })();
+
+/* ---- Player ID check: honest wait screen, lookups done by hand, always skippable ---- */
+(function(){
+"use strict";
+var U="https://sqwwcgvtpbmhsksyrtol.supabase.co",K="sb_publishable_zg1pd7on5tF3nU_rcrrZLA_uqDp_1oZ";
+function api(fn,body){return fetch(U+"/rest/v1/rpc/"+fn,{method:"POST",headers:{apikey:K,Authorization:"Bearer "+K,"Content-Type":"application/json"},body:JSON.stringify(body)}).then(function(r){return r.json()})}
+function idInput(){return document.querySelector('input[inputmode="numeric"],input[name*="player" i],input[id*="player" i]')}
+function box(){
+  var b=document.getElementById("s7-idcheck");
+  if(b)return b;
+  b=document.createElement("div");b.id="s7-idcheck";
+  b.style.cssText="position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.72);display:flex;align-items:flex-end;justify-content:center";
+  b.innerHTML='<div style="width:100%;max-width:480px;background:#14110a;border:1px solid rgba(255,200,60,.4);border-radius:18px 18px 0 0;padding:20px 18px calc(22px + env(safe-area-inset-bottom,0px));font-family:Cairo,sans-serif;color:#f7e7b8;text-align:right" dir="rtl">'+
+    '<div id="s7-idc-title" style="font:800 17px Cairo,sans-serif;margin-bottom:8px">بنتأكد من الـ ID…</div>'+
+    '<div id="s7-idc-body" style="font:400 14px Cairo,sans-serif;line-height:1.7;color:#cdbd93">لحظة واحدة، بنشوف اسم الحساب اللي بيخص الـ ID اللي كتبته. ممكن ياخد لحد ٣٠ ثانية.</div>'+
+    '<div id="s7-idc-name" style="display:none;margin:14px 0;padding:12px;border-radius:12px;background:#0e1a10;border:1px solid #2f7d46;color:#8ff0ad;font:800 16px Cairo,sans-serif"></div>'+
+    '<button id="s7-idc-skip" type="button" style="width:100%;margin-top:16px;padding:14px;border-radius:14px;border:0;background:linear-gradient(#ffd966,#e0a82a);color:#1a1200;font:800 15px Cairo,sans-serif">متابعة على مسؤوليتي</button>'+
+    '<div style="margin-top:10px;font:400 12px Cairo,sans-serif;color:#8d8570;line-height:1.6">لو الـ ID غلط، الشحن بيروح لحساب تاني. راجع الـ ID في اللعبة قبل الدفع.</div>'+
+    '</div>';
+  document.body.appendChild(b);
+  b.addEventListener("click",function(e){if(e.target===b||e.target.id==="s7-idc-skip")b.remove()});
+  return b;
+}
+function setTitle(t){var e=document.getElementById("s7-idc-title");if(e)e.textContent=t}
+function setBody(t){var e=document.getElementById("s7-idc-body");if(e)e.textContent=t}
+function showName(n){var e=document.getElementById("s7-idc-name");if(e){e.style.display="";e.textContent="اسم الحساب في اللعبة: "+n}
+  var s=document.getElementById("s7-idc-skip");if(s)s.textContent="تمام، كمّل الطلب"}
+function run(){
+  var inp=idInput(),pid=inp?String(inp.value||"").replace(/\D/g,""):"";
+  if(pid.length<6||pid.length>12){box();setTitle("اكتب الـ ID الأول");setBody("الـ ID بتاع اللاعب مطلوب عشان نقدر نتأكد من الحساب. اكتبه في خانة آي دي اللاعب فوق.");return}
+  box();setTitle("بنتأكد من الـ ID…");setBody("لحظة واحدة، بنشوف اسم الحساب اللي بيخص الـ ID اللي كتبته. ممكن ياخد لحد ٣٠ ثانية.");
+  api("id_check_request",{p_player:pid}).then(function(j){
+    if(!j||!j.id){setTitle("مش قادرين نتأكد دلوقتي");setBody("هنراجع الـ ID قبل ما نشحن. كمّل عادي.");return}
+    var tries=0;
+    var t=setInterval(function(){
+      tries++;
+      api("id_check_status",{p_id:j.id}).then(function(s){
+        if(!s)return;
+        if(s.status==="found"&&s.name){clearInterval(t);setTitle("الـ ID اتأكد");showName(s.name);return}
+        if(s.status==="notfound"){clearInterval(t);setTitle("الـ ID مش ظاهر");setBody("مقدرناش نلاقي الحساب بالـ ID ده. راجعه في اللعبة قبل الدفع.");return}
+      }).catch(function(){});
+      if(tries>=14){clearInterval(t);setTitle("مقدرناش نتأكد دلوقتي");setBody("هنراجع الـ ID قبل الشحن. كمّل عادي، ولو فيه مشكلة هنكلمك على رقمك.")}
+    },3000);
+  }).catch(function(){setTitle("مش قادرين نتأكد دلوقتي");setBody("هنراجع الـ ID قبل ما نشحن. كمّل عادي.")});
+}
+function mount(){
+  var inp=idInput();if(!inp||document.getElementById("s7-idcheck-btn"))return;
+  var b=document.createElement("button");b.id="s7-idcheck-btn";b.type="button";
+  b.textContent="تحقق من الـ ID";b.style.cssText="margin:8px 0 0;padding:10px 16px;border-radius:12px;border:1px solid rgba(255,200,60,.45);background:#14110a;color:#f5d27a;font:700 13px Cairo,sans-serif";
+  b.addEventListener("click",run);
+  var host=inp.closest("label,div")||inp.parentElement;host.parentElement.insertBefore(b,host.nextSibling);
+}
+var t2=null;
+new MutationObserver(function(){clearTimeout(t2);t2=setTimeout(mount,300)}).observe(document.documentElement,{childList:true,subtree:true});
+if(document.readyState!=="loading")mount();else document.addEventListener("DOMContentLoaded",mount);
+})();
