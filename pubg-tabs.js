@@ -53,7 +53,7 @@ function apply(){
       bar.style.cssText="display:flex;gap:8px;overflow-x:auto;margin:6px 0 14px;padding:2px";
       TABS.forEach(function(t){
         var b=document.createElement("button");b.type="button";b.setAttribute("role","tab");b.setAttribute("data-tab",t[0]);b.textContent=t[1];
-        b.style.cssText="flex:0 0 auto;padding:9px 18px;border-radius:12px;border:1px solid rgba(255,200,60,.35);background:#14110a;color:#f5d27a;font:700 14px Cairo,sans-serif;cursor:pointer";
+        b.style.cssText="flex:0 0 auto;padding:9px 13px;border-radius:12px;border:1px solid rgba(255,200,60,.35);background:#14110a;color:#f5d27a;font:700 14px Cairo,sans-serif;cursor:pointer";
         b.addEventListener("click",function(){cur=t[0];busy=false;apply()});
         bar.appendChild(b)});
       grid.parentElement.insertBefore(bar,grid);
@@ -176,6 +176,7 @@ function itemsUi(grid,cards){
 
 
 /* ---- Redeem tab: code + Player ID, order created, redeemed by hand ---- */
+function rdApi(fn,body){return fetch(U+"/rest/v1/rpc/"+fn,{method:"POST",headers:{apikey:K,Authorization:"Bearer "+K,"Content-Type":"application/json"},body:JSON.stringify(body||{})}).then(function(r){return r.json()})}
 function redeemPanel(grid){
   var p=document.getElementById("s7-redeem");
   if(!p){
@@ -200,14 +201,14 @@ function redeemPanel(grid){
       if(pid.length<6||pid.length>12){msg.textContent="اكتب آي دي اللاعب في الخانة اللي فوق الأول.";return}
       if(!/^01[0125][0-9]{8}$/.test(String(ph).replace(/\D/g,""))){msg.textContent="رقم الموبايل مش مظبوط، اكتبه 11 رقم.";return}
       msg.textContent="بنرسل الطلب…";
-      api("create_redeem_order",{p_code:code.trim(),p_player_id:pid,p_name:nm,p_phone:String(ph).replace(/\D/g,""),p_method:"vodafone",p_idem:"rd-"+pid+"-"+code.trim().slice(0,10)}).then(function(j){
+      rdApi("create_redeem_order",{p_code:code.trim(),p_player_id:pid,p_name:nm,p_phone:String(ph).replace(/\D/g,""),p_method:"vodafone",p_idem:"rd-"+pid+"-"+code.trim().slice(0,10)}).then(function(j){
         if(j&&j.order&&j.order.ref){msg.innerHTML="تم استلام طلب الاسترداد. رقم الطلب: <b>"+j.order.ref+"</b><br>تابع الطلب من صفحة التتبع، وهنكلمك على رقمك لو محتاجين أي حاجة.";}
         else if(j&&j.message){msg.textContent=j.message}
         else{msg.textContent="مش قادرين نستلم الطلب دلوقتي، جرب تاني أو كلمنا على واتساب."}
       }).catch(function(){msg.textContent="مش قادرين نستلم الطلب دلوقتي، جرب تاني أو كلمنا على واتساب."});
     });
   }
-  api("redeem_config",{}).then(function(c){
+  rdApi("redeem_config",{}).then(function(c){
     var fee=document.getElementById("s7-rd-fee"),go=document.getElementById("s7-rd-go");
     if(!fee||!go)return;
     var ok=c&&c.active===true&&c.fee!==null&&c.fee!=="";
