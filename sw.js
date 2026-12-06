@@ -1,4 +1,4 @@
-const CACHE = 'sevenstore-v55-phone-login'
+const CACHE = 'sevenstore-v56-pubg-fresh'
 self.addEventListener('install', () => { self.skipWaiting() })
 self.addEventListener('activate', (e) => {
   e.waitUntil((async () => {
@@ -16,7 +16,18 @@ self.addEventListener('fetch', (e) => {
   // Never retain invoice tokens, private account/order/admin pages or authenticated data offline.
   if (/\/(invoice|order|orders|account|admin|track|login|reset)(\/|$)/.test(url.pathname)) { if(req.mode==='navigate')e.respondWith(fetch(req)); return }
   if (req.mode === 'navigate') {
-    e.respondWith(fetch(req).then((r) => { caches.open(CACHE).then((c) => c.put(req, r.clone())); return r }).catch(() => caches.match(req).then((r) => r || caches.match('./'))))
+    e.respondWith((async () => {
+      // Fresh HTML first (never a stale app shell), cached copy only when the network truly fails.
+      try {
+        const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), 8000)
+        const r = await fetch(new Request(req.url, { cache: 'no-store', credentials: 'same-origin', signal: ctl.signal }))
+        clearTimeout(timer)
+        if (r && r.ok) { const c = await caches.open(CACHE); c.put(req, r.clone()) }
+        return r
+      } catch (err) {
+        return (await caches.match(req)) || (await caches.match('./')) || Response.error()
+      }
+    })())
     return
   }
   if(url.pathname.endsWith('/sw.js')||url.pathname.endsWith('.webmanifest')) return
