@@ -19,7 +19,9 @@ function apply(force){
   try{
     var grid=document.querySelector(".product-package-grid");if(!grid){busy=false;return}
     var sig=cur+"|"+grid.children.length;
-    if(!force&&sig===lastSig&&document.getElementById("s7-midas-tabs")){busy=false;return}
+    var fc=grid.querySelector(".product-package");
+    var artOk=!!(fc&&fc.querySelector("img[data-s7src]")&&fc.querySelector("img").getAttribute("src"));
+    if(!force&&sig===lastSig&&document.getElementById("s7-midas-tabs")&&artOk){busy=false;return}
     lastSig=sig;
     var step=grid.parentElement,bar=document.getElementById("s7-midas-tabs"),counts={uc:0,prime:0,feat:0};
     var cards=grid.querySelectorAll(".product-package");
@@ -51,6 +53,11 @@ function apply(force){
         } else if(art&&art.getAttribute("data-s7src")!==m.icon){
           art.setAttribute("data-s7src",m.icon);art.setAttribute("referrerpolicy","no-referrer");art.alt="";art.style.objectFit="contain";
         }
+      }
+      var im2=c.querySelector("img");
+      if(im2&&m&&m.icon){
+        if(showIt){if(im2.getAttribute("src")!==m.icon){im2.setAttribute("src",m.icon)}}
+        else if(im2.hasAttribute("src")){im2.removeAttribute("src")}
       }
     });
     if(!bar){
