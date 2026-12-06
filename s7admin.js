@@ -1,9 +1,15 @@
-/* ---- admin second step: one-time code/link emailed to the admin ---- */
+/* ---- admin second step: one-time code/link emailed to the admin ----
+   Works on every admin entry point: /admin/ , /admin/<section>/ , and client-side
+   navigation from the store menu into the panel (no page reload). */
 (function(){
 "use strict";
 var U="https://sqwwcgvtpbmhsksyrtol.supabase.co",K="sb_publishable_zg1pd7on5tF3nU_rcrrZLA_uqDp_1oZ",B="/7store/";
-if(location.pathname.indexOf(B+"admin")!==0)return;
-if(document.getElementById("s7otp"))return;
+function inAdmin(){
+  var p=location.pathname;
+  return p.indexOf(B+"admin")===0||p.indexOf("/admin")===0;
+}
+if(document.getElementById("s7admin-gate"))return;
+var tag=document.createElement("meta");tag.id="s7admin-gate";document.head.appendChild(tag);
 function tok(){
   try{
     for(var i=0;i<localStorage.length;i++){
@@ -26,6 +32,7 @@ function post(path,body,accessToken){
 }
 function rpc(name,body,t){return post("/rest/v1/rpc/"+name,body,t||tok())}
 function el(tag,style,text){var e=document.createElement(tag);if(style)e.style.cssText=style;if(text)e.textContent=text;return e}
+function closeGate(){var d=document.getElementById("s7otp");if(d&&d.parentNode)d.parentNode.removeChild(d)}
 function build(email){
   var d=el("div","position:fixed;inset:0;background:rgba(6,10,20,.94);z-index:100000;display:grid;place-items:center;padding:20px");
   d.id="s7otp";
@@ -77,17 +84,35 @@ function tryMark(done){
     done(false);
   }).catch(function(){done(false)});
 }
+var busy=false;
 function check(){
+  if(!inAdmin()){closeGate();return}
+  if(busy)return;
+  busy=true;
   rpc("admin_otp_state",{}).then(function(r){
+    busy=false;
     if(!r.ok||!r.data)return;
     var s=r.data;
-    if(!s.authenticated||!s.admin||s.verified)return;
+    if(!s.authenticated||!s.admin||s.verified){closeGate();return}
+    if(document.getElementById("s7otp"))return;
     tryMark(function(ok){
       if(ok){location.reload();return}
+      if(!inAdmin()){closeGate();return}
       if(document.getElementById("s7otp"))return;
       build(s.email||"بريدك");
     });
-  }).catch(function(){});
+  }).catch(function(){busy=false});
 }
-setTimeout(check,1200);
+(function hook(){
+  function later(){setTimeout(check,120)}
+  try{
+    var ps=history.pushState,rs=history.replaceState;
+    history.pushState=function(){var r=ps.apply(this,arguments);later();return r};
+    history.replaceState=function(){var r=rs.apply(this,arguments);later();return r};
+  }catch(e){}
+  window.addEventListener("popstate",later);
+  window.addEventListener("hashchange",later);
+})();
+setTimeout(check,900);
+setTimeout(check,2200);
 })();

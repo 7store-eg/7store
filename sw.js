@@ -1,4 +1,4 @@
-const CACHE = 'sevenstore-v53-pubgtabs'
+const CACHE = 'sevenstore-v54-admin-gate'
 self.addEventListener('install', () => { self.skipWaiting() })
 self.addEventListener('activate', (e) => {
   e.waitUntil((async () => {
