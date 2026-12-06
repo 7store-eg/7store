@@ -29,7 +29,7 @@ function apply(){
         if(art&&art.tagName.toLowerCase()==="svg"){
           var im=document.createElement("img");im.className=art.getAttribute("class")||"currency-art";
           im.setAttribute("data-s7src",m.icon);im.src=m.icon;im.alt="";im.setAttribute("referrerpolicy","no-referrer");im.loading="lazy";im.decoding="async";
-          im.style.cssText="width:130px;height:90px;object-fit:contain";
+          im.style.cssText="width:100%;max-width:190px;height:auto;object-fit:contain";
           art.replaceWith(im);
         } else if(art&&art.getAttribute("data-s7src")!==m.icon){
           art.setAttribute("data-s7src",m.icon);art.src=m.icon;art.alt="";art.setAttribute("referrerpolicy","no-referrer");art.removeAttribute("srcset");art.style.objectFit="contain";
