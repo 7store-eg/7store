@@ -1,4 +1,5 @@
-const CACHE = 'sevenstore-v56-pubg-fresh'
+const CACHE = 'sevenstore-v57-admin-roles'
+const CACHE = 'sevenstore-v56-admin-roles'
 self.addEventListener('install', () => { self.skipWaiting() })
 self.addEventListener('activate', (e) => {
   e.waitUntil((async () => {
