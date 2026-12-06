@@ -1,22 +1,17 @@
 (function(){
 "use strict";
 var U="https://sqwwcgvtpbmhsksyrtol.supabase.co",K="sb_publishable_zg1pd7on5tF3nU_rcrrZLA_uqDp_1oZ";
-var TABS=[["uc","UC","UC"],["prime","PRIME","PRIME"],["wow","WOW","WOW"],["feat","العناصر","Items"],["redeem","استرداد","Redeem"]];
-var LBL={};TABS.forEach(function(t){LBL[t[0]]=[t[1],t[2]]});
+var TABS=[["uc","UC"],["prime","PRIME"],["wow","WOW"],["feat","العناصر"],["redeem","استرداد"]];
 var cur="uc",map=null,busy=false,ucList=[];
-function isEN(){try{var d=document.documentElement;return d.classList.contains("sv-en")||d.getAttribute("lang")==="en"}catch(e){return false}}
-function L(a,e){return isEN()?e:a}
 function norm(s){return String(s||"").replace(/\s+/g," ").trim()}
 function load(cb){
-  var done=false;function once(){if(done)return;done=true;cb()}
-  setTimeout(function(){if(!done){if(!map)map={};once()}},2500);
-  try{var c=JSON.parse(sessionStorage.getItem("s7mc")||"null");if(c&&Date.now()-c.t<60000){map=c.m;return once()}}catch(e){}
-  fetch(U+"/rest/v1/midas_catalog?select=name,tab,icon,active,stock&active=eq.true",{headers:{apikey:K,Authorization:"Bearer "+K}})
+  try{var c=JSON.parse(sessionStorage.getItem("s7mc")||"null");if(c&&Date.now()-c.t<60000){map=c.m;return cb()}}catch(e){}
+  fetch(U+"/rest/v1/midas_catalog?select=name,tab,icon,active&active=eq.true",{headers:{apikey:K,Authorization:"Bearer "+K}})
   .then(function(r){return r.json()}).then(function(j){
-    map={};ucList=[];(j||[]).forEach(function(x){map[norm(x.name)]={tab:x.tab,icon:x.icon,stock:(x.stock===false?false:true)};
+    map={};ucList=[];(j||[]).forEach(function(x){map[norm(x.name)]={tab:x.tab,icon:x.icon};
       if(x.tab==="uc"){var mm=String(x.name).match(/\d+/);if(mm)ucList.push({amt:parseInt(mm[0],10),icon:x.icon})}});
     try{sessionStorage.setItem("s7mc",JSON.stringify({t:Date.now(),m:map}))}catch(e){}
-    once()}).catch(function(){if(!map)map={};once()});
+    cb()}).catch(function(){map={};cb()});
 }
 var lastSig="";
 function apply(force){
@@ -58,22 +53,11 @@ function apply(force){
         }
       }
     });
-    if(m&&m.stock===false){
-      c.setAttribute("data-s7out",L("غير متوفرة","Out of stock"));
-      c.classList.add("s7-out");
-      c.setAttribute("aria-disabled","true");
-      if(!c.querySelector(".s7-outlbl")){
-        var ol=document.createElement("div");ol.className="s7-outlbl";ol.textContent=L("غير متوفرة","Out of stock");
-        ol.style.cssText="position:absolute;left:8px;right:8px;bottom:8px;text-align:center;background:rgba(0,0,0,.72);color:#fff;font:800 11px Cairo,sans-serif;padding:5px 6px;border-radius:8px;z-index:3";
-        if(getComputedStyle(c).position==="static")c.style.position="relative";
-        c.appendChild(ol);
-      }
-    }
     if(!bar){
       bar=document.createElement("div");bar.id="s7-midas-tabs";bar.setAttribute("role","tablist");
       bar.style.cssText="display:flex;gap:6px;overflow-x:auto;margin:6px 0 14px;padding:2px";
       TABS.forEach(function(t){
-        var b=document.createElement("button");b.type="button";b.setAttribute("role","tab");b.setAttribute("data-tab",t[0]);b.textContent=(isEN()?t[2]:t[1]);
+        var b=document.createElement("button");b.type="button";b.setAttribute("role","tab");b.setAttribute("data-tab",t[0]);b.textContent=t[1];
         b.style.cssText="flex:0 0 auto;padding:8px 11px;border-radius:12px;border:1px solid rgba(255,200,60,.35);background:#14110a;color:#f5d27a;font:700 14px Cairo,sans-serif;cursor:pointer";
         b.addEventListener("click",function(){cur=t[0];busy=false;apply(true)});
         bar.appendChild(b)});
@@ -81,7 +65,6 @@ function apply(force){
     }
     bar.querySelectorAll("button").forEach(function(b){
       var on=b.getAttribute("data-tab")===cur,n=counts[b.getAttribute("data-tab")]||0;
-      var lb=LBL[b.getAttribute("data-tab")];if(lb){var tx=isEN()?lb[1]:lb[0];if(b.textContent!==tx)b.textContent=tx}
       b.setAttribute("aria-selected",on?"true":"false");
       b.style.background=on?"linear-gradient(#ffd966,#e0a82a)":"#14110a";b.style.color=on?"#1a1200":"#f5d27a";
       b.style.display=(n>0||b.getAttribute("data-tab")==="uc"||b.getAttribute("data-tab")==="redeem")?"":"none";
@@ -95,7 +78,7 @@ function apply(force){
     var inp=document.querySelector('input[inputmode="numeric"],input[name*="player" i],input[id*="player" i]');
     if(inp&&!document.getElementById("s7-id-note")){
       var p=document.createElement("p");p.id="s7-id-note";p.className="small muted";
-      p.textContent=L("راجع الـ ID في اللعبة قبل ما تدفع. الشحن بيتم على نفس الـ ID اللي هتكتبه هنا.","Check the Player ID in the game before you pay. The top-up goes to the exact ID you type here.");
+      p.textContent="راجع الـ ID في اللعبة قبل ما تدفع. الشحن بيتم على نفس الـ ID اللي هتكتبه هنا.";
       var host=inp.closest("label,div")||inp.parentElement;host.parentElement.insertBefore(p,host.nextSibling);
     }
   }catch(e){}
@@ -103,7 +86,7 @@ function apply(force){
 }
 
 /* ---- PRIME tab: subscription cards with Midasbuy's duration filter ---- */
-var DURS=[["week","أسبوع","1 week"],["m1","شهر","1 month"],["m6","نصف سنوي","6 months"],["m12","سنة","12 months"],["all","الجميع","All"]];
+var DURS=[["week","أسبوع"],["m1","شهر"],["m6","نصف سنوي"],["m12","سنة"],["all","الجميع"]];
 var durCur="m1";
 function primeMeta(n){
   var s=String(n||"").replace("الجمعة البيضاء-","").replace(/\s+/g," ");
@@ -128,7 +111,7 @@ function primeUi(grid,cards){
     bar=document.createElement("div");bar.id="s7-prime-dur";
     bar.style.cssText="display:flex;gap:5px;overflow-x:auto;margin:0 0 12px;padding:0 2px";
     DURS.forEach(function(d){
-      var b=document.createElement("button");b.type="button";b.setAttribute("data-dur",d[0]);b.textContent=(isEN()?d[2]:d[1]);
+      var b=document.createElement("button");b.type="button";b.setAttribute("data-dur",d[0]);b.textContent=d[1];
       b.style.cssText="flex:0 0 auto;padding:7px 9px;border-radius:999px;border:1px solid rgba(255,200,60,.35);background:#14110a;color:#f5d27a;font:700 11px Cairo,sans-serif;white-space:nowrap";
       b.addEventListener("click",function(){durCur=d[0];busy=false;apply(true)});
       bar.appendChild(b)});
@@ -136,7 +119,6 @@ function primeUi(grid,cards){
   }
   bar.querySelectorAll("button").forEach(function(b){
     var on=b.getAttribute("data-dur")===durCur;
-    DURS.forEach(function(d){if(d[0]===b.getAttribute("data-dur")){var tx=isEN()?d[2]:d[1];if(b.textContent!==tx)b.textContent=tx}});
     b.style.background=on?"linear-gradient(#5ab0ff,#2f7fd0)":"#14110a";
     b.style.color=on?"#fff":"#f5d27a";b.style.borderColor=on?"#5ab0ff":"rgba(255,200,60,.35)";
   });
@@ -166,11 +148,11 @@ function primeUi(grid,cards){
 
 
 /* ---- Items tab: Midasbuy's filter chips ---- */
-var ICHIPS=[["all","الجميع","All"],["rp","ELITE PASS","ELITE PASS"],["weekly","حزمة الصفقة الأسبوعية","Weekly Deal"],["growth","Growthgift","Growthgift"]];
+var ICHIPS=[["all","الجميع"],["rp","ELITE PASS"],["weekly","حزمة الصفقة الأسبوعية"],["growth","Growthgift"]];
 var itemCur="all";
 function itemCat(n){
   if(/ELITE PASS/i.test(n))return "rp";
-  if(/Weekly/i.test(n))return "weekly";
+  if(/Weekly Deal/i.test(n))return "weekly";
   return "growth";
 }
 function itemsUi(grid,cards){
@@ -179,7 +161,7 @@ function itemsUi(grid,cards){
     bar=document.createElement("div");bar.id="s7-item-chips";
     bar.style.cssText="display:flex;gap:5px;overflow-x:auto;margin:0 0 12px;padding:0 2px";
     ICHIPS.forEach(function(d){
-      var b=document.createElement("button");b.type="button";b.setAttribute("data-ic",d[0]);b.textContent=(isEN()?d[2]:d[1]);
+      var b=document.createElement("button");b.type="button";b.setAttribute("data-ic",d[0]);b.textContent=d[1];
       b.style.cssText="flex:0 0 auto;padding:7px 9px;border-radius:999px;border:1px solid rgba(255,200,60,.35);background:#14110a;color:#f5d27a;font:700 11px Cairo,sans-serif;white-space:nowrap";
       b.addEventListener("click",function(){itemCur=d[0];busy=false;apply(true)});
       bar.appendChild(b)});
@@ -187,7 +169,6 @@ function itemsUi(grid,cards){
   }
   bar.querySelectorAll("button").forEach(function(b){
     var on=b.getAttribute("data-ic")===itemCur;
-    ICHIPS.forEach(function(d){if(d[0]===b.getAttribute("data-ic")){var tx=isEN()?d[2]:d[1];if(b.textContent!==tx)b.textContent=tx}});
     b.style.background=on?"linear-gradient(#5ab0ff,#2f7fd0)":"#14110a";
     b.style.color=on?"#fff":"#f5d27a";b.style.borderColor=on?"#5ab0ff":"rgba(255,200,60,.35)";
   });
@@ -260,8 +241,6 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 /* ---- Player ID check: honest wait screen, lookups done by hand, always skippable ---- */
 (function(){
 "use strict";
-function isEN(){try{var d=document.documentElement;return d.classList.contains("sv-en")||d.getAttribute("lang")==="en"}catch(e){return false}}
-function L(a,e){return isEN()?e:a}
 var U="https://sqwwcgvtpbmhsksyrtol.supabase.co",K="sb_publishable_zg1pd7on5tF3nU_rcrrZLA_uqDp_1oZ";
 function api(fn,body){return fetch(U+"/rest/v1/rpc/"+fn,{method:"POST",headers:{apikey:K,Authorization:"Bearer "+K,"Content-Type":"application/json"},body:JSON.stringify(body)}).then(function(r){return r.json()})}
 function idInput(){return document.querySelector('input[inputmode="numeric"],input[name*="player" i],input[id*="player" i]')}
@@ -306,12 +285,11 @@ function run(){
 function mount(){
   var inp=idInput();if(!inp||document.getElementById("s7-idcheck-btn"))return;
   var b=document.createElement("button");b.id="s7-idcheck-btn";b.type="button";
-  b.textContent=L("تحقق من الـ ID","Check the Player ID");b.style.cssText="margin:8px 0 0;padding:10px 16px;border-radius:12px;border:1px solid rgba(255,200,60,.45);background:#14110a;color:#f5d27a;font:700 13px Cairo,sans-serif";
+  b.textContent="تحقق من الـ ID";b.style.cssText="margin:8px 0 0;padding:10px 16px;border-radius:12px;border:1px solid rgba(255,200,60,.45);background:#14110a;color:#f5d27a;font:700 13px Cairo,sans-serif";
   b.addEventListener("click",run);
   var host=inp.closest("label,div")||inp.parentElement;host.parentElement.insertBefore(b,host.nextSibling);
 }
 var t2=null;
 new MutationObserver(function(){clearTimeout(t2);t2=setTimeout(mount,300)}).observe(document.documentElement,{childList:true,subtree:true});
-try{new MutationObserver(function(){busy=false;apply(true)}).observe(document.documentElement,{attributes:true,attributeFilter:["class","lang"]})}catch(e){}
 if(document.readyState!=="loading")mount();else document.addEventListener("DOMContentLoaded",mount);
 })();
