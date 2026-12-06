@@ -260,6 +260,8 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 /* ---- Player ID check: honest wait screen, lookups done by hand, always skippable ---- */
 (function(){
 "use strict";
+function isEN(){try{var d=document.documentElement;return d.classList.contains("sv-en")||d.getAttribute("lang")==="en"}catch(e){return false}}
+function L(a,e){return isEN()?e:a}
 var U="https://sqwwcgvtpbmhsksyrtol.supabase.co",K="sb_publishable_zg1pd7on5tF3nU_rcrrZLA_uqDp_1oZ";
 function api(fn,body){return fetch(U+"/rest/v1/rpc/"+fn,{method:"POST",headers:{apikey:K,Authorization:"Bearer "+K,"Content-Type":"application/json"},body:JSON.stringify(body)}).then(function(r){return r.json()})}
 function idInput(){return document.querySelector('input[inputmode="numeric"],input[name*="player" i],input[id*="player" i]')}
