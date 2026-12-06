@@ -1,6 +1,7 @@
 (function(){
 "use strict";
 var U="https://sqwwcgvtpbmhsksyrtol.supabase.co",K="sb_publishable_zg1pd7on5tF3nU_rcrrZLA_uqDp_1oZ";
+var SLUG=(location.pathname.match(/[\/]g[\/]([a-z0-9-]+)[\/]/)||[])[1]||"pubg-mobile";
 var TABS=[["uc","UC"],["prime","PRIME"],["wow","WOW"],["feat","العناصر"],["redeem","استرداد"]];
 var cur="uc",map=null,busy=false,ucList=[];
 var ARTMAP={"https://cdn.midasbuy.com/images/FirstPurchasePack.bacd265b.jpg":"/7store/img/midas/mced90be3.webp","https://cdn.midasbuy.com/images/%E4%BC%81%E4%B8%9A%E5%BE%AE%E4%BF%A1%E6%88%AA%E5%9B%BE_17270800787514.402cdd13.jpg":"/7store/img/midas/mdaffa34c.webp","https://cdn.midasbuy.com/images/1-50.a3d47b20.jpg":"/7store/img/midas/m418b85cf.webp","https://cdn.midasbuy.com/images/level1.cb11b2cd.png":"/7store/img/midas/me592d80b.webp","https://cdn.midasbuy.com/images/midas_oversea/0975900db9e6d100942180d903963e53.jpg":"/7store/img/midas/md375a4ab.webp","https://cdn.midasbuy.com/images/level5.5a6a7af6.png":"/7store/img/midas/m720fecd3.webp","https://cdn.midasbuy.com/images/midas_oversea/148950b494da0d8431d3897533d90f8c.png":"/7store/img/midas/mc70d7bda.webp","https://cdn.midasbuy.com/images/midas_oversea/7492186853c120ed8236923c50348d00.jpg":"/7store/img/midas/mabf6ac68.webp","https://cdn.midasbuy.com/images/plus.361d8522.jpg":"/7store/img/midas/m4634700b.webp","https://cdn.midasbuy.com/images/midas_oversea/228430532604269e52f06c5e5ca01066.png":"/7store/img/midas/m6b8878f2.webp","https://cdn.midasbuy.com/images/weeklytu.aa489de9.jpg":"/7store/img/midas/mf162a4a3.webp","https://cdn.midasbuy.com/images/22.0c2f3e09.jpg":"/7store/img/midas/m592de085.webp","https://cdn.midasbuy.com/images/midas_oversea/0efc8bec01a0a0616c8573aeca7b75ed.png":"/7store/img/midas/mcd17be07.webp","https://cdn.midasbuy.com/images/UpgradablePack.8b6dc3a7.jpg":"/7store/img/midas/mbb55ea36.webp","https://cdn.midasbuy.com/images/midas_oversea/3e449235432820f7591bcce79892dc84.png":"/7store/img/midas/mcbc06cb2.webp","https://cdn.midasbuy.com/images/midas_oversea/85b41507dc865ee3fa5819cf66ca146b.png":"/7store/img/midas/mc0f16df5.webp","https://cdn.midasbuy.com/images/level6.03ebac0d.png":"/7store/img/midas/m598ca345.webp","https://cdn.midasbuy.com/images/level4.5662a174.png":"/7store/img/midas/m5a7abbe0.webp","https://cdn.midasbuy.com/images/level3.6e2a3de7.png":"/7store/img/midas/md87f7d6c.webp","https://cdn.midasbuy.com/images/MythicPack.25332821.jpg":"/7store/img/midas/m7ae44e6a.webp","https://cdn.midasbuy.com/images/%E4%BC%81%E4%B8%9A%E5%BE%AE%E4%BF%A1%E6%88%AA%E5%9B%BE_17270800666888.579501ad.jpg":"/7store/img/midas/m20d7b990.webp","https://cdn.midasbuy.com/images/level2.f2b27a84.png":"/7store/img/midas/m9d3b9c87.webp"};
@@ -250,7 +251,7 @@ __css.textContent=".product-package{padding:8px 6px!important;background:#1c2236
  ".product-package-grid{padding-bottom:6px!important}"+
  ".s7-wowbadge{width:14px!important;height:14px!important}}";
 document.head.appendChild(__css);
-function boot(){load(function(){apply();new MutationObserver(sched).observe(document.body,{childList:true,subtree:true})})}
+function boot(){if(SLUG!=="pubg-mobile")return;load(function(){apply();new MutationObserver(sched).observe(document.body,{childList:true,subtree:true})})}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
 })();
 
@@ -311,7 +312,7 @@ function run(){
   if(pid.length<6||pid.length>12){box();setTitle("اكتب الـ ID الأول");setBody("الـ ID بتاع اللاعب مطلوب عشان نقدر نتأكد من الحساب. اكتبه في خانة آي دي اللاعب فوق.");return}
   curPid=pid;
   box();setTitle("بنتأكد من الـ ID…");setBody("لحظة واحدة، بنشوف اسم الحساب اللي بيخص الـ ID اللي كتبته. ممكن ياخد لحد ٣٠ ثانية.");
-  api("player_name_lookup",{p_player_id:pid}).then(function(nm){if(nm){setTitle(L("الـ ID اتأكد","ID verified"));showName(nm)}}).catch(function(){});
+  api("player_name_lookup_game",{p_game:SLUG,p_player_id:pid}).then(function(nm){if(nm){setTitle(L("الـ ID اتأكد","ID verified"));showName(nm)}}).catch(function(){});
   api("id_check_request",{p_player:pid}).then(function(j){
     if(!j||!j.id){setTitle("مش قادرين نتأكد دلوقتي");setBody("هنراجع الـ ID قبل ما نشحن. كمّل عادي.");return}
     var tries=0;
@@ -397,6 +398,7 @@ function inlCheck(pid){
   api("player_name_lookup",{p_player_id:pid}).then(function(nm){
     if(pid!==lastPid)return;
     if(nm){inlFound(pid,nm);return}
+    if(SLUG!=="pubg-mobile"){inlUnknown();return}
     var tries=0;
     api("id_check_request",{p_player:pid}).then(function(j){
       if(!j||!j.id){if(pid===lastPid)inlUnknown();return}
