@@ -33,6 +33,7 @@ function apply(force){
       var m=map[n],t=m?m.tab:"uc";var exact=!!m;
       if(!m){var q=n.match(/\d+/);if(q&&ucList.length){var a=parseInt(q[0],10),best=null;ucList.forEach(function(u){if(!best||Math.abs(u.amt-a)<Math.abs(best.amt-a))best=u});if(best)m={tab:"uc",icon:best.icon}}}
       c.setAttribute("data-s7tab",t);counts[t]=(counts[t]||0)+1;
+      if(t==="wow"&&!c.querySelector(".s7-wowbadge")){var wb=document.createElement("img");wb.className="s7-wowbadge";wb.src="/7store/img/midas/wow-icon.webp";wb.alt="WOW";wb.width=14;wb.height=14;wb.style.cssText="width:14px;height:14px;vertical-align:-2px;margin-inline-end:4px";var bb=c.querySelector("b");if(bb)bb.insertBefore(wb,bb.firstChild)}
       var bn=n.match(/\+\s*(\d+)\s*بونص/),bonus=bn?parseInt(bn[1],10):0;
       var amt=parseInt(n,10)||0;
       var showIt=(t===cur);
