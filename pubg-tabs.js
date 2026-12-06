@@ -285,6 +285,7 @@ function run(){
   var inp=idInput(),pid=inp?String(inp.value||"").replace(/\D/g,""):"";
   if(pid.length<6||pid.length>12){box();setTitle("اكتب الـ ID الأول");setBody("الـ ID بتاع اللاعب مطلوب عشان نقدر نتأكد من الحساب. اكتبه في خانة آي دي اللاعب فوق.");return}
   box();setTitle("بنتأكد من الـ ID…");setBody("لحظة واحدة، بنشوف اسم الحساب اللي بيخص الـ ID اللي كتبته. ممكن ياخد لحد ٣٠ ثانية.");
+  api("player_name_lookup",{p_player_id:pid}).then(function(nm){if(nm){setTitle(L("الـ ID اتأكد","ID verified"));showName(nm)}}).catch(function(){});
   api("id_check_request",{p_player:pid}).then(function(j){
     if(!j||!j.id){setTitle("مش قادرين نتأكد دلوقتي");setBody("هنراجع الـ ID قبل ما نشحن. كمّل عادي.");return}
     var tries=0;
