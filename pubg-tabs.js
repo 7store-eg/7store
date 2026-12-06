@@ -250,6 +250,8 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 /* ---- Player ID check: honest wait screen, lookups done by hand, always skippable ---- */
 (function(){
 "use strict";
+function isEN(){try{var d=document.documentElement;return d.classList.contains("sv-en")||d.getAttribute("lang")==="en"}catch(e){return false}}
+function L(a,e){return isEN()?e:a}
 var U="https://sqwwcgvtpbmhsksyrtol.supabase.co",K="sb_publishable_zg1pd7on5tF3nU_rcrrZLA_uqDp_1oZ";
 function api(fn,body){return fetch(U+"/rest/v1/rpc/"+fn,{method:"POST",headers:{apikey:K,Authorization:"Bearer "+K,"Content-Type":"application/json"},body:JSON.stringify(body)}).then(function(r){return r.json()})}
 function idInput(){return document.querySelector('input[inputmode="numeric"],input[name*="player" i],input[id*="player" i]')}
@@ -271,12 +273,38 @@ function box(){
 }
 function setTitle(t){var e=document.getElementById("s7-idc-title");if(e)e.textContent=t}
 function setBody(t){var e=document.getElementById("s7-idc-body");if(e)e.textContent=t}
-function showName(n){var e=document.getElementById("s7-idc-name");if(e){e.style.display="";e.textContent="اسم الحساب في اللعبة: "+n}
-  var s=document.getElementById("s7-idc-skip");if(s)s.textContent="تمام، كمّل الطلب"}
+var curPid="",curName="";
+function showName(n){
+  curName=n;
+  var e=document.getElementById("s7-idc-name");if(e){e.style.display="";e.textContent=L("اسم الحساب في اللعبة: ","In-game name: ")+n}
+  var s=document.getElementById("s7-idc-skip");if(s)s.style.display="none";
+  var c=document.getElementById("s7-idc-confirm");
+  if(!c){
+    c=document.createElement("div");c.id="s7-idc-confirm";c.style.cssText="margin-top:14px;display:flex;gap:8px";
+    c.innerHTML='<button id="s7-idc-yes" type="button" style="flex:1;padding:14px;border-radius:14px;border:0;background:linear-gradient(#6fe08b,#2f9d55);color:#06210f;font:800 15px Cairo,sans-serif">'+L("أيوه، ده حسابي","Yes, that is my account")+'</button>'+
+      '<button id="s7-idc-no" type="button" style="flex:1;padding:14px;border-radius:14px;border:1px solid #7d2f2f;background:#1a0f0f;color:#ff9b9b;font:800 15px Cairo,sans-serif">'+L("مش حسابي","Not my account")+'</button>';
+    document.getElementById("s7-idcheck").firstElementChild.appendChild(c);
+    document.getElementById("s7-idc-yes").addEventListener("click",function(){
+      api("confirm_player_name",{p_player_id:curPid,p_name:curName}).catch(function(){});
+      try{sessionStorage.setItem("s7conf",curPid+"|"+curName)}catch(e){}
+      setTitle(L("تم تأكيد الحساب","Account confirmed"));setBody(L("الاسم اللي فوق هو اللي هيوصله الشحن. راجع رقم الطلب في صفحة التتبع.","The name above is the account that will be topped up. Check your order number on the tracking page."));
+      c.style.display="none";
+    });
+    document.getElementById("s7-idc-no").addEventListener("click",function(){
+      try{sessionStorage.removeItem("s7conf")}catch(e){}
+      var inp=idInput();if(inp){inp.value="";inp.focus()}
+      setTitle(L("الـ ID مش صح","That ID is not right"));setBody(L("امسح الـ ID واكتبه تاني من صفحة الحساب في اللعبة. مش هنكمّل طلب على ID مش متأكدين منه.","Clear the ID and type it again from your in-game profile. We cannot take an order against an ID you have not confirmed."));
+      c.style.display="none";
+    });
+  }
+  c.style.display="flex";
+}
 function run(){
   var inp=idInput(),pid=inp?String(inp.value||"").replace(/\D/g,""):"";
   if(pid.length<6||pid.length>12){box();setTitle("اكتب الـ ID الأول");setBody("الـ ID بتاع اللاعب مطلوب عشان نقدر نتأكد من الحساب. اكتبه في خانة آي دي اللاعب فوق.");return}
+  curPid=pid;
   box();setTitle("بنتأكد من الـ ID…");setBody("لحظة واحدة، بنشوف اسم الحساب اللي بيخص الـ ID اللي كتبته. ممكن ياخد لحد ٣٠ ثانية.");
+  api("player_name_lookup",{p_player_id:pid}).then(function(nm){if(nm){setTitle(L("الـ ID اتأكد","ID verified"));showName(nm)}}).catch(function(){});
   api("id_check_request",{p_player:pid}).then(function(j){
     if(!j||!j.id){setTitle("مش قادرين نتأكد دلوقتي");setBody("هنراجع الـ ID قبل ما نشحن. كمّل عادي.");return}
     var tries=0;
