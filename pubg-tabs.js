@@ -13,10 +13,14 @@ function load(cb){
     try{sessionStorage.setItem("s7mc",JSON.stringify({t:Date.now(),m:map}))}catch(e){}
     cb()}).catch(function(){map={};cb()});
 }
-function apply(){
+var lastSig="";
+function apply(force){
   if(busy||!map)return;busy=true;
   try{
     var grid=document.querySelector(".product-package-grid");if(!grid){busy=false;return}
+    var sig=cur+"|"+grid.children.length;
+    if(!force&&sig===lastSig&&document.getElementById("s7-midas-tabs")){busy=false;return}
+    lastSig=sig;
     var step=grid.parentElement,bar=document.getElementById("s7-midas-tabs"),counts={uc:0,prime:0,feat:0};
     var cards=grid.querySelectorAll(".product-package");
     cards.forEach(function(c){
@@ -29,7 +33,8 @@ function apply(){
       c.setAttribute("data-s7wow",(t==="uc"&&bonus>0)?"1":"0");
       if(t==="uc"&&bonus>0)counts.wow=(counts.wow||0)+1;
       var showIt=(t===cur)||(cur==="wow"&&c.getAttribute("data-s7wow")==="1");
-      c.style.display=showIt?"":"none";
+      var want=showIt?"":"none";
+      if(c.style.display!==want)c.style.display=want;
       if(showIt&&t==="uc"&&bonus>0&&!c.querySelector(".s7-bonus")){
         var bd=document.createElement("div");bd.className="s7-bonus";
         bd.style.cssText="display:inline-block;margin:0 auto 2px;background:#c0392b;color:#fff;font:800 10px Cairo,sans-serif;padding:2px 7px;border-radius:6px";
@@ -40,11 +45,11 @@ function apply(){
         var art=c.querySelector("img,svg.currency-art");
         if(art&&art.tagName.toLowerCase()==="svg"){
           var im=document.createElement("img");im.className=art.getAttribute("class")||"currency-art";
-          im.setAttribute("data-s7src",m.icon);im.src=m.icon;im.alt="";im.setAttribute("referrerpolicy","no-referrer");im.loading="lazy";im.decoding="async";
+          im.setAttribute("data-s7src",m.icon);im.setAttribute("referrerpolicy","no-referrer");im.loading="lazy";im.decoding="async";im.alt="";
           im.style.cssText="width:100%;max-width:190px;height:auto;object-fit:contain";
           art.replaceWith(im);
         } else if(art&&art.getAttribute("data-s7src")!==m.icon){
-          art.setAttribute("data-s7src",m.icon);art.src=m.icon;art.alt="";art.setAttribute("referrerpolicy","no-referrer");art.removeAttribute("srcset");art.style.objectFit="contain";
+          art.setAttribute("data-s7src",m.icon);art.setAttribute("referrerpolicy","no-referrer");art.alt="";art.style.objectFit="contain";
         }
       }
     });
@@ -54,7 +59,7 @@ function apply(){
       TABS.forEach(function(t){
         var b=document.createElement("button");b.type="button";b.setAttribute("role","tab");b.setAttribute("data-tab",t[0]);b.textContent=t[1];
         b.style.cssText="flex:0 0 auto;padding:8px 11px;border-radius:12px;border:1px solid rgba(255,200,60,.35);background:#14110a;color:#f5d27a;font:700 14px Cairo,sans-serif;cursor:pointer";
-        b.addEventListener("click",function(){cur=t[0];busy=false;apply()});
+        b.addEventListener("click",function(){cur=t[0];busy=false;apply(true)});
         bar.appendChild(b)});
       grid.parentElement.insertBefore(bar,grid);
     }
@@ -108,7 +113,7 @@ function primeUi(grid,cards){
     DURS.forEach(function(d){
       var b=document.createElement("button");b.type="button";b.setAttribute("data-dur",d[0]);b.textContent=d[1];
       b.style.cssText="flex:0 0 auto;padding:7px 9px;border-radius:999px;border:1px solid rgba(255,200,60,.35);background:#14110a;color:#f5d27a;font:700 11px Cairo,sans-serif;white-space:nowrap";
-      b.addEventListener("click",function(){durCur=d[0];busy=false;apply()});
+      b.addEventListener("click",function(){durCur=d[0];busy=false;apply(true)});
       bar.appendChild(b)});
     grid.parentElement.insertBefore(bar,grid);
   }
@@ -158,7 +163,7 @@ function itemsUi(grid,cards){
     ICHIPS.forEach(function(d){
       var b=document.createElement("button");b.type="button";b.setAttribute("data-ic",d[0]);b.textContent=d[1];
       b.style.cssText="flex:0 0 auto;padding:7px 9px;border-radius:999px;border:1px solid rgba(255,200,60,.35);background:#14110a;color:#f5d27a;font:700 11px Cairo,sans-serif;white-space:nowrap";
-      b.addEventListener("click",function(){itemCur=d[0];busy=false;apply()});
+      b.addEventListener("click",function(){itemCur=d[0];busy=false;apply(true)});
       bar.appendChild(b)});
     grid.parentElement.insertBefore(bar,grid);
   }
