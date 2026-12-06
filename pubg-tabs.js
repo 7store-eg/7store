@@ -2,13 +2,14 @@
 "use strict";
 var U="https://sqwwcgvtpbmhsksyrtol.supabase.co",K="sb_publishable_zg1pd7on5tF3nU_rcrrZLA_uqDp_1oZ";
 var TABS=[["uc","UC"],["prime","PRIME"],["feat","المميزات"]];
-var cur="uc",map=null,busy=false;
+var cur="uc",map=null,busy=false,ucList=[];
 function norm(s){return String(s||"").replace(/\s+/g," ").trim()}
 function load(cb){
   try{var c=JSON.parse(sessionStorage.getItem("s7mc")||"null");if(c&&Date.now()-c.t<60000){map=c.m;return cb()}}catch(e){}
   fetch(U+"/rest/v1/midas_catalog?select=name,tab,icon,active&active=eq.true",{headers:{apikey:K,Authorization:"Bearer "+K}})
   .then(function(r){return r.json()}).then(function(j){
-    map={};(j||[]).forEach(function(x){map[norm(x.name)]={tab:x.tab,icon:x.icon}});
+    map={};ucList=[];(j||[]).forEach(function(x){map[norm(x.name)]={tab:x.tab,icon:x.icon};
+      if(x.tab==="uc"){var mm=String(x.name).match(/\d+/);if(mm)ucList.push({amt:parseInt(mm[0],10),icon:x.icon})}});
     try{sessionStorage.setItem("s7mc",JSON.stringify({t:Date.now(),m:map}))}catch(e){}
     cb()}).catch(function(){map={};cb()});
 }
@@ -20,6 +21,7 @@ function apply(){
     var cards=grid.querySelectorAll(".product-package");
     cards.forEach(function(c){
       var b=c.querySelector("b"),n=norm(b&&b.textContent),m=map[n],t=m?m.tab:"uc";
+      if(!m){var q=n.match(/\d+/);if(q&&ucList.length){var a=parseInt(q[0],10),best=null;ucList.forEach(function(u){if(!best||Math.abs(u.amt-a)<Math.abs(best.amt-a))best=u});if(best)m={tab:"uc",icon:best.icon}}}
       c.setAttribute("data-s7tab",t);counts[t]=(counts[t]||0)+1;
       c.style.display=(t===cur)?"":"none";
       if(m&&m.icon){
