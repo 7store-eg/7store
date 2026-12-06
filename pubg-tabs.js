@@ -8,13 +8,15 @@ function isEN(){try{var d=document.documentElement;return d.classList.contains("
 function L(a,e){return isEN()?e:a}
 function norm(s){return String(s||"").replace(/\s+/g," ").trim()}
 function load(cb){
-  try{var c=JSON.parse(sessionStorage.getItem("s7mc")||"null");if(c&&Date.now()-c.t<60000){map=c.m;return cb()}}catch(e){}
+  var done=false;function once(){if(done)return;done=true;cb()}
+  setTimeout(function(){if(!done){if(!map)map={};once()}},2500);
+  try{var c=JSON.parse(sessionStorage.getItem("s7mc")||"null");if(c&&Date.now()-c.t<60000){map=c.m;return once()}}catch(e){}
   fetch(U+"/rest/v1/midas_catalog?select=name,tab,icon,active,stock&active=eq.true",{headers:{apikey:K,Authorization:"Bearer "+K}})
   .then(function(r){return r.json()}).then(function(j){
     map={};ucList=[];(j||[]).forEach(function(x){map[norm(x.name)]={tab:x.tab,icon:x.icon,stock:(x.stock===false?false:true)};
       if(x.tab==="uc"){var mm=String(x.name).match(/\d+/);if(mm)ucList.push({amt:parseInt(mm[0],10),icon:x.icon})}});
     try{sessionStorage.setItem("s7mc",JSON.stringify({t:Date.now(),m:map}))}catch(e){}
-    cb()}).catch(function(){map={};cb()});
+    once()}).catch(function(){if(!map)map={};once()});
 }
 var lastSig="";
 function apply(force){
@@ -258,6 +260,8 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 /* ---- Player ID check: honest wait screen, lookups done by hand, always skippable ---- */
 (function(){
 "use strict";
+function isEN(){try{var d=document.documentElement;return d.classList.contains("sv-en")||d.getAttribute("lang")==="en"}catch(e){return false}}
+function L(a,e){return isEN()?e:a}
 var U="https://sqwwcgvtpbmhsksyrtol.supabase.co",K="sb_publishable_zg1pd7on5tF3nU_rcrrZLA_uqDp_1oZ";
 function api(fn,body){return fetch(U+"/rest/v1/rpc/"+fn,{method:"POST",headers:{apikey:K,Authorization:"Bearer "+K,"Content-Type":"application/json"},body:JSON.stringify(body)}).then(function(r){return r.json()})}
 function idInput(){return document.querySelector('input[inputmode="numeric"],input[name*="player" i],input[id*="player" i]')}
