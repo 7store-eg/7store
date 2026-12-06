@@ -414,13 +414,11 @@ function inlFound(pid,name){
   row.appendChild(yes);row.appendChild(no);e.appendChild(row);
 }
 function inlUnknown(){
-  window.__s7dbg=Object.assign(window.__s7dbg||{},{u:((window.__s7dbg&&window.__s7dbg.u)||0)+1});
   var e=inline();if(!e)return;
   e.setAttribute("data-state","unknown");
   inlText(L("الـ ID ده جديد علينا، فمش عندنا اسمه دلوقتي. هنراجع الـ ID قبل الشحن، والاسم هيظهر في صفحة تتبع الطلب.","This ID is new to us, so we do not have its name yet. We will check it before topping up, and the name will appear on your tracking page."),"#cdbd93");
 }
 function inlCheck(pid){
-  window.__s7dbg=Object.assign(window.__s7dbg||{},{c:((window.__s7dbg&&window.__s7dbg.c)||0)+1});
   if(SLUG!=="pubg-mobile"){inlUnknown();return}
   var e=inline();if(!e)return;
   if(pid===lastPid&&e.getAttribute("data-state")==="found")return;
@@ -448,7 +446,6 @@ function inlCheck(pid){
   }).catch(function(){if(pid===lastPid)inlUnknown()});
 }
 document.addEventListener("input",function(ev){
-  window.__s7dbg=Object.assign(window.__s7dbg||{},{ev:((window.__s7dbg&&window.__s7dbg.ev)||0)+1,tag:ev.target&&ev.target.tagName,id:ev.target&&ev.target.id});
   var t=ev.target;if(!t||t.tagName!=="INPUT")return;
   var key=(t.id+" "+(t.name||"")+" "+(t.getAttribute("placeholder")||"")).toLowerCase();
   if(key.indexOf("player")<0&&t!==idInput())return;
