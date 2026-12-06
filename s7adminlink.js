@@ -40,7 +40,7 @@ function check(){
   last=Date.now();
   fetch(U+"/rest/v1/rpc/am_i_admin_listed",{method:"POST",headers:{apikey:K,Authorization:"Bearer "+t,"Content-Type":"application/json"},body:"{}"})
     .then(function(r){return r.json()})
-    .then(function(v){cache=(v===true);if(cache)paint();else clear()})
+    .then(function(v){cache=(v===true);try{localStorage.setItem("s7al",cache?"1":"0")}catch(e){}if(cache)paint();else clear()})
     .catch(function(){});
 }
 function later(){setTimeout(check,150)}
