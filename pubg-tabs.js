@@ -20,7 +20,9 @@ function apply(){
     var step=grid.parentElement,bar=document.getElementById("s7-midas-tabs"),counts={uc:0,prime:0,feat:0};
     var cards=grid.querySelectorAll(".product-package");
     cards.forEach(function(c){
-      var b=c.querySelector("b"),n=norm(b&&b.textContent),m=map[n],t=m?m.tab:"uc";
+      var b=c.querySelector("b"),n=norm(b&&b.textContent);
+      if(!c.getAttribute("data-s7name"))c.setAttribute("data-s7name",n);else n=c.getAttribute("data-s7name");
+      var m=map[n],t=m?m.tab:"uc";
       if(!m){var q=n.match(/\d+/);if(q&&ucList.length){var a=parseInt(q[0],10),best=null;ucList.forEach(function(u){if(!best||Math.abs(u.amt-a)<Math.abs(best.amt-a))best=u});if(best)m={tab:"uc",icon:best.icon}}}
       c.setAttribute("data-s7tab",t);counts[t]=(counts[t]||0)+1;
       var bn=n.match(/\+\s*(\d+)\s*بونص/),bonus=bn?parseInt(bn[1],10):0;
@@ -116,7 +118,7 @@ function primeUi(grid,cards){
   });
   cards.forEach(function(c){
     if(c.getAttribute("data-s7tab")!=="prime")return;
-    var b=c.querySelector("b"),n=b?b.textContent:"",meta=primeMeta(n),show=durMatch(meta.months,meta.weeks);
+    var b=c.querySelector("b"),n=c.getAttribute("data-s7name")||(b?b.textContent:""),meta=primeMeta(n),show=durMatch(meta.months,meta.weeks);
     c.style.display=show?"":"none";
     if(!show)return;
     var title=meta.plus?"PRIME PLUS":"PRIME";
@@ -166,7 +168,7 @@ function itemsUi(grid,cards){
   });
   cards.forEach(function(c){
     if(c.getAttribute("data-s7tab")!=="feat")return;
-    var b=c.querySelector("b"),n=b?b.textContent:"",ok=(itemCur==="all")||itemCat(n)===itemCur;
+    var b=c.querySelector("b"),n=c.getAttribute("data-s7name")||(b?b.textContent:""),ok=(itemCur==="all")||itemCat(n)===itemCur;
     c.style.display=ok?"":"none";
   });
 }
