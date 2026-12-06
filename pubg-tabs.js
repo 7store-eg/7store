@@ -63,6 +63,9 @@ function apply(){
 }
 var tm=null;
 function sched(){clearTimeout(tm);tm=setTimeout(apply,80)}
+var __css=document.createElement("style");__css.id="s7-midas-css";
+__css.textContent=".product-package{padding:8px 6px!important}.product-package img.currency-art,.product-package svg.currency-art{width:100%!important;max-width:100%!important;height:auto!important;margin:2px 0!important}";
+document.head.appendChild(__css);
 function boot(){load(function(){apply();new MutationObserver(sched).observe(document.body,{childList:true,subtree:true})})}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
 })();
