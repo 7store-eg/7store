@@ -9,9 +9,9 @@ function L(a,e){return isEN()?e:a}
 function norm(s){return String(s||"").replace(/\s+/g," ").trim()}
 function load(cb){
   try{var c=JSON.parse(sessionStorage.getItem("s7mc")||"null");if(c&&Date.now()-c.t<60000){map=c.m;return cb()}}catch(e){}
-  fetch(U+"/rest/v1/midas_catalog?select=name,tab,icon,active&active=eq.true",{headers:{apikey:K,Authorization:"Bearer "+K}})
+  fetch(U+"/rest/v1/midas_catalog?select=name,tab,icon,active,stock&active=eq.true",{headers:{apikey:K,Authorization:"Bearer "+K}})
   .then(function(r){return r.json()}).then(function(j){
-    map={};ucList=[];(j||[]).forEach(function(x){map[norm(x.name)]={tab:x.tab,icon:x.icon};
+    map={};ucList=[];(j||[]).forEach(function(x){map[norm(x.name)]={tab:x.tab,icon:x.icon,stock:(x.stock===false?false:true)};
       if(x.tab==="uc"){var mm=String(x.name).match(/\d+/);if(mm)ucList.push({amt:parseInt(mm[0],10),icon:x.icon})}});
     try{sessionStorage.setItem("s7mc",JSON.stringify({t:Date.now(),m:map}))}catch(e){}
     cb()}).catch(function(){map={};cb()});
@@ -56,6 +56,17 @@ function apply(force){
         }
       }
     });
+    if(m&&m.stock===false){
+      c.setAttribute("data-s7out",L("غير متوفرة","Out of stock"));
+      c.classList.add("s7-out");
+      c.setAttribute("aria-disabled","true");
+      if(!c.querySelector(".s7-outlbl")){
+        var ol=document.createElement("div");ol.className="s7-outlbl";ol.textContent=L("غير متوفرة","Out of stock");
+        ol.style.cssText="position:absolute;left:8px;right:8px;bottom:8px;text-align:center;background:rgba(0,0,0,.72);color:#fff;font:800 11px Cairo,sans-serif;padding:5px 6px;border-radius:8px;z-index:3";
+        if(getComputedStyle(c).position==="static")c.style.position="relative";
+        c.appendChild(ol);
+      }
+    }
     if(!bar){
       bar=document.createElement("div");bar.id="s7-midas-tabs";bar.setAttribute("role","tablist");
       bar.style.cssText="display:flex;gap:6px;overflow-x:auto;margin:6px 0 14px;padding:2px";
