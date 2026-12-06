@@ -329,10 +329,96 @@ function run(){
 function mount(){
   var inp=idInput();if(!inp||document.getElementById("s7-idcheck-btn"))return;
   var b=document.createElement("button");b.id="s7-idcheck-btn";b.type="button";
-  b.textContent="تحقق من الـ ID";b.style.cssText="margin:8px 0 0;padding:10px 16px;border-radius:12px;border:1px solid rgba(255,200,60,.45);background:#14110a;color:#f5d27a;font:700 13px Cairo,sans-serif";
+  b.textContent="تحقق من الـ ID";b.style.cssText="display:none";
   b.addEventListener("click",run);
   var host=inp.closest("label,div")||inp.parentElement;host.parentElement.insertBefore(b,host.nextSibling);
+  inline();
+  var pre=String(inp.value||"").replace(/[^0-9]/g,"");
+  if(pre.length>=6&&pre.length<=12&&pre!==lastPid){lastPid=pre;inlCheck(pre)}
 }
+
+/* ---- inline auto-lookup: the name is printed under the field as he types, no button needed ---- */
+var inlTimer=null,lastPid="";
+function inline(){
+  var e=document.getElementById("s7-idc-inline");
+  if(e)return e;
+  var inp=idInput();if(!inp)return null;
+  var host=inp.closest("label,div")||inp.parentElement;
+  e=document.createElement("div");e.id="s7-idc-inline";e.dir="rtl";
+  e.style.cssText="margin:8px 0 0;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,200,60,.35);background:#14110a;color:#f5d27a;font:700 13px Cairo,sans-serif;line-height:1.8;display:none";
+  host.parentElement.insertBefore(e,host.nextSibling);
+  return e;
+}
+function inlText(txt,color){
+  var e=inline();if(!e)return;
+  e.style.display="block";e.innerHTML="";
+  var d=document.createElement("span");d.style.color=color||"#cdbd93";d.textContent=txt;e.appendChild(d);
+}
+function inlFound(pid,name){
+  var e=inline();if(!e)return;
+  curPid=pid;curName=name;e.setAttribute("data-state","found");
+  e.style.display="block";e.innerHTML="";
+  var line=document.createElement("div");line.style.color="#8ff0ad";
+  line.appendChild(document.createTextNode(L("اسم الحساب في اللعبة: ","In-game name: ")));
+  var b=document.createElement("b");b.style.fontSize="15px";b.textContent=name;line.appendChild(b);
+  e.appendChild(line);
+  var row=document.createElement("div");row.style.cssText="display:flex;gap:8px;margin-top:8px";
+  var yes=document.createElement("button");yes.type="button";yes.textContent=L("أيوه، ده حسابي","Yes, that is mine");
+  yes.style.cssText="flex:1;padding:10px;border-radius:11px;border:0;background:linear-gradient(#6fe08b,#2f9d55);color:#06210f;font:800 13px Cairo,sans-serif";
+  var no=document.createElement("button");no.type="button";no.textContent=L("مش حسابي","Not mine");
+  no.style.cssText="flex:1;padding:10px;border-radius:11px;border:1px solid #7d2f2f;background:#1a0f0f;color:#ff9b9b;font:800 13px Cairo,sans-serif";
+  yes.addEventListener("click",function(){
+    api("confirm_player_name",{p_player_id:pid,p_name:name}).catch(function(){});
+    try{sessionStorage.setItem("s7conf",pid+"|"+name)}catch(err){}
+    e.innerHTML="";
+    var ok=document.createElement("div");ok.style.color="#8ff0ad";
+    ok.appendChild(document.createTextNode(L("تم تأكيد الحساب: ","Account confirmed: ")));
+    var bb=document.createElement("b");bb.textContent=name;ok.appendChild(bb);e.appendChild(ok);
+    e.setAttribute("data-state","confirmed");
+  });
+  no.addEventListener("click",function(){
+    try{sessionStorage.removeItem("s7conf")}catch(err){}
+    var inp=idInput();if(inp){inp.value="";inp.focus()}
+    e.style.display="none";e.removeAttribute("data-state");lastPid="";
+  });
+  row.appendChild(yes);row.appendChild(no);e.appendChild(row);
+}
+function inlUnknown(){
+  var e=inline();if(!e)return;
+  e.setAttribute("data-state","unknown");
+  inlText(L("الـ ID ده جديد علينا، فمش عندنا اسمه دلوقتي. هنراجع الـ ID قبل الشحن، والاسم هيظهر في صفحة تتبع الطلب.","This ID is new to us, so we do not have its name yet. We will check it before topping up, and the name will appear on your tracking page."),"#cdbd93");
+}
+function inlCheck(pid){
+  var e=inline();if(!e)return;
+  if(pid===lastPid&&e.getAttribute("data-state")==="found")return;
+  lastPid=pid;curPid=pid;
+  e.setAttribute("data-state","checking");
+  inlText(L("بنتأكد من الآي دي…","Checking the ID…"),"#cdbd93");
+  api("player_name_lookup",{p_player_id:pid}).then(function(nm){
+    if(pid!==lastPid)return;
+    if(nm){inlFound(pid,nm);return}
+    var tries=0;
+    api("id_check_request",{p_player:pid}).then(function(j){
+      if(!j||!j.id){if(pid===lastPid)inlUnknown();return}
+      var t=setInterval(function(){
+        tries++;
+        api("id_check_status",{p_id:j.id}).then(function(st){
+          if(!st)return;
+          if(st.status==="found"&&st.name){clearInterval(t);if(pid===lastPid)inlFound(pid,st.name);return}
+          if(st.status==="notfound"){clearInterval(t);if(pid===lastPid)inlUnknown();return}
+        }).catch(function(){});
+        if(tries>=6){clearInterval(t);if(pid===lastPid)inlUnknown()}
+      },1000);
+    }).catch(function(){if(pid===lastPid)inlUnknown()});
+  }).catch(function(){if(pid===lastPid)inlUnknown()});
+}
+document.addEventListener("input",function(ev){
+  var t=ev.target;if(!t||t!==idInput())return;
+  var pid=String(t.value||"").replace(/[^0-9]/g,"");
+  clearTimeout(inlTimer);
+  if(pid.length<6||pid.length>12){var e=document.getElementById("s7-idc-inline");if(e){e.style.display="none";e.removeAttribute("data-state")}lastPid="";return}
+  inlTimer=setTimeout(function(){inlCheck(pid)},800);
+},true);
 var t2=null;
 new MutationObserver(function(){clearTimeout(t2);t2=setTimeout(mount,300)}).observe(document.documentElement,{childList:true,subtree:true});
 if(document.readyState!=="loading")mount();else document.addEventListener("DOMContentLoaded",mount);
