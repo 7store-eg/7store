@@ -52,6 +52,8 @@ function apply(){
       b.style.background=on?"linear-gradient(#ffd966,#e0a82a)":"#14110a";b.style.color=on?"#1a1200":"#f5d27a";
       b.style.display=(n>0||b.getAttribute("data-tab")==="uc")?"":"none";
     });
+    if(cur==="prime")primeUi(grid,cards);
+    var pbar=document.getElementById("s7-prime-dur");if(pbar)pbar.style.display=(cur==="prime")?"flex":"none";
     var inp=document.querySelector('input[inputmode="numeric"],input[name*="player" i],input[id*="player" i]');
     if(inp&&!document.getElementById("s7-id-note")){
       var p=document.createElement("p");p.id="s7-id-note";p.className="small muted";
@@ -61,6 +63,68 @@ function apply(){
   }catch(e){}
   busy=false;
 }
+
+/* ---- PRIME tab: subscription cards with Midasbuy's duration filter ---- */
+var DURS=[["week","أسبوع"],["m1","شهر"],["m6","نصف سنوي"],["m12","سنة"],["all","الجميع"]];
+var durCur="m1";
+function primeMeta(n){
+  var s=String(n||"").replace("الجمعة البيضاء-","").replace(/\s+/g," ");
+  var plus=/plus/i.test(s),months=null,weeks=null,m,w;
+  if(/1من الشهور 2/.test(s))months=24;
+  else{m=s.match(/الشهور\s*(\d+)/);if(m)months=parseInt(m[1],10)}
+  w=s.match(/الأسابيع\s*(\d+)/);if(w)weeks=parseInt(w[1],10);
+  return {plus:plus,months:months,weeks:weeks};
+}
+function durLabel(mm){return mm===1?"شهر":mm===6?"٦ شهور":mm===12?"١٢ شهر":mm===24?"٢٤ شهر":(mm?mm+" شهور":"")}
+function durMatch(mm,wk){
+  if(durCur==="all")return true;
+  if(durCur==="week")return wk===1;
+  if(durCur==="m1")return mm===1;
+  if(durCur==="m6")return mm===6;
+  if(durCur==="m12")return mm===12;
+  return true;
+}
+function primeUi(grid,cards){
+  var bar=document.getElementById("s7-prime-dur");
+  if(!bar){
+    bar=document.createElement("div");bar.id="s7-prime-dur";
+    bar.style.cssText="display:flex;gap:8px;overflow-x:auto;margin:0 0 12px;padding:2px";
+    DURS.forEach(function(d){
+      var b=document.createElement("button");b.type="button";b.setAttribute("data-dur",d[0]);b.textContent=d[1];
+      b.style.cssText="flex:0 0 auto;padding:8px 16px;border-radius:999px;border:1px solid rgba(255,200,60,.35);background:#14110a;color:#f5d27a;font:700 13px Cairo,sans-serif";
+      b.addEventListener("click",function(){durCur=d[0];busy=false;apply()});
+      bar.appendChild(b)});
+    grid.parentElement.insertBefore(bar,grid);
+  }
+  bar.querySelectorAll("button").forEach(function(b){
+    var on=b.getAttribute("data-dur")===durCur;
+    b.style.background=on?"linear-gradient(#5ab0ff,#2f7fd0)":"#14110a";
+    b.style.color=on?"#fff":"#f5d27a";b.style.borderColor=on?"#5ab0ff":"rgba(255,200,60,.35)";
+  });
+  cards.forEach(function(c){
+    if(c.getAttribute("data-s7tab")!=="prime")return;
+    var b=c.querySelector("b"),n=b?b.textContent:"",meta=primeMeta(n),show=durMatch(meta.months,meta.weeks);
+    c.style.display=show?"":"none";
+    if(!show)return;
+    var title=meta.plus?"PRIME PLUS":"PRIME";
+    if(b&&b.textContent!==title)b.textContent=title;
+    if(b&&!c.querySelector(".s7-dur")){
+      var d=document.createElement("div");d.className="s7-dur";
+      d.style.cssText="font:700 12px Cairo,sans-serif;color:#c9b98f;margin:2px 0 0";
+      b.parentElement.insertBefore(d,b.nextSibling);
+    }
+    var dl=c.querySelector(".s7-dur");
+    if(dl){var lab=meta.months?durLabel(meta.months):(meta.weeks?"أسبوع":"");if(dl.textContent!==lab)dl.textContent=lab}
+    var st=c.querySelector("strong");
+    if(st&&meta.months>1&&!c.querySelector(".s7-per")){
+      var per=Math.round(parseFloat(String(st.textContent).replace(/[^0-9.]/g,""))/meta.months);
+      var pm=document.createElement("div");pm.className="s7-per";pm.style.cssText="font:600 11px Cairo,sans-serif;color:#9d9070;margin-top:2px";
+      pm.textContent="≈ "+per+" ج.م / شهر";
+      st.parentElement.insertBefore(pm,st.nextSibling);
+    }
+  });
+}
+
 var tm=null;
 function sched(){clearTimeout(tm);tm=setTimeout(apply,80)}
 var __css=document.createElement("style");__css.id="s7-midas-css";
