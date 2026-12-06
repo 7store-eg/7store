@@ -185,14 +185,21 @@ function sync(){
   lookup(pid).then(function(){setTimeout(sync,60)});
 }
 var t=null,busy=false;
-function fire(){if(busy)return;busy=true;t=setTimeout(function(){busy=false;sync()},180)}
+function fabGuard(){
+  var fab=document.getElementById("sv-ai-fab");
+  if(!fab)return;
+  var open=!!document.querySelector(".sheet-back");
+  if(open){if(fab.style.display!=="none")fab.style.display="none"}
+  else if(fab.style.display==="none")fab.style.display="";
+}
+function fire(){if(busy)return;busy=true;t=setTimeout(function(){busy=false;fabGuard();sync()},180)}
 function boot(){
   try{new MutationObserver(fire).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:["class","style","hidden"]})}catch(e){}
   document.addEventListener("input",fire,true);
   document.addEventListener("change",fire,true);
   fire();
   setTimeout(fire,400);setTimeout(fire,1200);setTimeout(fire,2600);
-  setInterval(function(){if(document.querySelector(".sheet"))sync()},1200);
+  setInterval(function(){fabGuard();if(document.querySelector(".sheet"))sync()},1200);
 }
 if(document.readyState!=="loading")boot();else document.addEventListener("DOMContentLoaded",boot);
 })();
