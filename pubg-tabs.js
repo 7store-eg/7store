@@ -32,10 +32,9 @@ function apply(){
       c.style.display=showIt?"":"none";
       if(showIt&&t==="uc"&&bonus>0&&!c.querySelector(".s7-bonus")){
         var bd=document.createElement("div");bd.className="s7-bonus";
-        bd.style.cssText="position:absolute;top:6px;left:6px;background:#c0392b;color:#fff;font:800 10px Cairo,sans-serif;padding:2px 6px;border-radius:6px";
+        bd.style.cssText="display:inline-block;margin:0 auto 2px;background:#c0392b;color:#fff;font:800 10px Cairo,sans-serif;padding:2px 7px;border-radius:6px";
         bd.textContent="بونص +"+Math.round(bonus*100/(parseInt(n,10)||1))+"%";
-        if(getComputedStyle(c).position==="static")c.style.position="relative";
-        c.appendChild(bd);
+        if(b&&b.parentElement)b.parentElement.insertBefore(bd,b);else c.insertBefore(bd,c.firstChild);
       }
       if(m&&m.icon){
         var art=c.querySelector("img,svg.currency-art");
