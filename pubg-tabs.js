@@ -50,10 +50,10 @@ function apply(){
     });
     if(!bar){
       bar=document.createElement("div");bar.id="s7-midas-tabs";bar.setAttribute("role","tablist");
-      bar.style.cssText="display:flex;gap:8px;overflow-x:auto;margin:6px 0 14px;padding:2px";
+      bar.style.cssText="display:flex;gap:6px;overflow-x:auto;margin:6px 0 14px;padding:2px";
       TABS.forEach(function(t){
         var b=document.createElement("button");b.type="button";b.setAttribute("role","tab");b.setAttribute("data-tab",t[0]);b.textContent=t[1];
-        b.style.cssText="flex:0 0 auto;padding:9px 13px;border-radius:12px;border:1px solid rgba(255,200,60,.35);background:#14110a;color:#f5d27a;font:700 14px Cairo,sans-serif;cursor:pointer";
+        b.style.cssText="flex:0 0 auto;padding:8px 11px;border-radius:12px;border:1px solid rgba(255,200,60,.35);background:#14110a;color:#f5d27a;font:700 14px Cairo,sans-serif;cursor:pointer";
         b.addEventListener("click",function(){cur=t[0];busy=false;apply()});
         bar.appendChild(b)});
       grid.parentElement.insertBefore(bar,grid);
