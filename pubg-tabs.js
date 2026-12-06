@@ -329,4 +329,7 @@ function mount(){
 var t2=null;
 new MutationObserver(function(){clearTimeout(t2);t2=setTimeout(mount,300)}).observe(document.documentElement,{childList:true,subtree:true});
 if(document.readyState!=="loading")mount();else document.addEventListener("DOMContentLoaded",mount);
+document.addEventListener("focusin",function(){setTimeout(mount,60)});
+document.addEventListener("click",function(){setTimeout(mount,120)});
+var __mt=0;var __mi=setInterval(function(){__mt++;mount();if(__mt>25)clearInterval(__mi)},1200);
 })();
