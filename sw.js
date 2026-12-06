@@ -1,4 +1,4 @@
-const CACHE = 'sevenstore-v58-admin-phone'
+const CACHE = 'sevenstore-v59-admin-listed'
 self.addEventListener('install', () => { self.skipWaiting() })
 self.addEventListener('activate', (e) => {
   e.waitUntil((async () => {

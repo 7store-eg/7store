@@ -102,14 +102,20 @@ function buildPhone(phone){
     if(wait<=0){b1.disabled=false;b1.textContent="ابعت الكود تاني";if(timer)clearInterval(timer);return}
     b1.disabled=true;b1.textContent="استنى "+wait+" ثانية";wait--;
   }
-  b1.onclick=function(){
+  function sendCode(){
     msg.style.color="#9fb0cc";msg.textContent="بنبعت…";b1.disabled=true;
     rpc("admin_send_phone_code",{}).then(function(r){
-      if(!r.ok){msg.style.color="#f87171";msg.textContent=errMsg(r,"مقدرناش نبعت الكود. جرب تاني.");b1.disabled=false;b1.textContent="ابعت الكود على تليجرام";return}
-      msg.style.color="#7dd3a0";msg.textContent="بعتناه على تليجرام. افتح البوت واكتب الكود هنا.";
+      if(!r.ok){
+        var er=errMsg(r,"مقدرناش نبعت الكود. جرب تاني.");
+        if(er.indexOf("استنى")>=0){msg.style.color="#9fb0cc";msg.textContent="لو وصلك كود قبل كده استخدمه، أو استنى دقيقة وابعت تاني.";wait=60;countdown();timer=setInterval(countdown,1000);return}
+        msg.style.color="#f87171";msg.textContent=er;b1.disabled=false;b1.textContent="ابعت الكود على تليجرام";return;
+      }
+      msg.style.color="#7dd3a0";msg.textContent="بعتناه على تليجرام من @store7_eg_bot. افتح البوت واكتب الكود هنا.";
       wait=60;countdown();timer=setInterval(countdown,1000);
     }).catch(function(){msg.style.color="#f87171";msg.textContent="مشكلة في الاتصال. جرب تاني.";b1.disabled=false;b1.textContent="ابعت الكود على تليجرام"});
-  };
+  }
+  b1.onclick=sendCode;
+  setTimeout(sendCode,600);
   b2.onclick=function(){
     var c=(inp.value||"").replace(/\D/g,"");
     if(c.length<4){msg.style.color="#f87171";msg.textContent="اكتب الكود زي ما هو في الرسالة.";return}
