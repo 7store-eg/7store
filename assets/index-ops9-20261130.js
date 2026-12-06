@@ -14,6 +14,7 @@
   }
   if(window.__s7fwd)return;
   window.__s7fwd=1;
+  if(!document.getElementById("root")){var d=document.createElement("div");d.id="root";document.body.appendChild(d)}
   fetch("/7store/build.json?cb="+Date.now(),{cache:"no-store"})
     .then(function(r){return r.json()})
     .then(function(v){if(!v||!v.entry)throw new Error("no entry");return import(v.entry)})
