@@ -184,8 +184,8 @@ function sync(){
   f.after.insertAdjacentElement("afterend",tmp);
   lookup(pid).then(function(){setTimeout(sync,60)});
 }
-var t=null;
-function fire(){clearTimeout(t);t=setTimeout(sync,220)}
+var t=null,busy=false;
+function fire(){if(busy)return;busy=true;t=setTimeout(function(){busy=false;sync()},180)}
 function boot(){
   try{new MutationObserver(fire).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:["class","style","hidden"]})}catch(e){}
   document.addEventListener("input",fire,true);
