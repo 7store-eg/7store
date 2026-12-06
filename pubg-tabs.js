@@ -423,7 +423,9 @@ function inlCheck(pid){
   }).catch(function(){if(pid===lastPid)inlUnknown()});
 }
 document.addEventListener("input",function(ev){
-  var t=ev.target;if(!t||t!==idInput())return;
+  var t=ev.target;if(!t||t.tagName!=="INPUT")return;
+  var key=(t.id+" "+(t.name||"")+" "+(t.getAttribute("placeholder")||"")).toLowerCase();
+  if(key.indexOf("player")<0&&t!==idInput())return;
   var pid=String(t.value||"").replace(/[^0-9]/g,"");
   clearTimeout(inlTimer);
   if(pid.length<6||pid.length>12){var e=document.getElementById("s7-idc-inline");if(e){e.style.display="none";e.removeAttribute("data-state")}lastPid="";return}
