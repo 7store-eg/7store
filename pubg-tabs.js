@@ -395,6 +395,7 @@ function inlCheck(pid){
   lastPid=pid;curPid=pid;
   e.setAttribute("data-state","checking");
   inlText(L("بنتأكد من الآي دي…","Checking the ID…"),"#cdbd93");
+  if(SLUG!=="pubg-mobile"){inlUnknown();return}
   api("player_name_lookup",{p_player_id:pid}).then(function(nm){
     if(pid!==lastPid)return;
     if(nm){inlFound(pid,nm);return}
