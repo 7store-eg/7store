@@ -104,10 +104,10 @@ function primeUi(grid,cards){
   var bar=document.getElementById("s7-prime-dur");
   if(!bar){
     bar=document.createElement("div");bar.id="s7-prime-dur";
-    bar.style.cssText="display:flex;gap:8px;overflow-x:auto;margin:0 0 12px;padding:2px";
+    bar.style.cssText="display:flex;gap:5px;overflow-x:auto;margin:0 0 12px;padding:0 2px";
     DURS.forEach(function(d){
       var b=document.createElement("button");b.type="button";b.setAttribute("data-dur",d[0]);b.textContent=d[1];
-      b.style.cssText="flex:0 0 auto;padding:8px 16px;border-radius:999px;border:1px solid rgba(255,200,60,.35);background:#14110a;color:#f5d27a;font:700 13px Cairo,sans-serif";
+      b.style.cssText="flex:0 0 auto;padding:7px 9px;border-radius:999px;border:1px solid rgba(255,200,60,.35);background:#14110a;color:#f5d27a;font:700 11px Cairo,sans-serif;white-space:nowrap";
       b.addEventListener("click",function(){durCur=d[0];busy=false;apply()});
       bar.appendChild(b)});
     grid.parentElement.insertBefore(bar,grid);
@@ -154,10 +154,10 @@ function itemsUi(grid,cards){
   var bar=document.getElementById("s7-item-chips");
   if(!bar){
     bar=document.createElement("div");bar.id="s7-item-chips";
-    bar.style.cssText="display:flex;gap:8px;overflow-x:auto;margin:0 0 12px;padding:2px";
+    bar.style.cssText="display:flex;gap:5px;overflow-x:auto;margin:0 0 12px;padding:0 2px";
     ICHIPS.forEach(function(d){
       var b=document.createElement("button");b.type="button";b.setAttribute("data-ic",d[0]);b.textContent=d[1];
-      b.style.cssText="flex:0 0 auto;padding:8px 16px;border-radius:999px;border:1px solid rgba(255,200,60,.35);background:#14110a;color:#f5d27a;font:700 13px Cairo,sans-serif";
+      b.style.cssText="flex:0 0 auto;padding:7px 9px;border-radius:999px;border:1px solid rgba(255,200,60,.35);background:#14110a;color:#f5d27a;font:700 11px Cairo,sans-serif;white-space:nowrap";
       b.addEventListener("click",function(){itemCur=d[0];busy=false;apply()});
       bar.appendChild(b)});
     grid.parentElement.insertBefore(bar,grid);
