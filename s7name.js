@@ -6,7 +6,7 @@ if(!OF||window.__s7name)return;window.__s7name=1;
 window.fetch=function(u,o){
   var url=typeof u==="string"?u:(u&&u.url)||"";
   var p=OF.apply(this,arguments);
-  if(url.indexOf("/rest/v1/rpc/get_order")>-1){
+  if(url.indexOf("/rest/v1/rpc/get_order")>-1||url.indexOf("issue_order_invoice")>-1||url.indexOf("/rest/v1/orders")>-1){
     p.then(function(r){return r.clone().json()}).then(function(j){
       vn=(j&&j.verified_name)?String(j.verified_name).slice(0,60):null;ref=j&&j.ref;put()}).catch(function(){});
   }
