@@ -356,6 +356,7 @@ function inlText(txt,color){
   var d=document.createElement("span");d.style.color=color||"#cdbd93";d.textContent=txt;e.appendChild(d);
 }
 function inlFound(pid,name){
+  if(SLUG!=="pubg-mobile"){inlUnknown();return}
   var e=inline();if(!e)return;
   curPid=pid;curName=name;e.setAttribute("data-state","found");
   e.style.display="block";e.innerHTML="";
@@ -390,6 +391,7 @@ function inlUnknown(){
   inlText(L("الـ ID ده جديد علينا، فمش عندنا اسمه دلوقتي. هنراجع الـ ID قبل الشحن، والاسم هيظهر في صفحة تتبع الطلب.","This ID is new to us, so we do not have its name yet. We will check it before topping up, and the name will appear on your tracking page."),"#cdbd93");
 }
 function inlCheck(pid){
+  if(SLUG!=="pubg-mobile"){inlUnknown();return}
   var e=inline();if(!e)return;
   if(pid===lastPid&&e.getAttribute("data-state")==="found")return;
   lastPid=pid;curPid=pid;
