@@ -329,16 +329,16 @@ function run(){
 }
 function mount(){
   var inp=idInput();if(!inp)return;
-  var host=inp.closest("label,div")||inp.parentElement;
-  if(!document.getElementById("s7-idc-inline")){
+  inline();
+  try{
     if(!document.getElementById("s7-idcheck-btn")){
+      var host=inp.closest("label,div")||inp.parentElement;
       var b=document.createElement("button");b.id="s7-idcheck-btn";b.type="button";
       b.textContent="تحقق من الـ ID";b.style.cssText="display:none";
       b.addEventListener("click",run);
-      host.parentElement.insertBefore(b,host.nextSibling);
+      (host.parentElement||host).insertBefore(b,host.nextSibling);
     }
-    inline();
-  }
+  }catch(err){}
   var pre=String(inp.value||"").replace(/[^0-9]/g,"");
   if(pre.length>=6&&pre.length<=12&&pre!==lastPid){lastPid=pre;inlCheck(pre)}
 }
@@ -352,7 +352,7 @@ function inline(){
   var host=inp.closest("label,div")||inp.parentElement;
   e=document.createElement("div");e.id="s7-idc-inline";e.dir="rtl";
   e.style.cssText="margin:8px 0 0;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,200,60,.35);background:#14110a;color:#f5d27a;font:700 13px Cairo,sans-serif;line-height:1.8;display:none";
-  host.parentElement.insertBefore(e,host.nextSibling);
+  try{var par=host.parentElement||host.parentNode||document.body;par.insertBefore(e,host.nextSibling)}catch(err){try{inp.parentNode.appendChild(e)}catch(e2){return null}}
   return e;
 }
 function inlText(txt,color){
