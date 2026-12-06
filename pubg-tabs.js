@@ -396,6 +396,7 @@ function inlUnknown(){
   inlText(L("الـ ID ده جديد علينا، فمش عندنا اسمه دلوقتي. هنراجع الـ ID قبل الشحن، والاسم هيظهر في صفحة تتبع الطلب.","This ID is new to us, so we do not have its name yet. We will check it before topping up, and the name will appear on your tracking page."),"#cdbd93");
 }
 function inlCheck(pid){
+  window.__s7dbg=Object.assign(window.__s7dbg||{},{c:((window.__s7dbg&&window.__s7dbg.c)||0)+1});
   if(SLUG!=="pubg-mobile"){inlUnknown();return}
   var e=inline();if(!e)return;
   if(pid===lastPid&&e.getAttribute("data-state")==="found")return;
@@ -427,6 +428,7 @@ document.addEventListener("input",function(ev){
   var key=(t.id+" "+(t.name||"")+" "+(t.getAttribute("placeholder")||"")).toLowerCase();
   if(key.indexOf("player")<0&&t!==idInput())return;
   var pid=String(t.value||"").replace(/[^0-9]/g,"");
+  window.__s7dbg={n:((window.__s7dbg&&window.__s7dbg.n)||0)+1,last:pid,slug:SLUG};
   clearTimeout(inlTimer);
   if(pid.length<6||pid.length>12){var e=document.getElementById("s7-idc-inline");if(e){e.style.display="none";e.removeAttribute("data-state")}lastPid="";return}
   inlTimer=setTimeout(function(){inlCheck(pid)},800);
