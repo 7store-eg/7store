@@ -211,8 +211,8 @@ function redeemPanel(grid){
   rdApi("redeem_config",{}).then(function(c){
     var fee=document.getElementById("s7-rd-fee"),go=document.getElementById("s7-rd-go");
     if(!fee||!go)return;
-    var ok=c&&c.active===true&&c.fee!==null&&c.fee!=="";
-    if(ok){fee.textContent="سعر الاسترداد: "+Number(c.fee).toLocaleString("ar-EG")+" ج.م";go.disabled=false;go.style.opacity="1";go.textContent="اطلب الاسترداد"}
+    var ok=c&&c.active===true&&c.percent!==null&&c.percent!==""&&Number(c.percent)>=0;
+    if(ok){fee.textContent="الاسترداد بنسبة "+Number(c.percent).toLocaleString("ar-EG")+"% من قيمة الكود، بتتحسب بعد ما نسترد الكود ونعرف قيمته. مفيش مبلغ ثابت بتدفعه دلوقتي.";go.disabled=false;go.style.opacity="1";go.textContent="اطلب الاسترداد"}
     else{fee.textContent="خدمة استرداد الأكواد لسه مش متاحة للطلب.";go.disabled=true;go.style.opacity=".5";go.textContent="مش متاحة دلوقتي"}
   }).catch(function(){});
   return p;
@@ -221,7 +221,13 @@ function redeemPanel(grid){
 var tm=null;
 function sched(){clearTimeout(tm);tm=setTimeout(apply,80)}
 var __css=document.createElement("style");__css.id="s7-midas-css";
-__css.textContent=".product-package{padding:8px 6px!important}.product-package img.currency-art,.product-package svg.currency-art{width:100%!important;max-width:100%!important;height:auto!important;margin:2px 0!important}";
+__css.textContent=".product-package{padding:8px 6px!important;background:#1c2236!important;border:1px solid rgba(255,255,255,.05)!important;border-radius:10px!important;box-shadow:none!important}"+
+ ".product-package b{color:#fff!important;font:600 12px Cairo,sans-serif!important;line-height:1.4!important}"+
+ ".product-package img.currency-art,.product-package svg.currency-art{width:100%!important;max-width:100%!important;height:auto!important;max-height:112px!important;margin:6px 0!important;object-fit:contain!important}"+
+ ".product-package strong{display:block!important;margin-top:6px!important;padding-top:7px!important;border-top:1px solid rgba(255,255,255,.08)!important;color:#fff!important;font:800 15px Cairo,sans-serif!important;background:transparent!important}"+
+ ".product-package-grid{gap:10px!important}"+
+ "#s7-midas-tabs button[aria-selected=true]{background:#1f6fd0!important;color:#fff!important;border-color:#1f6fd0!important}"+
+ "#s7-midas-tabs button{background:#1a1f33!important;color:#cfd6e8!important;border-color:rgba(255,255,255,.08)!important}";
 document.head.appendChild(__css);
 function boot(){load(function(){apply();new MutationObserver(sched).observe(document.body,{childList:true,subtree:true})})}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
