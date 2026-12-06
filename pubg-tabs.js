@@ -328,12 +328,17 @@ function run(){
   }).catch(function(){setTitle("مش قادرين نتأكد دلوقتي");setBody("هنراجع الـ ID قبل ما نشحن. كمّل عادي.")});
 }
 function mount(){
-  var inp=idInput();if(!inp||document.getElementById("s7-idcheck-btn"))return;
-  var b=document.createElement("button");b.id="s7-idcheck-btn";b.type="button";
-  b.textContent="تحقق من الـ ID";b.style.cssText="display:none";
-  b.addEventListener("click",run);
-  var host=inp.closest("label,div")||inp.parentElement;host.parentElement.insertBefore(b,host.nextSibling);
-  inline();
+  var inp=idInput();if(!inp)return;
+  var host=inp.closest("label,div")||inp.parentElement;
+  if(!document.getElementById("s7-idc-inline")){
+    if(!document.getElementById("s7-idcheck-btn")){
+      var b=document.createElement("button");b.id="s7-idcheck-btn";b.type="button";
+      b.textContent="تحقق من الـ ID";b.style.cssText="display:none";
+      b.addEventListener("click",run);
+      host.parentElement.insertBefore(b,host.nextSibling);
+    }
+    inline();
+  }
   var pre=String(inp.value||"").replace(/[^0-9]/g,"");
   if(pre.length>=6&&pre.length<=12&&pre!==lastPid){lastPid=pre;inlCheck(pre)}
 }
