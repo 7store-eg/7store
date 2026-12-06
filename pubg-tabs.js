@@ -62,7 +62,7 @@ function apply(){
       var on=b.getAttribute("data-tab")===cur,n=counts[b.getAttribute("data-tab")]||0;
       b.setAttribute("aria-selected",on?"true":"false");
       b.style.background=on?"linear-gradient(#ffd966,#e0a82a)":"#14110a";b.style.color=on?"#1a1200":"#f5d27a";
-      b.style.display=(n>0||b.getAttribute("data-tab")==="uc")?"":"none";
+      b.style.display=(n>0||b.getAttribute("data-tab")==="uc"||b.getAttribute("data-tab")==="redeem")?"":"none";
     });
     if(cur==="prime")primeUi(grid,cards);
     if(cur==="feat")itemsUi(grid,cards);
