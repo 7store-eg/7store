@@ -1,7 +1,7 @@
 (function(){
 "use strict";
 var U="https://sqwwcgvtpbmhsksyrtol.supabase.co",K="sb_publishable_zg1pd7on5tF3nU_rcrrZLA_uqDp_1oZ";
-var TABS=[["uc","UC"],["prime","PRIME"],["feat","المميزات"]];
+var TABS=[["uc","UC"],["prime","PRIME"],["wow","WOW"],["feat","العناصر"]];
 var cur="uc",map=null,busy=false,ucList=[];
 function norm(s){return String(s||"").replace(/\s+/g," ").trim()}
 function load(cb){
@@ -23,7 +23,18 @@ function apply(){
       var b=c.querySelector("b"),n=norm(b&&b.textContent),m=map[n],t=m?m.tab:"uc";
       if(!m){var q=n.match(/\d+/);if(q&&ucList.length){var a=parseInt(q[0],10),best=null;ucList.forEach(function(u){if(!best||Math.abs(u.amt-a)<Math.abs(best.amt-a))best=u});if(best)m={tab:"uc",icon:best.icon}}}
       c.setAttribute("data-s7tab",t);counts[t]=(counts[t]||0)+1;
-      c.style.display=(t===cur)?"":"none";
+      var bn=n.match(/\+\s*(\d+)\s*بونص/),bonus=bn?parseInt(bn[1],10):0;
+      c.setAttribute("data-s7wow",(t==="uc"&&bonus>0)?"1":"0");
+      if(t==="uc"&&bonus>0)counts.wow=(counts.wow||0)+1;
+      var showIt=(t===cur)||(cur==="wow"&&c.getAttribute("data-s7wow")==="1");
+      c.style.display=showIt?"":"none";
+      if(showIt&&t==="uc"&&bonus>0&&!c.querySelector(".s7-bonus")){
+        var bd=document.createElement("div");bd.className="s7-bonus";
+        bd.style.cssText="position:absolute;top:6px;left:6px;background:#c0392b;color:#fff;font:800 10px Cairo,sans-serif;padding:2px 6px;border-radius:6px";
+        bd.textContent="بونص +"+Math.round(bonus*100/(parseInt(n,10)||1))+"%";
+        if(getComputedStyle(c).position==="static")c.style.position="relative";
+        c.appendChild(bd);
+      }
       if(m&&m.icon){
         var art=c.querySelector("img,svg.currency-art");
         if(art&&art.tagName.toLowerCase()==="svg"){
@@ -53,7 +64,9 @@ function apply(){
       b.style.display=(n>0||b.getAttribute("data-tab")==="uc")?"":"none";
     });
     if(cur==="prime")primeUi(grid,cards);
+    if(cur==="feat")itemsUi(grid,cards);
     var pbar=document.getElementById("s7-prime-dur");if(pbar)pbar.style.display=(cur==="prime")?"flex":"none";
+    var ibar=document.getElementById("s7-item-chips");if(ibar)ibar.style.display=(cur==="feat")?"flex":"none";
     var inp=document.querySelector('input[inputmode="numeric"],input[name*="player" i],input[id*="player" i]');
     if(inp&&!document.getElementById("s7-id-note")){
       var p=document.createElement("p");p.id="s7-id-note";p.className="small muted";
@@ -122,6 +135,39 @@ function primeUi(grid,cards){
       pm.textContent="≈ "+per+" ج.م / شهر";
       st.parentElement.insertBefore(pm,st.nextSibling);
     }
+  });
+}
+
+
+/* ---- Items tab: Midasbuy's filter chips ---- */
+var ICHIPS=[["all","الجميع"],["rp","ELITE PASS"],["weekly","حزمة الصفقة الأسبوعية"],["growth","Growthgift"]];
+var itemCur="all";
+function itemCat(n){
+  if(/ELITE PASS/i.test(n))return "rp";
+  if(/Weekly Deal/i.test(n))return "weekly";
+  return "growth";
+}
+function itemsUi(grid,cards){
+  var bar=document.getElementById("s7-item-chips");
+  if(!bar){
+    bar=document.createElement("div");bar.id="s7-item-chips";
+    bar.style.cssText="display:flex;gap:8px;overflow-x:auto;margin:0 0 12px;padding:2px";
+    ICHIPS.forEach(function(d){
+      var b=document.createElement("button");b.type="button";b.setAttribute("data-ic",d[0]);b.textContent=d[1];
+      b.style.cssText="flex:0 0 auto;padding:8px 16px;border-radius:999px;border:1px solid rgba(255,200,60,.35);background:#14110a;color:#f5d27a;font:700 13px Cairo,sans-serif";
+      b.addEventListener("click",function(){itemCur=d[0];busy=false;apply()});
+      bar.appendChild(b)});
+    grid.parentElement.insertBefore(bar,grid);
+  }
+  bar.querySelectorAll("button").forEach(function(b){
+    var on=b.getAttribute("data-ic")===itemCur;
+    b.style.background=on?"linear-gradient(#5ab0ff,#2f7fd0)":"#14110a";
+    b.style.color=on?"#fff":"#f5d27a";b.style.borderColor=on?"#5ab0ff":"rgba(255,200,60,.35)";
+  });
+  cards.forEach(function(c){
+    if(c.getAttribute("data-s7tab")!=="feat")return;
+    var b=c.querySelector("b"),n=b?b.textContent:"",ok=(itemCur==="all")||itemCat(n)===itemCur;
+    c.style.display=ok?"":"none";
   });
 }
 
