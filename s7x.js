@@ -131,7 +131,7 @@ function lookup(pid){
 function sheet(){
   var all=document.querySelectorAll(".sheet");
   for(var i=0;i<all.length;i++){
-    var t=all[i].innerText||"";
+    var t=all[i].textContent||"";
     if(t.indexOf("بيانات اللاعب")>-1||t.indexOf("طريقة الدفع")>-1||t.indexOf("مراجعة الطلب")>-1)return all[i];
   }
   return null;
@@ -187,10 +187,12 @@ function sync(){
 var t=null;
 function fire(){clearTimeout(t);t=setTimeout(sync,220)}
 function boot(){
-  try{new MutationObserver(fire).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}
+  try{new MutationObserver(fire).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:["class","style","hidden"]})}catch(e){}
   document.addEventListener("input",fire,true);
   document.addEventListener("change",fire,true);
   fire();
+  setTimeout(fire,400);setTimeout(fire,1200);setTimeout(fire,2600);
+  setInterval(function(){if(document.querySelector(".sheet"))sync()},1200);
 }
 if(document.readyState!=="loading")boot();else document.addEventListener("DOMContentLoaded",boot);
 })();
