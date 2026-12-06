@@ -375,7 +375,7 @@ function inline(){
   var host=inp.closest("label,div")||inp.parentElement;
   e=document.createElement("div");e.id="s7-idc-inline";e.dir="rtl";
   e.style.cssText="margin:8px 0 0;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,200,60,.35);background:#14110a;color:#f5d27a;font:700 13px Cairo,sans-serif;line-height:1.8;display:none";
-  try{var par=host.parentElement||host.parentNode||document.body;par.insertBefore(e,host.nextSibling)}catch(err){try{inp.parentNode.appendChild(e)}catch(e2){return null}}
+  try{inp.parentNode.insertBefore(e,inp.nextSibling)}catch(err){try{(host.parentElement||host.parentNode||document.body).insertBefore(e,host.nextSibling)}catch(e2){try{inp.parentNode.appendChild(e)}catch(e3){return null}}}
   return e;
 }
 function inlText(txt,color){
