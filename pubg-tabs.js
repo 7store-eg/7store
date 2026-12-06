@@ -55,7 +55,7 @@ function apply(force){
     var fc=grid.querySelector(".product-package");
     var artOk=!!(fc&&fc.querySelector("img[data-s7src]")&&fc.querySelector("img").getAttribute("src"));
     if(!force&&sig===lastSig&&document.getElementById("s7-midas-tabs")&&artOk){busy=false;return}
-    lastSig=sig;
+    lastSig=sig;clearSkel();
     var step=grid.parentElement,bar=document.getElementById("s7-midas-tabs"),counts={uc:0,prime:0,feat:0};
     var cards=grid.querySelectorAll(".product-package");
     cards.forEach(function(c){
@@ -273,7 +273,7 @@ __css.textContent=".product-package{padding:8px 6px!important;background:#1c2236
  ".product-package-grid{padding-bottom:6px!important}"+
  ".s7-wowbadge{width:14px!important;height:14px!important}}";
 document.head.appendChild(__css);
-function boot(){if(SLUG!=="pubg-mobile")return;paintTabsNow();var pt=0,pi=setInterval(function(){pt++;paintTabsNow();if(pt>20)clearInterval(pi)},250);load(function(){apply();clearSkel();new MutationObserver(sched).observe(document.body,{childList:true,subtree:true})})}
+function boot(){if(SLUG!=="pubg-mobile")return;paintTabsNow();var pt=0,pi=setInterval(function(){pt++;paintTabsNow();var g2=document.querySelector(".product-package-grid");if(g2&&g2.querySelectorAll(".product-package").length){clearSkel();}if(pt>40)clearInterval(pi)},250);load(function(){apply();clearSkel();new MutationObserver(sched).observe(document.body,{childList:true,subtree:true})})}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
 })();
 
@@ -413,6 +413,7 @@ function inlFound(pid,name){
   row.appendChild(yes);row.appendChild(no);e.appendChild(row);
 }
 function inlUnknown(){
+  window.__s7dbg=Object.assign(window.__s7dbg||{},{u:((window.__s7dbg&&window.__s7dbg.u)||0)+1});
   var e=inline();if(!e)return;
   e.setAttribute("data-state","unknown");
   inlText(L("الـ ID ده جديد علينا، فمش عندنا اسمه دلوقتي. هنراجع الـ ID قبل الشحن، والاسم هيظهر في صفحة تتبع الطلب.","This ID is new to us, so we do not have its name yet. We will check it before topping up, and the name will appear on your tracking page."),"#cdbd93");
@@ -446,6 +447,7 @@ function inlCheck(pid){
   }).catch(function(){if(pid===lastPid)inlUnknown()});
 }
 document.addEventListener("input",function(ev){
+  window.__s7dbg=Object.assign(window.__s7dbg||{},{ev:((window.__s7dbg&&window.__s7dbg.ev)||0)+1,tag:ev.target&&ev.target.tagName,id:ev.target&&ev.target.id});
   var t=ev.target;if(!t||t.tagName!=="INPUT")return;
   var key=(t.id+" "+(t.name||"")+" "+(t.getAttribute("placeholder")||"")).toLowerCase();
   if(key.indexOf("player")<0&&t!==idInput())return;
