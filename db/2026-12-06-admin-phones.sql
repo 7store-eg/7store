@@ -112,7 +112,7 @@ begin
 
   v_code := lpad((floor(random()*1000000))::int::text, 6, '0');
   insert into public.admin_phone_codes(user_id, phone, code_hash, attempts, created_at, expires_at)
-  values (v_uid, v_phone, encode(digest(v_code,'sha256'),'hex'), 0, now(), now() + interval '10 minutes')
+  values (v_uid, v_phone, encode(extensions.digest(v_code,'sha256'),'hex'), 0, now(), now() + interval '10 minutes')
   on conflict (user_id) do update
     set phone = excluded.phone, code_hash = excluded.code_hash, attempts = 0,
         created_at = now(), expires_at = excluded.expires_at;
@@ -144,7 +144,7 @@ begin
     raise exception 'اطلب كود جديد';
   end if;
   update public.admin_phone_codes set attempts = attempts + 1 where user_id = v_uid;
-  if r.code_hash <> encode(digest(trim(coalesce(p_code,'')),'sha256'),'hex') then
+  if r.code_hash <> encode(extensions.digest(trim(coalesce(p_code,'')),'sha256'),'hex') then
     raise exception 'الكود غلط';
   end if;
   if not exists (select 1 from public.admin_phones ap where ap.phone = r.phone) then
