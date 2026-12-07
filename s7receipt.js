@@ -91,20 +91,7 @@
         msg = 'تعذر الاتصال بالتخزين. جرّب تاني.';
       }
       if (ok) {
-        try {
-          var raw = localStorage.getItem(TOKEN_KEY);
-          var v = JSON.parse(raw);
-          var jwt = (v && (v.access_token || (v.currentSession && v.currentSession.access_token))) || '';
-          var me = await fetch(SB + '/auth/v1/user', { headers: { apikey: KEY, Authorization: 'Bearer ' + jwt } }).then(function (r) { return r.json(); });
-          if (me && me.id) {
-            var pr = await fetch(SB + '/rest/v1/orders_base?payment_proof_url=eq.' + encodeURIComponent(ref.path) , {
-              method: 'PATCH',
-              headers: { apikey: KEY, Authorization: 'Bearer ' + jwt, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
-              body: JSON.stringify({ payment_proof_url: null })
-            });
-            if (!pr.ok) msg += ' الصورة اتسمحت من التخزين، لكن الرابط لسه مسجل في الطلب.';
-          }
-        } catch (e) { msg += ' الصورة اتسمحت من التخزين، لكن الرابط لسه مسجل في الطلب.'; }
+        msg = 'تم مسح الإيصال من التخزين' + (refNo ? ' للطلب ' + refNo : '') + '. الصورة مش موجودة خلاص.';
       }
       try { sessionStorage.setItem(FLASH, JSON.stringify({ m: msg, ok: ok })); } catch (e) {}
       setTimeout(function () { location.reload(); }, 400);
