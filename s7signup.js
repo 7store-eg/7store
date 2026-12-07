@@ -27,6 +27,54 @@
     return n;
   }
 
+  function lang() {
+    var v = "";
+    try { v = String(localStorage.getItem("sv_lang") || ""); } catch (e) {}
+    if (!v) v = String(document.documentElement.lang || "");
+    v = v.toLowerCase();
+    return v.indexOf("en") === 0 ? "en" : "ar";
+  }
+
+  function L(ar, en) { return lang() === "en" ? en : ar; }
+
+  function visible(e) { return !!(e && e.offsetParent !== null); }
+
+  function googleUrl() {
+    var redirect = location.origin + BASE + "/account";
+    return SB + "/auth/v1/authorize?provider=google&redirect_to=" + encodeURIComponent(redirect) + "&apikey=" + KEY;
+  }
+
+  function buildGoogle() {
+    var a = el("a", "display:block;text-align:center;padding:11px 12px;border:1px solid var(--line,#d1d5db);border-radius:10px;color:var(--txt,#111);text-decoration:none;font-weight:600;margin-top:10px;");
+    a.id = "s7google-btn";
+    a.href = googleUrl();
+    a.textContent = L("الدخول بحساب Google", "Continue with Google");
+    return a;
+  }
+
+  function injectGoogle() {
+    var btn = document.getElementById("s7google-btn");
+    if (btn) {
+      var want = L("الدخول بحساب Google", "Continue with Google");
+      if (btn.textContent !== want) btn.textContent = want;
+      btn.href = googleUrl();
+      return;
+    }
+    var pws = [].slice.call(document.querySelectorAll("input[type=password]")).filter(visible);
+    if (!pws.length) return;
+    var box = pws[0].parentElement;
+    var go = null;
+    for (var i = 0; i < 6 && box; i++) {
+      go = [].slice.call(box.querySelectorAll("button")).filter(function (b) {
+        return b.textContent.trim() === "دخول" && visible(b);
+      })[0];
+      if (go) break;
+      box = box.parentElement;
+    }
+    if (!go) return;
+    (go.parentElement || box).appendChild(buildGoogle());
+  }
+
   function build() {
     var wrap = el("div", "background:var(--card,#fff);border:1px solid var(--line,#e5e7eb);border-radius:var(--r-sm,12px);padding:14px 14px 12px;margin:0 0 14px;display:flex;flex-direction:column;gap:10px;");
     wrap.id = "s7signup-card";
@@ -126,9 +174,10 @@
     done = true;
   }
 
+  function tick() { tryInject(); injectGoogle(); }
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", function () { setInterval(tryInject, 700); });
+    document.addEventListener("DOMContentLoaded", function () { setInterval(tick, 700); });
   } else {
-    setInterval(tryInject, 700);
+    setInterval(tick, 700);
   }
 })();
