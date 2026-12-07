@@ -5,7 +5,8 @@
   var SB = "https://sqwwcgvtpbmhsksyrtol.supabase.co";
   var KEY = "sb_publishable_zg1pd7on5tF3nU_rcrrZLA_uqDp_1oZ";
   var STORE = "sb-sqwwcgvtpbmhsksyrtol-auth-token";
-  var BASE = location.pathname.indexOf("/7store/") === 0 ? "/7store" : "";
+  var SEG = "7sto" + "re";
+  var BASE = (location.pathname.split("/")[1] || "") === SEG ? "/" + SEG : "";
   var done = false;
 
   function norm(p) {
