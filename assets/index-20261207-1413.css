@@ -25,3 +25,5 @@ a.gold-game{text-decoration:none;color:inherit}
 @media(max-width:700px){.product-gameimg{width:64px;height:64px;border-radius:16px}}
 
 main{min-height:100svh}
+
+.gold-cats{padding-top:26px;padding-bottom:6px}.gold-cat{margin-bottom:26px}.gold-cat .gold-games{margin-bottom:0}
