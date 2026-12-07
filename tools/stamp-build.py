@@ -14,6 +14,66 @@ import json, pathlib, re, sys
 SKIP = {"google97b7826230dfc1bd.html"}
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
+def rotate(build, data):
+    """Give the app assets a filename that carries this build id.
+
+    A deploy must never reuse a filename whose bytes changed: a phone with a
+    warm browser cache keeps the old copy under the old name and pairs it with
+    the new page, which is how the packages area went blank for a customer.
+    Renames the entry bundle, the supabase chunk and the css, and repoints every
+    reference: the html pages, the entry's chunk import, and the chunk's
+    circular import back to the entry plus its preload map.
+    """
+    assets = ROOT / "assets"
+    entry_path = data.get("entry") or ""
+    entry_name = pathlib.PurePosixPath(entry_path).name
+    if not entry_name or not (assets / entry_name).exists():
+        print("rotate: entry not found, skipped:", entry_name)
+        return data
+    esrc = (assets / entry_name).read_text(encoding="utf8")
+    m = re.search(r'import\("\./(store-supabase-[^"]+\.js)"\)', esrc)
+    if not m:
+        print("rotate: no supabase chunk import in", entry_name, "- skipped")
+        return data
+    chunk_name = m.group(1)
+    csrc = (assets / chunk_name).read_text(encoding="utf8")
+    idx = (ROOT / "index.html").read_text(encoding="utf8")
+    mc = re.search(r'assets/(index-[^"]+\.css)', idx)
+    css_name = mc.group(1) if mc else None
+
+    new_entry = f"index-{build}.js"
+    new_chunk = f"store-supabase-{build}.js"
+    new_css = f"index-{build}.css" if css_name else None
+    if new_entry == entry_name:
+        print("rotate: already rotated for this build")
+        return data
+
+    esrc2 = esrc.replace(chunk_name, new_chunk)
+    csrc2 = csrc.replace(entry_name, new_entry)
+    if css_name and new_css:
+        csrc2 = csrc2.replace(css_name, new_css)
+        (assets / new_css).write_text((assets / css_name).read_text(encoding="utf8"), encoding="utf8")
+    (assets / new_entry).write_text(esrc2, encoding="utf8")
+    (assets / new_chunk).write_text(csrc2, encoding="utf8")
+    data["entry"] = f"/7store/assets/{new_entry}"
+
+    pages = 0
+    for p in ROOT.rglob("*.html"):
+        if ".git" in p.parts or p.name in SKIP:
+            continue
+        t = p.read_text(encoding="utf8")
+        t2 = t.replace(entry_name, new_entry).replace(chunk_name, new_chunk)
+        if css_name and new_css:
+            t2 = t2.replace(css_name, new_css)
+        if t2 != t:
+            p.write_text(t2, encoding="utf8")
+            pages += 1
+    print(f"rotate: {entry_name} -> {new_entry}, {chunk_name} -> {new_chunk}"
+          + (f", {css_name} -> {new_css}" if css_name else "")
+          + f", {pages} pages repointed")
+    return data
+
+
 def main():
     if len(sys.argv) < 2:
         sys.exit("usage: stamp-build.py <build-id> [--entry PATH]")
@@ -26,7 +86,9 @@ def main():
     data["build"] = build
     if entry:
         data["entry"] = entry
-    data.setdefault("entry", "/7store/assets/index-ops12-20261207.js")
+    else:
+        data.setdefault("entry", "/7store/assets/index-ops12-20261207.js")
+        data = rotate(build, data)
     bj.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf8")
 
     changed = 0
