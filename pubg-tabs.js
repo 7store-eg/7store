@@ -463,3 +463,54 @@ document.addEventListener("focusin",function(){setTimeout(mount,60)});
 document.addEventListener("click",function(){setTimeout(mount,120)});
 var __mt=0;var __mi=setInterval(function(){__mt++;mount();if(__mt>25)clearInterval(__mi)},1200);
 })();
+
+/* ---- Midasbuy name-check shortcut: a link, not a scrape.
+ * Midasbuy's own shop resolves a PUBG id to its in-game name in the browser, but
+ * only through their client (encrypted payload + ctoken), so our server cannot call
+ * it. This opens their official page in a new tab and copies the typed id, so the
+ * customer can see their own name there in one paste. Nothing here claims that
+ * 7 Store checked the id itself. ---- */
+(function(){
+"use strict";
+var SLUG=(location.pathname.match(/[\/]g[\/]([a-z0-9-]+)[\/]/)||[])[1]||"";
+if(SLUG!=="pubg-mobile")return;
+var MIDAS="https://www.midasbuy.com/midasbuy/eg/buy/pubgm";
+function isEN(){try{var d=document.documentElement;return d.classList.contains("sv-en")||d.getAttribute("lang")==="en"}catch(e){return false}}
+function L(a,e){return isEN()?e:a}
+function idInput(){return document.querySelector('input[inputmode="numeric"],input[name*="player" i],input[id*="player" i]')}
+function digits(){var i=idInput();return i?String(i.value||"").replace(/\D/g,""):""}
+function copy(t){
+  try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).catch(function(){});return true}}catch(e){}
+  try{var a=document.createElement("textarea");a.value=t;a.style.cssText="position:fixed;top:0;left:0;opacity:0";document.body.appendChild(a);a.select();document.execCommand("copy");a.remove();return true}catch(e){}
+  return false;
+}
+function note(msg){var n=document.getElementById("s7-mb-note");if(n)n.textContent=msg}
+function open(){
+  var pid=digits();
+  try{window.open(MIDAS,"_blank","noopener")}catch(e){try{location.href=MIDAS}catch(e2){}}
+  if(pid&&copy(pid))note(L("الـ ID "+pid+" اتنسخ — الصقه في خانة معرف اللاعب عندهم.","ID "+pid+" copied - paste it into their player-ID box."));
+  else if(pid)note(L("انسخ الـ ID "+pid+" والصقه في خانة معرف اللاعب عندهم.","Copy ID "+pid+" and paste it into their player-ID box."));
+  else note(L("اكتب الـ ID فوق الأول، وبعدين انسخه والصقه في خانة معرف اللاعب عندهم.","Type your ID above first, then paste it into their player-ID box."));
+}
+function mount(){
+  var inp=idInput();if(!inp)return;
+  var old=document.getElementById("s7-mb");
+  if(old&&document.body.contains(old))return;
+  var host=inp.closest("label")||inp.parentElement;if(!host)return;
+  var w=document.createElement("div");w.id="s7-mb";w.dir="rtl";
+  w.style.cssText="margin:8px 0 0;padding:0;font-family:Cairo,sans-serif;text-align:right";
+  var b=document.createElement("button");b.type="button";b.id="s7-mb-btn";
+  b.textContent=L("اتأكد من اسم حسابك على Midasbuy ↗","Check your name on Midasbuy ↗");
+  b.style.cssText="width:100%;padding:11px 12px;border-radius:12px;border:1px solid rgba(255,200,60,.45);background:#14110a;color:#f5d27a;font:800 13px Cairo,sans-serif;cursor:pointer";
+  b.addEventListener("click",open);
+  var n=document.createElement("div");n.id="s7-mb-note";
+  n.style.cssText="display:block;margin-top:6px;font:400 12px Cairo,sans-serif;line-height:1.7;color:#8d8570";
+  n.textContent=L("هيفتح موقع Midasbuy الرسمي في تاب جديد، وبننسخ لك الـ ID لو مكتوب فوق — الصقه في خانة معرف اللاعب هناك وشوف اسمك. الموقع ده مش بيتحقق من الـ ID بنفسه؛ التأكيد بيحصل على صفحتهم.","This opens the official Midasbuy page in a new tab and copies your ID if it is typed above - paste it into their player-ID box to see your name. Our site does not verify the ID itself; that check happens on their page.");
+  w.appendChild(b);w.appendChild(n);
+  try{(host.parentElement||host).insertBefore(w,host.nextSibling)}catch(e){try{host.appendChild(w)}catch(e2){return}}
+}
+var t=null;
+new MutationObserver(function(){clearTimeout(t);t=setTimeout(mount,300)}).observe(document.documentElement,{childList:true,subtree:true});
+if(document.readyState!=="loading")mount();else document.addEventListener("DOMContentLoaded",mount);
+var k=0,ki=setInterval(function(){k++;mount();if(k>25)clearInterval(ki)},1200);
+})();

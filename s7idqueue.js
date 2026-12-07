@@ -2,7 +2,8 @@
    A pending id check is a customer waiting for a name on a game we cannot
    resolve automatically, so this is the admin worklist: newest first, with the
    game, the player id and how long it has been waiting. One field + one button
-   writes the name through id_check_set (is_admin() only) and closes the row.
+   writes the name through id_check_set (is_admin() only) and closes the row. For PUBG
+   rows there is also a link to Midasbuy's own shop, which shows the name for an id.
    Reads through id_check_queue. Loads on /admin pages only. */
 (function () {
   var SB = 'https://sqwwcgvtpbmhsksyrtol.supabase.co';
@@ -56,6 +57,23 @@
 
     var pid = el('div', 'font:700 13px monospace;color:#f4efe4;direction:ltr;text-align:left;background:#0f0e0b;border:1px solid rgba(255,255,255,.14);border-radius:8px;padding:6px 9px', String(r.player_id || ''));
     box.appendChild(pid);
+
+    // PUBG only: open Midasbuy's own shop, which shows the in-game name for an id,
+    // and copy the id so it is one paste away. A link, not a lookup on our side.
+    if (/pubg/i.test(String(r.game_slug || ''))) {
+      var midas = el('button', 'width:100%;margin-top:2px;padding:7px 10px;border-radius:8px;border:1px solid rgba(255,211,74,.45);background:transparent;color:#ffd34a;font:800 12px Cairo,sans-serif;cursor:pointer', 'اتأكد من الاسم على Midasbuy ↗');
+      midas.onclick = function () {
+        var pid2 = String(r.player_id || '').replace(/\D/g, '');
+        try { window.open('https://www.midasbuy.com/midasbuy/eg/buy/pubgm', '_blank', 'noopener'); } catch (e) {}
+        if (pid2) {
+          try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(pid2); } catch (e) {}
+          msg('الـ ID ' + pid2 + ' اتنسخ — الصقه في خانة معرف اللاعب عندهم.', true);
+        } else {
+          msg('افتح الصفحة والصق الـ ID في خانة معرف اللاعب.', true);
+        }
+      };
+      box.appendChild(midas);
+    }
 
     var line = el('div', 'display:flex;gap:6px;align-items:center');
     var inp = el('input', 'flex:1;min-width:0;padding:7px 9px;border-radius:8px;border:1px solid rgba(255,255,255,.14);background:#0f0e0b;color:#f4efe4;font:600 12px Cairo,sans-serif');
