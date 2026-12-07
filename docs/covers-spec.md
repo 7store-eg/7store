@@ -20,6 +20,8 @@ All art is real product art taken from the matching Codashop Egypt page, re-enco
 
 `packages_base.image` is a new `text` column, nullable. `NULL` means Codashop shows no art for that package (42 packages, e.g. all Arena Breakout Bonds tiers). Render nothing there.
 
+The public view `packages` now exposes the same `image` column, so a page that already selects from `packages` only needs `image` added to its select list. `anon` can read it.
+
 ## What the renderers should read
 
 1. Home product card: `game.image`. Already works (`.gold-game` renders `img.gg-img` when `game.image` is set).
