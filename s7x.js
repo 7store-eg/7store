@@ -227,6 +227,10 @@ if(document.readyState!=="loading")boot();else document.addEventListener("DOMCon
         return;
       }
       if(tries===2){
+        /* one forced reload per browser session, ever: a phone with no usable
+           connection must not end up reloading itself in a loop */
+        var key="s7heal:"+location.pathname;
+        try{ if(sessionStorage.getItem(key))return; sessionStorage.setItem(key,"1") }catch(e){ return }
         var u=location.href.split("#")[0].replace(/([?&])qa=[^&]*/g,"$1").replace(/[?&]$/,"");
         u+=(u.indexOf("?")>-1?"&":"?")+"qa="+Date.now();
         location.replace(u);
