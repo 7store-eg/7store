@@ -182,7 +182,12 @@
     while (box && box !== document.body && box.querySelectorAll("input").length < 2) box = box.parentElement;
     if (!box || box === document.body) return;
     if (box.querySelector("#s7signup-card")) return;
-    box.insertBefore(build(), box.firstChild);
+    var card = build();
+    var first = box.querySelector("input");
+    var anchor = first;
+    while (anchor && anchor.parentElement !== box) anchor = anchor.parentElement;
+    if (anchor) box.insertBefore(card, anchor);
+    else box.appendChild(card);
     done = true;
   }
 
