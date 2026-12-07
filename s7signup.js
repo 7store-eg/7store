@@ -1,0 +1,135 @@
+/* 7 Store - sign up with a phone number and a password only.
+   Adds a panel above the signup form on /login. No email, no code, no waiting. */
+(function () {
+  "use strict";
+  var SB = "https://sqwwcgvtpbmhsksyrtol.supabase.co";
+  var KEY = "sb_publishable_zg1pd7on5tF3nU_rcrrZLA_uqDp_1oZ";
+  var STORE = "sb-sqwwcgvtpbmhsksyrtol-auth-token";
+  var BASE = location.pathname.indexOf("/7store/") === 0 ? "/7store" : "";
+  var done = false;
+
+  function norm(p) {
+    var d = String(p || "").replace(/[^0-9]/g, "");
+    if (d.length === 12 && d.slice(0, 2) === "20") d = "0" + d.slice(2);
+    if (d.length === 10 && d.charAt(0) === "1") d = "0" + d;
+    return d;
+  }
+
+  function msg(el, text, ok) {
+    el.textContent = text;
+    el.style.color = ok ? "var(--green, #16a34a)" : "var(--red, #dc2626)";
+  }
+
+  function el(tag, css, text) {
+    var n = document.createElement(tag);
+    if (css) n.setAttribute("style", css);
+    if (text) n.textContent = text;
+    return n;
+  }
+
+  function build() {
+    var wrap = el("div", "background:var(--card,#fff);border:1px solid var(--line,#e5e7eb);border-radius:var(--r-sm,12px);padding:14px 14px 12px;margin:0 0 14px;display:flex;flex-direction:column;gap:10px;");
+    wrap.id = "s7signup-card";
+    wrap.appendChild(el("div", "font-weight:700;color:var(--txt,#111);font-size:15px;", "حساب برقم الموبايل وكلمة سر"));
+    wrap.appendChild(el("div", "color:var(--muted,#6b7280);font-size:12.5px;line-height:1.5;", "من غير إيميل ومن غير كود. رقمك وكلمة سر، وتدخل على طول."));
+
+    var phone = el("input", "width:100%;padding:11px 12px;border:1px solid var(--line,#d1d5db);border-radius:10px;background:var(--bg,#fff);color:var(--txt,#111);font:inherit;");
+    phone.type = "tel";
+    phone.inputMode = "numeric";
+    phone.placeholder = "01xxxxxxxxx";
+    phone.autocomplete = "tel";
+    phone.setAttribute("aria-label", "رقم الموبايل");
+
+    var pw = el("input", "width:100%;padding:11px 12px;border:1px solid var(--line,#d1d5db);border-radius:10px;background:var(--bg,#fff);color:var(--txt,#111);font:inherit;");
+    pw.type = "password";
+    pw.placeholder = "كلمة السر (8 حروف على الأقل)";
+    pw.autocomplete = "new-password";
+    pw.setAttribute("aria-label", "كلمة السر");
+
+    var pw2 = el("input", "width:100%;padding:11px 12px;border:1px solid var(--line,#d1d5db);border-radius:10px;background:var(--bg,#fff);color:var(--txt,#111);font:inherit;");
+    pw2.type = "password";
+    pw2.placeholder = "تأكيد كلمة السر";
+    pw2.autocomplete = "new-password";
+    pw2.setAttribute("aria-label", "تأكيد كلمة السر");
+
+    var btn = el("button", "width:100%;padding:12px;border:0;border-radius:10px;background:var(--brand,#2563eb);color:#fff;font:inherit;font-weight:700;cursor:pointer;", "إنشاء الحساب");
+    btn.type = "button";
+
+    var note = el("div", "font-size:12.5px;min-height:16px;line-height:1.5;");
+
+    wrap.appendChild(phone);
+    wrap.appendChild(pw);
+    wrap.appendChild(pw2);
+    wrap.appendChild(btn);
+    wrap.appendChild(note);
+
+    btn.addEventListener("click", function () {
+      var p = norm(phone.value);
+      var a = pw.value;
+      var b = pw2.value;
+      if (!/^01[0-9]{9}$/.test(p)) return msg(note, "اكتب رقم مصري صحيح: 01 ومعه 9 أرقام");
+      if (String(a).length < 8) return msg(note, "كلمة السر 8 حروف على الأقل");
+      if (a !== b) return msg(note, "كلمة السر مش زي تأكيدها");
+      btn.disabled = true;
+      msg(note, "بنجهز الحساب…", true);
+      fetch(SB + "/rest/v1/rpc/signup_phone_password", {
+        method: "POST",
+        headers: { apikey: KEY, "Content-Type": "application/json" },
+        body: JSON.stringify({ p_phone: p, p_password: a })
+      }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); }).then(function (res) {
+        var j = res.j || {};
+        if (!j.ok) {
+          var e = j.error || (j.message || "");
+          if (e === "exists") { msg(note, "الرقم ده عليه حساب قبل كده — سجل دخولك من فوق"); }
+          else if (e === "has_history") { msg(note, "الرقم ده عليه طلبات قبل كده. سجل دخولك، أو كلم الدعم على واتساب."); }
+          else if (e === "weak_password") { msg(note, "كلمة السر 8 حروف على الأقل"); }
+          else if (e === "bad_phone") { msg(note, "اكتب رقم مصري صحيح: 01 ومعه 9 أرقام"); }
+          else { msg(note, "مش قادرين نعمل الحساب دلوقتي. جرب تاني بعد شوية."); }
+          btn.disabled = false;
+          return;
+        }
+        return fetch(SB + "/auth/v1/token?grant_type=password", {
+          method: "POST",
+          headers: { apikey: KEY, "Content-Type": "application/json" },
+          body: JSON.stringify({ email: j.email, password: a })
+        }).then(function (r) { return r.json(); }).then(function (s) {
+          if (!s || !s.access_token) {
+            msg(note, "تم إنشاء الحساب. سجل دخولك من فوق بنفس الرقم وكلمة السر.", true);
+            btn.disabled = false;
+            return;
+          }
+          s.expires_at = Math.floor(Date.now() / 1000) + Number(s.expires_in || 3600);
+          try { localStorage.setItem(STORE, JSON.stringify(s)); } catch (err) {}
+          msg(note, "تمام، الحساب اتعمل. بنفتح صفحتك…", true);
+          setTimeout(function () { location.href = BASE + "/account"; }, 500);
+        });
+      }).catch(function () {
+        msg(note, "مشكلة في الاتصال. جرب تاني.");
+        btn.disabled = false;
+      });
+    });
+
+    return wrap;
+  }
+
+  function tryInject() {
+    var inputs = [].slice.call(document.querySelectorAll("input"));
+    var confirmField = inputs.filter(function (i) {
+      return /تأكيد كلمة السر/.test(i.placeholder || "");
+    })[0];
+    if (!confirmField) return;
+    var form = confirmField.closest("form");
+    if (!form) return;
+    if (form.querySelector("#s7signup-card")) return;
+    var heading = form.querySelector("h1, h2, h3");
+    var anchor = heading && heading.parentNode === form ? heading : form.firstChild;
+    form.insertBefore(build(), anchor);
+    done = true;
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () { setInterval(tryInject, 700); });
+  } else {
+    setInterval(tryInject, 700);
+  }
+})();
