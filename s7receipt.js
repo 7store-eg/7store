@@ -67,7 +67,21 @@
       var ref = parseRef(img.getAttribute('src'));
       if (!ref) { flash('مش قادر أقرأ رابط الصورة. حدّث الصفحة وجرّب تاني.', false); return; }
       var refNo = orderRef();
-      if (!confirm('مسح إيصال التحويل للطلب ' + (refNo || '') + '؟ الخطوة دي مش بترجع.')) return;
+      if (!b.getAttribute('data-confirm')) {
+        b.setAttribute('data-confirm', '1');
+        b.textContent = 'متأكد؟ دوس تاني للمسح';
+        b.style.background = 'rgba(127,29,29,.85)';
+        clearTimeout(b._t);
+        b._t = setTimeout(function () {
+          if (b.getAttribute('data-confirm')) {
+            b.removeAttribute('data-confirm');
+            b.textContent = 'مسح الإيصال';
+            b.style.background = 'rgba(127,29,29,.35)';
+          }
+        }, 6000);
+        return;
+      }
+      b.removeAttribute('data-confirm');
       var tk = token();
       if (!tk) { flash('الجلسة انتهت. سجّل الدخول تاني.', false); return; }
       b.disabled = true;
