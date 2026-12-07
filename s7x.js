@@ -203,3 +203,35 @@ function boot(){
 }
 if(document.readyState!=="loading")boot();else document.addEventListener("DOMContentLoaded",boot);
 })();
+
+/* ---- game page self-heal -------------------------------------------------
+   The package page's account-name box and the UC/PRIME/WOW tabs are built by
+   pubg-tabs.js. A phone that kept an old cached shell shows the page without
+   them, and nothing else on the page notices. This checks for the marker and,
+   if it is missing, re-requests the tabs script with a cache-buster, then
+   reloads once with a unique query so the phone cannot reuse the old page. */
+(function(){
+  try{
+    if(!/\/g\/[a-z0-9-]+\//.test(location.pathname))return;
+    var tries=0;
+    function check(){
+      var grid=document.querySelector(".product-package-grid");
+      if(!grid)return;
+      if(document.getElementById("s7-midas-tabs"))return;
+      tries++;
+      if(tries===1){
+        var s=document.createElement("script");
+        s.src="/7store/pubg-tabs.js?v=55&r="+Date.now();
+        document.body.appendChild(s);
+        setTimeout(check,4000);
+        return;
+      }
+      if(tries===2){
+        var u=location.href.split("#")[0].replace(/([?&])qa=[^&]*/g,"$1").replace(/[?&]$/,"");
+        u+=(u.indexOf("?")>-1?"&":"?")+"qa="+Date.now();
+        location.replace(u);
+      }
+    }
+    setTimeout(check,5000);
+  }catch(e){}
+})();
