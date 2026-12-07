@@ -10,7 +10,11 @@
     '.s7ad-promo{display:flex;align-items:stretch;gap:0;position:relative;overflow:hidden;border-radius:14px;',
     'border:1px solid rgba(255,211,74,.28);background:#12100c;aspect-ratio:16/5;width:100%;max-width:100%;',
     'text-decoration:none;direction:rtl;margin:18px 0}',
-    '.s7ad-promo-img{flex:0 0 42%;background-size:cover;background-position:center;min-height:100%}',
+    '.s7ad-promo-img{flex:0 0 42%;min-height:100%;overflow:hidden;display:block}',
+    '.s7ad-promo-img img{display:block;width:100%;height:100%;object-fit:cover}',
+    '.s7ad-promo--noimg .s7ad-promo-img{display:none}',
+    '.s7ad-promo--noimg .s7ad-promo-copy{flex:1 1 100%;align-items:center;text-align:center;padding:12px 16px}',
+    '.s7ad-promo--noimg .s7ad-promo-copy b{white-space:normal}',
     '.s7ad-promo-copy{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;gap:3px;padding:10px 12px;min-width:0}',
     '.s7ad-promo-copy b{font:800 15px/1.35 Cairo,system-ui,sans-serif;color:#ffd34a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
     '.s7ad-promo-copy small{font:600 12px/1.45 Cairo,system-ui,sans-serif;color:#cfc6ae;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}',
@@ -42,6 +46,15 @@
       .catch(function () { cache = {}; return cache; });
   }
 
+  // a broken or missing image must never leave half the banner empty: the card
+  // drops the image side and centers the copy across the full width instead
+  function absImg(v) {
+    v = String(v || '').trim();
+    if (!v) return '';
+    if (/^(https?:|data:|\/)/i.test(v)) return v;
+    return '/7store/' + v.replace(/^\/?(7store\/)?/, '');
+  }
+
   function promoNode(p) {
     var a = document.createElement('a');
     a.className = 's7ad-promo';
@@ -50,7 +63,13 @@
     if (/^https?:/i.test(p.href || '')) { a.target = '_blank'; a.rel = 'noopener'; }
     var img = document.createElement('span');
     img.className = 's7ad-promo-img';
-    img.style.backgroundImage = 'url("' + String(p.image || '').replace(/"/g, '') + '")';
+    var im = document.createElement('img');
+    im.alt = '';
+    im.decoding = 'async';
+    im.onerror = function () { a.classList.add('s7ad-promo--noimg'); };
+    im.onload = function () { if (!im.naturalWidth) a.classList.add('s7ad-promo--noimg'); };
+    im.src = absImg(p.image);
+    img.appendChild(im);
     var copy = document.createElement('span');
     copy.className = 's7ad-promo-copy';
     var b = document.createElement('b');
@@ -105,7 +124,7 @@
     if (!isHome && !isProduct) return;
     load().then(function (cfg) {
       style();
-      var promos = (cfg.promos || []).filter(function (p) { return p && p.active !== false && p.image && p.title; })
+      var promos = (cfg.promos || []).filter(function (p) { return p && p.active !== false && p.title; })
         .sort(function (a, b) { return (a.order || 0) - (b.order || 0); });
       var net = cfg.network && cfg.network.enabled && cfg.network.html ? cfg.network.html : '';
 

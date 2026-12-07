@@ -48,7 +48,24 @@
       return wrap;
     }
 
-    box.appendChild(field('رابط الصورة (من الموقع أو رابط كامل)', p.image, function (v) { p.image = v; }, '/7store/assets/covers/pubg-mobile.webp'));
+    var imgField = field('رابط الصورة (من الموقع أو رابط كامل)', p.image, function (v) { p.image = v; }, '/7store/assets/covers/diablo-immortal.webp');
+    var prev = el('div', 'display:flex;gap:8px;align-items:center;margin-top:2px');
+    var thumb = el('img', 'width:64px;height:40px;object-fit:cover;border-radius:6px;border:1px solid rgba(255,255,255,.14);background:#0f0e0b;display:none');
+    var note = el('span', 'font:700 11px Cairo,sans-serif;color:#8a8272', '');
+    prev.appendChild(thumb); prev.appendChild(note);
+    function paint() {
+      var v = String(p.image || '').trim();
+      thumb.style.display = 'none'; note.style.color = '#8a8272';
+      if (!v) { note.textContent = 'بدون صورة — البانر يظهر نص فقط'; return; }
+      thumb.onload = function () { thumb.style.display = 'block'; note.textContent = 'الصورة ظاهرة'; note.style.color = '#86efac'; };
+      thumb.onerror = function () { thumb.style.display = 'none'; note.textContent = 'الصورة مش موجودة — البانر يظهر نص فقط'; note.style.color = '#fca5a5'; };
+      thumb.src = /^(https?:|\/)/i.test(v) ? v : '/7store/' + v.replace(/^\/?(7store\/)?/, '');
+    }
+    var imgInp = imgField.querySelector('input');
+    if (imgInp) imgInp.addEventListener('input', paint);
+    paint();
+    imgField.appendChild(prev);
+    box.appendChild(imgField);
     box.appendChild(field('العنوان', p.title, function (v) { p.title = v; }, 'شحن ببجي بأسرع وقت'));
     box.appendChild(field('سطر تحت العنوان', p.subtitle, function (v) { p.subtitle = v; }, 'باقات وكل الأسعار واضحة'));
     box.appendChild(field('رابط الضغط', p.href, function (v) { p.href = v; }, 'g/pubg-mobile'));
