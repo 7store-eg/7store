@@ -66,7 +66,7 @@
     var go = null;
     for (var i = 0; i < 6 && box; i++) {
       go = [].slice.call(box.querySelectorAll("button")).filter(function (b) {
-        return b.textContent.trim() === "دخول" && visible(b);
+        return /^(دخول|log ?in)$/i.test(b.textContent.trim()) && visible(b);
       })[0];
       if (go) break;
       box = box.parentElement;
@@ -166,9 +166,17 @@
 
   function tryInject() {
     if (document.getElementById("s7signup-card")) return;
-    var submit = [].slice.call(document.querySelectorAll("button")).filter(function (b) {
-      return b.textContent.trim() === "إنشاء الحساب";
-    })[0];
+    var cands = [].slice.call(document.querySelectorAll("button")).filter(function (b) {
+      return /إنشاء الحساب|create an account/i.test(b.textContent.trim());
+    });
+    var submit = null;
+    for (var i = 0; i < cands.length && !submit; i++) {
+      var up = cands[i].parentElement;
+      for (var k = 0; k < 5 && up; k++) {
+        if (up.querySelectorAll("input[type=password]").length >= 2) { submit = cands[i]; break; }
+        up = up.parentElement;
+      }
+    }
     if (!submit) return;
     var box = submit.parentElement;
     while (box && box !== document.body && box.querySelectorAll("input").length < 2) box = box.parentElement;
