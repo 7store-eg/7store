@@ -203,3 +203,29 @@ function boot(){
 }
 if(document.readyState!=="loading")boot();else document.addEventListener("DOMContentLoaded",boot);
 })();
+
+/* ---- the app version in the footer comes from one place: app/version.json ---- */
+(function(){
+"use strict";
+var B="/7store/",ver=null,mo=null;
+function sync(){
+  if(!ver||!document.body) return;
+  var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,null),n,hit=0;
+  while((n=w.nextNode())){
+    var t=n.nodeValue;
+    if(!t||t.indexOf("\u2022")<0) continue;
+    if(t.indexOf("\u0627\u0644\u0625\u0635\u062f\u0627\u0631")<0&&t.indexOf("Version")<0) continue;
+    var r=t.replace(/(\u0627\u0644\u0625\u0635\u062f\u0627\u0631|Version)\s+\d+\.\d+\.\d+/,"$1 "+ver);
+    if(r!==t){n.nodeValue=r;hit++}
+  }
+  return hit;
+}
+fetch(B+"app/version.json",{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){
+  ver=j&&j.version?String(j.version).slice(0,12):null;
+  if(!ver) return;
+  sync();
+  try{mo=new MutationObserver(sync);mo.observe(document.body,{childList:true,subtree:true,characterData:true})}catch(e){}
+  setTimeout(function(){try{mo&&mo.disconnect()}catch(e){}},8000);
+  setTimeout(sync,1200);setTimeout(sync,3000);
+}).catch(function(){});
+})();
