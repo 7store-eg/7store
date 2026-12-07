@@ -70,10 +70,11 @@ function apply(force){
       var showIt=(t===cur);
       var want=showIt?"":"none";
       if(c.style.display!==want)c.style.display=want;
-      if(showIt&&t==="uc"&&bonus>0&&!c.querySelector(".s7-bonus")){
+      var bonusPct=Math.floor(bonus*100/(parseInt(n,10)||1));
+      if(showIt&&t==="uc"&&bonus>0&&bonusPct>0&&!c.querySelector(".s7-bonus")){
         var bd=document.createElement("div");bd.className="s7-bonus";
         bd.style.cssText="display:inline-block;margin:0 auto 2px;background:#c0392b;color:#fff;font:800 10px Cairo,sans-serif;padding:2px 7px;border-radius:6px";
-        bd.textContent="بونص +"+Math.round(bonus*100/(parseInt(n,10)||1))+"%";
+        bd.textContent="بونص +"+bonusPct+"%";
         if(b&&b.parentElement)b.parentElement.insertBefore(bd,b);else c.insertBefore(bd,c.firstChild);
       }
       if(m&&m.icon){
