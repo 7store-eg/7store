@@ -113,17 +113,16 @@
   }
 
   function tryInject() {
-    var inputs = [].slice.call(document.querySelectorAll("input"));
-    var confirmField = inputs.filter(function (i) {
-      return /تأكيد كلمة السر/.test(i.placeholder || "");
+    if (document.getElementById("s7signup-card")) return;
+    var submit = [].slice.call(document.querySelectorAll("button")).filter(function (b) {
+      return b.textContent.trim() === "إنشاء الحساب";
     })[0];
-    if (!confirmField) return;
-    var form = confirmField.closest("form");
-    if (!form) return;
-    if (form.querySelector("#s7signup-card")) return;
-    var heading = form.querySelector("h1, h2, h3");
-    var anchor = heading && heading.parentNode === form ? heading : form.firstChild;
-    form.insertBefore(build(), anchor);
+    if (!submit) return;
+    var box = submit.parentElement;
+    while (box && box !== document.body && box.querySelectorAll("input").length < 2) box = box.parentElement;
+    if (!box || box === document.body) return;
+    if (box.querySelector("#s7signup-card")) return;
+    box.insertBefore(build(), box.firstChild);
     done = true;
   }
 
