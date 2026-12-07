@@ -98,7 +98,7 @@ function build(){
   wrap.className="card";
   wrap.style.cssText="margin:0 0 14px";
   wrap.appendChild(el("h3","margin:0 0 6px;font-size:15px","إضافة أدمن"));
-  wrap.appendChild(el("p","margin:0 0 10px;font-size:12.5px;line-height:1.7;color:#9fb0cc","الأدمن بيستلم كود أمان كل مرة يدخل اللوحة: على إيميله، أو على تليجرام لو الحساب مسجل برقم موبايل. ضيف الإيميل أو الرقم هنا."));
+  wrap.appendChild(el("p","margin:0 0 10px;font-size:12.5px;line-height:1.7;color:#9fb0cc","الإيميل هنا شغال بس لو الشخص بيدخل المتجر بنفس الإيميل ده. والعميل اللي بيدخل برقم موبايل، ضيفه من خانة الرقم، ولازم يكون عامل Start في @store7_eg_bot الأول عشان كود الأمان يوصله على تليجرام."));
 
   var rowE=el("div","display:flex;gap:8px;align-items:center");
   var inE=field("name@example.com","email","email");
@@ -111,7 +111,7 @@ function build(){
       bE.disabled=false;
       if(!r.ok){msg(errText(r),"#f87171");return}
       inE.value="";
-      msg("تمام. "+v+" بقى أدمن — يدخل بإيميله ويستلم الكود.","#7dd3a0");
+      msg("تمام. "+v+" بقى أدمن — بشرط إنه بيدخل المتجر بنفس الإيميل ده. لو بيدخل برقم موبايل، ضيفه من خانة الرقم تحت.","#7dd3a0");
       load();
     }).catch(function(){bE.disabled=false;msg("مشكلة في الاتصال. جرب تاني.","#f87171")});
   }
