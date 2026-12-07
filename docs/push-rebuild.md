@@ -55,3 +55,22 @@ Rewriting it risks the two channels that currently work.
 3. Expect `push_events` + `notification_deliveries(channel='push', status='sent')`.
 4. Delete the test rows afterwards, in this order: `notification_deliveries` → `push_events` → the order
    (the FKs block deleting the order first).
+
+## Done 2026-12-08
+
+Plan A was carried out, with one addition the plan missed.
+
+- `functions/push-dispatch/index.ts` is deployed as slug `push-dispatch` (plain source, `verify_jwt: false`).
+  It reuses the project secrets `DISPATCH_SECRET`, `VAPID_PRIVATE_KEY` and `SUPABASE_SERVICE_ROLE_KEY`.
+- `db/2026-12-08-push-dispatch.sql` adds `claim_push_deliveries`, `finish_push_delivery` and
+  `drop_push_subscription`, strips `channel = 'push'` out of `claim_notifications`, and schedules
+  cron job `push-dispatch` every minute with the same `7store_notification_dispatch` vault secret.
+- `notification-dispatch` stays as the email and Telegram sender. Retiring it would kill both.
+- The plan missed the real reason nothing ever showed on a phone: `sw.js` was the retired worker with no
+  `push` handler, so a delivered push had nothing to display. It now has `push` and `notificationclick`
+  handlers and still keeps the cache-retirement behaviour.
+- Proof: a push-only event (`kind = 'customer'`) on the live domain went `claimed 1, sent 1, failed 0`
+  and the delivery row reached `sent`.
+- A device only gets a live-domain subscription when it presses "تفعيل على هذا الجهاز" on
+  `https://7store.dpdns.org`. Chrome refuses the permission in a headless browser, so this cannot be
+  tested from the cloud browser.
