@@ -112,13 +112,24 @@
       var tk = token();
       if (!tk) { msg('الجلسة انتهت، سجّل الدخول تاني.', false); return; }
       try {
-        var r = await fetch(SB + '/rest/v1/rpc/admin_save_ads', {
+        var r = await fetch(SB + '/rest/v1/settings?on_conflict=key', {
+          method: 'POST',
+          headers: {
+            apikey: KEY, Authorization: 'Bearer ' + tk, 'Content-Type': 'application/json',
+            Prefer: 'resolution=merge-duplicates,return=representation'
+          },
+          body: JSON.stringify([{ key: 'ads', value: cfg }])
+        });
+        if (r.ok) { msg('اتحفظ. حدّث صفحة المتجر عشان تشوفه.', true); return; }
+        var b = '';
+        try { b = (await r.json()).message || ''; } catch (e) {}
+        var r2 = await fetch(SB + '/rest/v1/rpc/admin_save_ads', {
           method: 'POST',
           headers: { apikey: KEY, Authorization: 'Bearer ' + tk, 'Content-Type': 'application/json' },
           body: JSON.stringify({ p_value: cfg })
         });
-        if (r.ok) { msg('اتحفظ. حدّث صفحة المتجر عشان تشوفه.', true); }
-        else { var b = ''; try { b = (await r.json()).message || ''; } catch (e) {} msg('مش اتحفظ' + (b ? ': ' + b : ''), false); }
+        if (r2.ok) { msg('اتحفظ. حدّث صفحة المتجر عشان تشوفه.', true); }
+        else { msg('مش اتحفظ' + (b ? ': ' + b : ''), false); }
       } catch (e) { msg('مش قادر أوصل للسيرفر. جرّب تاني.', false); }
     };
     panel.appendChild(save);
