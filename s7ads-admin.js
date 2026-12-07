@@ -12,6 +12,21 @@
   }
 
   var cfg = { promos: [], network: { enabled: false, html: '' } };
+
+  // same base rule as the storefront: /7store/ on GitHub Pages, / on Cloudflare
+  var BASE = (function () {
+    var s = document.querySelector('script[src*="s7ads-admin.js"]');
+    var p = s ? (s.getAttribute('src') || '') : '/7store/s7ads-admin.js';
+    if (/^https?:/i.test(p)) { try { p = new URL(p).pathname; } catch (e) { p = '/7store/s7ads-admin.js'; } }
+    return p.replace(/[^/]*$/, '') || '/';
+  })();
+
+  function sitePath(v) {
+    v = String(v || '').trim();
+    if (!v) return '';
+    if (/^(https?:|data:)/i.test(v)) return v;
+    return BASE + v.replace(/^\/?(7store\/)?/, '');
+  }
   var panel, listEl;
 
   function el(tag, css, text) {
@@ -59,7 +74,7 @@
       if (!v) { note.textContent = 'بدون صورة — البانر يظهر نص فقط'; return; }
       thumb.onload = function () { thumb.style.display = 'block'; note.textContent = 'الصورة ظاهرة'; note.style.color = '#86efac'; };
       thumb.onerror = function () { thumb.style.display = 'none'; note.textContent = 'الصورة مش موجودة — البانر يظهر نص فقط'; note.style.color = '#fca5a5'; };
-      thumb.src = /^(https?:|\/)/i.test(v) ? v : '/7store/' + v.replace(/^\/?(7store\/)?/, '');
+      thumb.src = sitePath(v);
     }
     var imgInp = imgField.querySelector('input');
     if (imgInp) imgInp.addEventListener('input', paint);

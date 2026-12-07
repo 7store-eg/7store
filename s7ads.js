@@ -6,6 +6,22 @@
   var KEY = 'sb_publishable_zg1pd7on5tF3nU_rcrrZLA_uqDp_1oZ';
   var cache = null;
 
+  // The store is served from /7store/ on GitHub Pages and from the root on the
+  // Cloudflare host, so every path resolves against where this file itself lives.
+  var BASE = (function () {
+    var s = document.querySelector('script[src*="s7ads.js"]');
+    var p = s ? (s.getAttribute('src') || '') : '/7store/s7ads.js';
+    if (/^https?:/i.test(p)) { try { p = new URL(p).pathname; } catch (e) { p = '/7store/s7ads.js'; } }
+    return p.replace(/[^/]*$/, '') || '/';
+  })();
+
+  function sitePath(v) {
+    v = String(v || '').trim();
+    if (!v) return '';
+    if (/^(https?:|data:)/i.test(v)) return v;
+    return BASE + v.replace(/^\/?(7store\/)?/, '');
+  }
+
   var CSS = [
     '.s7ad-promo{display:flex;align-items:stretch;gap:0;position:relative;overflow:hidden;border-radius:14px;',
     'border:1px solid rgba(255,211,74,.28);background:#12100c;aspect-ratio:16/5;width:100%;max-width:100%;',
@@ -49,16 +65,13 @@
   // a broken or missing image must never leave half the banner empty: the card
   // drops the image side and centers the copy across the full width instead
   function absImg(v) {
-    v = String(v || '').trim();
-    if (!v) return '';
-    if (/^(https?:|data:|\/)/i.test(v)) return v;
-    return '/7store/' + v.replace(/^\/?(7store\/)?/, '');
+    return sitePath(v);
   }
 
   function promoNode(p) {
     var a = document.createElement('a');
     a.className = 's7ad-promo';
-    a.href = /^https?:/i.test(p.href || '') ? p.href : ('/7store/' + String(p.href || '').replace(/^\/?(7store\/)?/, ''));
+    a.href = /^https?:/i.test(p.href || '') ? p.href : sitePath(p.href);
     a.setAttribute('data-s7ad', 'promo');
     if (/^https?:/i.test(p.href || '')) { a.target = '_blank'; a.rel = 'noopener'; }
     var img = document.createElement('span');
@@ -119,8 +132,10 @@
 
   function run() {
     var path = location.pathname.replace(/\/+$/, '');
-    var isHome = /\/7store$/.test(path) || /\/7store\/index\.html$/.test(path);
-    var isProduct = /\/7store\/g\/[^/]+$/.test(path);
+    var root = BASE.replace(/\/+$/, '');
+    var rel = path.indexOf(root) === 0 ? path.slice(root.length) : null;
+    var isHome = rel === '' || rel === '/index.html';
+    var isProduct = !!rel && /^\/g\/[^/]+$/.test(rel);
     if (!isHome && !isProduct) return;
     load().then(function (cfg) {
       style();
