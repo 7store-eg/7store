@@ -41,7 +41,10 @@ let windowStart = 0;
 let used = 0;
 
 function cors(origin) {
-  const h = { "cache-control": "private, max-age=60" };
+  // never let a browser keep an answer: a cached failure hid the fix for a
+  // full minute, and a renamed account would keep showing the old name.
+  // Repeated checks are already cheap because of the in-memory cache below.
+  const h = { "cache-control": "no-store" };
   if (origin && ALLOWED_ORIGINS.has(origin)) {
     h["access-control-allow-origin"] = origin;
     h["vary"] = "Origin";
