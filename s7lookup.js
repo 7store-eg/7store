@@ -110,7 +110,8 @@
     var colors = {
       wait: { border: "rgba(159,176,204,.35)", bg: "#0d1424", fg: "#9fb0cc" },
       good: { border: "rgba(134,239,172,.45)", bg: "#0c1a12", fg: "#86efac" },
-      bad: { border: "rgba(245,178,80,.45)", bg: "#1a130a", fg: "#f5d27a" }
+      bad: { border: "rgba(245,178,80,.45)", bg: "#1a130a", fg: "#f5d27a" },
+      warn: { border: "rgba(250,204,21,.55)", bg: "#1c1607", fg: "#fbbf24" }
     };
     var c = colors[tone] || colors.wait;
     b.style.border = "1px solid " + c.border;
@@ -144,13 +145,23 @@
     if (box) box.style.display = "none";
   }
 
-  function render(state, name) {
+  function render(state, name, region) {
     if (state === "checking") return show(T("بنتأكد من اسم الحساب…", "Checking the account name…"), "wait");
     if (state === "found") {
       var n = clean(name);
       if (!n) return show(T("مش قادرين نتأكد من الاسم دلوقتي. هنراجع الـ ID قبل الشحن.",
                             "We cannot confirm the name right now. We will check the ID before topping up."), "wait");
-      return show(T("✓ اسم الحساب في اللعبة: " + n, "✓ In-game account name: " + n), "good", true);
+      // The game told us which country the account belongs to. Outside Egypt the
+      // top-up can fail, so say it plainly and still let the order go through.
+      var rg = String(region || "").trim();
+      var out = rg && rg.toUpperCase() !== "EG";
+      var line = T("✓ اسم الحساب في اللعبة: " + n, "✓ In-game account name: " + n);
+      if (out) {
+        var where = rg.slice(0, 24);
+        line += " — " + T("الحساب ده مسجل في " + where + " مش مصر، فالشحن ممكن يتأخر أو ميوصلش.",
+                          "This account is registered in " + where + ", not Egypt, so the top-up may be delayed or may not land.");
+      }
+      return show(line, out ? "warn" : "good", true);
     }
     if (state === "not_found")
       return show(T("الـ ID ده مش موجود في اللعبة. راجعه من صفحة حسابك قبل الدفع.",
@@ -187,9 +198,9 @@
       .then(function (j) { if (to) clearTimeout(to); return j || { ok: false, reason: "empty" }; });
   }
 
-  function settle(pid, state, name) {
-    cache[pid] = { s: state, n: name || "" };
-    if (pid === lastPid) render(state, name || "");
+  function settle(pid, state, name, region) {
+    cache[pid] = { s: state, n: name || "", r: region || "" };
+    if (pid === lastPid) render(state, name || "", region || "");
   }
 
   function run() {
@@ -202,7 +213,7 @@
     lastPid = pid;
 
     var c = cache[pid];
-    if (c) { render(c.s, c.n); return; }
+    if (c) { render(c.s, c.n, c.r); return; }
 
     render("checking");
 
@@ -212,7 +223,7 @@
       if (!LIVE_GAMES[SLUG]) return settle(pid, "unknown", "");
       if (Date.now() < cooling) return settle(pid, "unknown", "");
       liveName(pid).then(function (res) {
-        if (res && res.ok && res.status === "found" && res.name) return settle(pid, "found", res.name);
+        if (res && res.ok && res.status === "found" && res.name) return settle(pid, "found", res.name, res.region);
         if (res && res.ok && res.status === "not_found") return settle(pid, "not_found", "");
         if (res && res.reason === "busy") cooling = Date.now() + COOLDOWN_MS;
         settle(pid, "unknown", "");
