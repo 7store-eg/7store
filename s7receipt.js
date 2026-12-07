@@ -105,7 +105,25 @@
         msg = 'تعذر الاتصال بالتخزين. جرّب تاني.';
       }
       if (ok) {
-        msg = 'تم مسح الإيصال من التخزين' + (refNo ? ' للطلب ' + refNo : '') + '. الصورة مش موجودة خلاص.';
+        msg = 'تم مسح الإيصال من التخزين' + (refNo ? ' للطلب ' + refNo : '') + '.';
+        try {
+          var raw2 = localStorage.getItem(TOKEN_KEY);
+          var jwt2 = JSON.parse(raw2).access_token || '';
+          var clr = await fetch(SB + '/rest/v1/rpc/admin_clear_proof', {
+            method: 'POST',
+            headers: { apikey: KEY, Authorization: 'Bearer ' + jwt2, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ p_ref: refNo })
+          });
+          if (clr.ok) {
+            msg += ' والمرجع اتشال من الطلب، فالكارت مش هيظهر تاني.';
+          } else {
+            var cb = '';
+            try { cb = (await clr.json()).message || ''; } catch (e) {}
+            msg += ' الصورة اتسمحت، لكن المرجع لسه في الطلب' + (cb ? ' (' + cb + ')' : '') + '.';
+          }
+        } catch (e) {
+          msg += ' الصورة اتسمحت، لكن المرجع لسه في الطلب.';
+        }
       }
       try { sessionStorage.setItem(FLASH, JSON.stringify({ m: msg, ok: ok })); } catch (e) {}
       setTimeout(function () { location.reload(); }, 400);
