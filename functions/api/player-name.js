@@ -124,7 +124,12 @@ export async function onRequestGet({ request }) {
     const st = String((j && j.status) || "");
     const name = j && j.nickname ? String(j.nickname).replace(/\s+/g, " ").trim().slice(0, 40) : "";
 
-    if (st === "EXISTS" && name) body = { ok: true, status: "found", name: name };
+    // EXISTS is the EG-registered case. WRONG_REGION / NO_LOCK also carry the
+    // account's nickname: the UID exists, it is just registered in another region
+    // (or the region check is off). The customer still needs to see the name, so
+    // those count as found and the region travels with it.
+    if (name && (st === "EXISTS" || st === "WRONG_REGION" || st === "NO_LOCK"))
+      body = { ok: true, status: "found", name: name, region: String((j && j.region) || "") };
     else if (st === "UID_NOT_FOUND") body = { ok: true, status: "not_found" };
     else if (st === "UNSUPPORTED") body = { ok: true, status: "unsupported" };
     else body = { ok: false, reason: "upstream" };
