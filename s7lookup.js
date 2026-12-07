@@ -1,7 +1,9 @@
-/* 7 Store: show the player's in-game name under the ID field before payment.
+/* 7 Store: show the player's in-game name under the ID field before payment. v2
  *
- * Loaded on game pages only (g/<slug>/). PUBG keeps its own flow in pubg-tabs.js
- * (that page already renders #s7-idcheck), so this script stays out of its way.
+ * Loaded on game pages only (g/<slug>/). PUBG keeps its own flow in pubg-tabs.js,
+ * so this script never runs on the PUBG page, and on other game pages it hides the
+ * PUBG flow's leftover inline box (#s7-idc-inline / #s7-idcheck) so a customer never
+ * sees two messages that disagree.
  *
  * Order of resolution:
  *   1. the store's own table (rpc player_name_lookup) - instant for an ID he has
@@ -19,7 +21,7 @@
   var K = "sb_publishable_zg1pd7on5tF3nU_rcrrZLA_uqDp_1oZ";
   var SLUG = (location.pathname.match(/\/g\/([a-z0-9-]+)/) || [])[1] || "";
   if (!SLUG) return;
-  if (SLUG === "pubg-mobile" || document.getElementById("s7-idcheck")) return;
+  if (SLUG === "pubg-mobile") return;
 
   // Keep in sync with SUPPORTED in functions/api/player-name.js
   var LIVE_GAMES = { "free-fire": 1 };
@@ -27,6 +29,7 @@
   var DEBOUNCE_MS = 700;
   var REQUEST_MS = 6000;
   var COOLDOWN_MS = 60000;
+  var OLD_BOXES = ["s7-idc-inline", "s7-idcheck"];
 
   var cache = {};        // pid -> {s: state, n: name}
   var lastPid = "";
@@ -36,12 +39,31 @@
 
   function digits(s) { return String(s || "").replace(/\D/g, ""); }
 
+  // Invisible characters game names like to carry: Hangul fillers, zero-width
+  // joiners, soft hyphen, BOM. They render as odd gaps, so they are dropped for display.
+  function clean(s) {
+    return String(s || "")
+      .replace(/[\u3164\u115F\u1160\uFFA0\u200B-\u200D\uFEFF\u00AD]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, 40);
+  }
+
   function lang() {
     var l = (document.documentElement.getAttribute("lang") || "ar").toLowerCase();
     return l.indexOf("en") === 0 ? "en" : "ar";
   }
 
   function T(ar, en) { return lang() === "en" ? en : ar; }
+
+  // The PUBG flow builds its own box on every game page; on a non-PUBG page it
+  // contradicts the real answer, so keep it hidden.
+  function hideOldBoxes() {
+    for (var i = 0; i < OLD_BOXES.length; i++) {
+      var e = document.getElementById(OLD_BOXES[i]);
+      if (e && e.style.display !== "none") e.style.display = "none";
+    }
+  }
 
   function field() {
     var el = document.getElementById("pubg-player");
@@ -82,6 +104,7 @@
   }
 
   function show(text, tone, withClear) {
+    hideOldBoxes();
     var b = mount();
     if (!b) return;
     var colors = {
@@ -95,12 +118,13 @@
     b.style.color = c.fg;
     b.textContent = text;
     if (withClear) {
+      b.appendChild(document.createTextNode(" "));
       var btn = document.createElement("button");
       btn.type = "button";
       btn.textContent = T("مش حسابي", "Not my account");
       btn.style.cssText =
-        "margin-inline-start:10px;padding:4px 10px;border-radius:9px;border:1px solid #7d2f2f;" +
-        "background:#1a0f0f;color:#ff9b9b;font:800 12px Cairo,sans-serif;cursor:pointer";
+        "margin:0 6px;padding:4px 10px;border-radius:9px;border:1px solid #7d2f2f;" +
+        "background:#1a0f0f;color:#ff9b9b;font:800 12px Cairo,sans-serif;cursor:pointer;vertical-align:middle";
       btn.addEventListener("click", function () {
         var i = field();
         if (i) {
@@ -122,7 +146,12 @@
 
   function render(state, name) {
     if (state === "checking") return show(T("بنتأكد من اسم الحساب…", "Checking the account name…"), "wait");
-    if (state === "found") return show(T("✓ اسم الحساب في اللعبة: " + name, "✓ In-game account name: " + name), "good", true);
+    if (state === "found") {
+      var n = clean(name);
+      if (!n) return show(T("مش قادرين نتأكد من الاسم دلوقتي. هنراجع الـ ID قبل الشحن.",
+                            "We cannot confirm the name right now. We will check the ID before topping up."), "wait");
+      return show(T("✓ اسم الحساب في اللعبة: " + n, "✓ In-game account name: " + n), "good", true);
+    }
     if (state === "not_found")
       return show(T("الـ ID ده مش موجود في اللعبة. راجعه من صفحة حسابك قبل الدفع.",
                     "That ID was not found in the game. Check it on your profile before paying."), "bad");
@@ -205,10 +234,16 @@
       onInput();
     }, true);
 
+    try {
+      new MutationObserver(hideOldBoxes).observe(document.documentElement, { childList: true, subtree: true });
+    } catch (e) {}
+    hideOldBoxes();
+
     // the ID field is rendered by the app, so wait for it
     var tries = 0;
     var wait = setInterval(function () {
       tries++;
+      hideOldBoxes();
       if (field()) { clearInterval(wait); run(); }
       else if (tries > 40) clearInterval(wait);
     }, 250);
