@@ -78,8 +78,12 @@
   function build() {
     var wrap = el("div", "background:var(--card,#fff);border:1px solid var(--line,#e5e7eb);border-radius:var(--r-sm,12px);padding:14px 14px 12px;margin:0 0 14px;display:flex;flex-direction:column;gap:10px;");
     wrap.id = "s7signup-card";
-    wrap.appendChild(el("div", "font-weight:700;color:var(--txt,#111);font-size:15px;", "حساب برقم الموبايل وكلمة سر"));
-    wrap.appendChild(el("div", "color:var(--muted,#6b7280);font-size:12.5px;line-height:1.5;", "من غير إيميل ومن غير كود. رقمك وكلمة سر، وتدخل على طول."));
+    var head = el("div", "font-weight:700;color:var(--txt,#111);font-size:15px;", L("حساب برقم الموبايل وكلمة سر", "Account with a phone number and a password"));
+    head.id = "s7su-head";
+    var sub = el("div", "color:var(--muted,#6b7280);font-size:12.5px;line-height:1.5;", L("من غير إيميل ومن غير كود. رقمك وكلمة سر، وتدخل على طول.", "No email and no code. Your number and a password, and you are in."));
+    sub.id = "s7su-sub";
+    wrap.appendChild(head);
+    wrap.appendChild(sub);
 
     var phone = el("input", "width:100%;padding:11px 12px;border:1px solid var(--line,#d1d5db);border-radius:10px;background:var(--bg,#fff);color:var(--txt,#111);font:inherit;");
     phone.type = "tel";
@@ -90,17 +94,17 @@
 
     var pw = el("input", "width:100%;padding:11px 12px;border:1px solid var(--line,#d1d5db);border-radius:10px;background:var(--bg,#fff);color:var(--txt,#111);font:inherit;");
     pw.type = "password";
-    pw.placeholder = "كلمة السر (8 حروف على الأقل)";
+    pw.placeholder = L("كلمة السر (8 حروف على الأقل)", "Password (8 characters or more)");
     pw.autocomplete = "new-password";
     pw.setAttribute("aria-label", "كلمة السر");
 
     var pw2 = el("input", "width:100%;padding:11px 12px;border:1px solid var(--line,#d1d5db);border-radius:10px;background:var(--bg,#fff);color:var(--txt,#111);font:inherit;");
     pw2.type = "password";
-    pw2.placeholder = "تأكيد كلمة السر";
+    pw2.placeholder = L("تأكيد كلمة السر", "Confirm password");
     pw2.autocomplete = "new-password";
     pw2.setAttribute("aria-label", "تأكيد كلمة السر");
 
-    var btn = el("button", "width:100%;padding:12px;border:0;border-radius:10px;background:var(--brand,#2563eb);color:#fff;font:inherit;font-weight:700;cursor:pointer;", "إنشاء الحساب");
+    var btn = el("button", "width:100%;padding:12px;border:0;border-radius:10px;background:var(--brand,#2563eb);color:#fff;font:inherit;font-weight:700;cursor:pointer;", L("إنشاء الحساب", "Create account"));
     btn.type = "button";
 
     var note = el("div", "font-size:12.5px;min-height:16px;line-height:1.5;");
@@ -174,7 +178,21 @@
     done = true;
   }
 
-  function tick() { tryInject(); injectGoogle(); }
+  function applyCardLang() {
+    var head = document.getElementById("s7su-head");
+    var sub = document.getElementById("s7su-sub");
+    var card = document.getElementById("s7signup-card");
+    if (!card) return;
+    if (head) head.textContent = L("حساب برقم الموبايل وكلمة سر", "Account with a phone number and a password");
+    if (sub) sub.textContent = L("من غير إيميل ومن غير كود. رقمك وكلمة سر، وتدخل على طول.", "No email and no code. Your number and a password, and you are in.");
+    var ins = card.querySelectorAll("input");
+    if (ins[1]) ins[1].placeholder = L("كلمة السر (8 حروف على الأقل)", "Password (8 characters or more)");
+    if (ins[2]) ins[2].placeholder = L("تأكيد كلمة السر", "Confirm password");
+    var b = card.querySelector("button");
+    if (b) b.textContent = L("إنشاء الحساب", "Create account");
+  }
+
+  function tick() { tryInject(); injectGoogle(); applyCardLang(); }
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", function () { setInterval(tick, 700); });
   } else {
