@@ -27,3 +27,4 @@ a.gold-game{text-decoration:none;color:inherit}
 main{min-height:100svh}
 
 .gold-cats{padding-top:26px;padding-bottom:6px}.gold-cat{margin-bottom:26px}.gold-cat .gold-games{margin-bottom:0}
+@media (max-width:640px){.product-mobile-buy{bottom:calc(82px + var(--safe-b))}body.pubg-product-active:has(.product-mobile-buy){padding-bottom:calc(164px + var(--safe-b))}body.pubg-product-active:has(.product-mobile-buy) #sv-ai-fab{bottom:calc(166px + var(--safe-b))}}
