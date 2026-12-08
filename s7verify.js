@@ -54,7 +54,7 @@
       var card = el("div", "border:1px solid var(--line,#d1d5db);border-radius:12px;padding:14px;margin:12px 0;display:grid;gap:10px;");
       card.id = "s7verify-card";
       card.appendChild(el("div", "font-weight:700;", L("أكد رقمك", "Confirm your number")));
-      var names = { email: L("إيميل", "Email"), telegram: L("تليجرام", "Telegram"), whatsapp: L("واتساب", "WhatsApp") };
+      var names = { email: L("إيميل", "Email"), telegram: L("تليجرام", "Telegram"), whatsapp: L("واتساب (كود يوصلك)", "WhatsApp (code sent to you)"), whatsapp_inbound: L("واتساب", "WhatsApp") };
       var sel = el("select", "padding:10px;border:1px solid var(--line,#d1d5db);border-radius:10px;background:var(--bg,#fff);color:var(--txt,#111);font:inherit;");
       (st.channels || []).forEach(function (c) { var o = document.createElement("option"); o.value = c; o.textContent = names[c] || c; sel.appendChild(o); });
       var mail = el("input", "padding:10px;border:1px solid var(--line,#d1d5db);border-radius:10px;background:var(--bg,#fff);color:var(--txt,#111);font:inherit;");
@@ -67,11 +67,34 @@
       ok.type = "button";
       var note = el("div", "font-size:12.5px;min-height:16px;line-height:1.5;");
       function say(t, good) { note.textContent = t; note.style.color = good ? "var(--green,#16a34a)" : "var(--red,#dc2626)"; }
-      function sync() { mail.style.display = sel.value === "email" ? "" : "none"; }
+      function sync() { mail.style.display = sel.value === "email" ? "" : "none"; send.textContent = sel.value === "whatsapp_inbound" ? L("ابدأ التأكيد", "Start") : L("ابعت الكود", "Send code"); }
       sel.addEventListener("change", sync); sync();
       if ((st.channels || []).length < 2) sel.style.display = "none";
       [sel, mail, send, code, ok, note].forEach(function (n) { card.appendChild(n); });
+      var poll = null;
+      function startInbound() {
+        send.disabled = true;
+        rpc("start_whatsapp_proof", {}, token()).then(function (r) {
+          send.disabled = false;
+          if (!(r && r.ok)) return say(errText(r && (r.error || r.message)));
+          if (r.already) { say(L("رقمك متأكد قبل كده.", "Your number is already confirmed."), true); if (opts.onDone) opts.onDone(r); return; }
+          var href = "https://wa.me/" + r.wa_number + "?text=" + encodeURIComponent(r.message);
+          var a = el("a", "display:block;text-align:center;padding:11px;border-radius:10px;background:#16a34a;color:#fff;font-weight:700;text-decoration:none;", L("افتح واتساب وابعت الرسالة", "Open WhatsApp and send the message"));
+          a.href = href; a.target = "_blank"; a.rel = "noopener";
+          card.appendChild(a);
+          say(L("ابعت الرسالة زي ما هي من نفس الرقم. بنأكد تلقائي.", "Send the message as it is, from this same number. We confirm automatically."), true);
+          var until = Date.now() + (r.expires_minutes || 10) * 60000;
+          if (poll) clearInterval(poll);
+          poll = setInterval(function () {
+            rpc("whatsapp_proof_status", {}, token()).then(function (s) {
+              if (s && s.status === "verified") { clearInterval(poll); say(L("تم تأكيد رقمك.", "Your number is confirmed."), true); if (opts.onDone) opts.onDone({ ok: true, channel: "whatsapp_inbound", phone_proved: true }); }
+              else if ((s && s.status === "expired") || Date.now() > until) { clearInterval(poll); say(errText("expired")); }
+            });
+          }, 3000);
+        }).catch(function () { send.disabled = false; say(errText("")); });
+      }
       send.addEventListener("click", function () {
+        if (sel.value === "whatsapp_inbound") return startInbound();
         send.disabled = true;
         rpc("request_phone_verification", { p_channel: sel.value, p_email: sel.value === "email" ? mail.value : null }, token()).then(function (r) {
           send.disabled = false;
