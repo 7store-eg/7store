@@ -11,7 +11,7 @@
     try { return JSON.parse(localStorage.getItem(TOKEN_KEY)).access_token || ''; } catch (e) { return ''; }
   }
 
-  var cfg = { promos: [], network: { enabled: false, html: '' } };
+  var cfg = { bar: { enabled: false, text: '', href: '' }, promos: [], network: { enabled: false, html: '' } };
 
   // same base rule as the storefront: /7store/ on GitHub Pages, / on Cloudflare
   var BASE = (function () {
@@ -85,6 +85,8 @@
     box.appendChild(field('سطر تحت العنوان', p.subtitle, function (v) { p.subtitle = v; }, 'باقات وكل الأسعار واضحة'));
     box.appendChild(field('رابط الضغط', p.href, function (v) { p.href = v; }, 'g/pubg-mobile'));
 
+    var ord = field('الترتيب (رقم أصغر = أول)', String(p.order == null ? i + 1 : p.order), function (v) { p.order = parseInt(v, 10) || 0; }, '1');
+    box.appendChild(ord);
     var act = el('label', 'display:flex;gap:8px;align-items:center;font:700 12px Cairo,sans-serif;color:#bdb39a');
     var cb = el('input'); cb.type = 'checkbox'; cb.checked = p.active !== false;
     cb.onchange = function () { p.active = cb.checked; };
@@ -96,6 +98,10 @@
   function render() {
     listEl.innerHTML = '';
     cfg.promos.forEach(function (p, i) { listEl.appendChild(row(p, i)); });
+    cfg.bar = cfg.bar || { enabled: false, text: '', href: '' };
+    document.getElementById('s7ads-bar-on').checked = !!cfg.bar.enabled;
+    document.getElementById('s7ads-bar-text').value = cfg.bar.text || '';
+    document.getElementById('s7ads-bar-href').value = cfg.bar.href || '';
     document.getElementById('s7ads-net-enabled').checked = !!(cfg.network && cfg.network.enabled);
     document.getElementById('s7ads-net-html').value = (cfg.network && cfg.network.html) || '';
   }
@@ -111,6 +117,25 @@
     close.onclick = function () { panel.style.display = 'none'; };
     title.appendChild(close);
     panel.appendChild(title);
+
+    var barBox = el('div', 'border:1px solid rgba(255,211,74,.25);border-radius:10px;padding:10px;margin-bottom:12px;display:grid;gap:6px');
+    barBox.appendChild(el('b', 'font:800 13px Cairo,sans-serif;color:#ffd34a', 'شريط الإعلان (فوق كل الصفحات)'));
+    var bl = el('label', 'display:flex;gap:8px;align-items:center;font:700 12px Cairo,sans-serif;color:#bdb39a');
+    var bcb = el('input'); bcb.type = 'checkbox'; bcb.id = 's7ads-bar-on';
+    bcb.onchange = function () { cfg.bar.enabled = bcb.checked; };
+    bl.appendChild(bcb); bl.appendChild(document.createTextNode('ظاهر على الموقع'));
+    barBox.appendChild(bl);
+    function bfield(label, key, ph, id) {
+      var w = el('label', 'display:grid;gap:3px;font:700 12px Cairo,sans-serif;color:#bdb39a');
+      w.appendChild(document.createTextNode(label));
+      var inp = el('input', 'padding:7px 9px;border-radius:8px;border:1px solid rgba(255,255,255,.14);background:#0f0e0b;color:#f4efe4;font:600 12px Cairo,sans-serif');
+      inp.id = id; inp.placeholder = ph;
+      inp.oninput = function () { cfg.bar[key] = inp.value; };
+      w.appendChild(inp); return w;
+    }
+    barBox.appendChild(bfield('نص الشريط', 'text', 'اكتب النص هنا', 's7ads-bar-text'));
+    barBox.appendChild(bfield('رابط الضغط (اختياري)', 'href', 'g/pubg-mobile', 's7ads-bar-href'));
+    panel.appendChild(barBox);
 
     listEl = el('div');
     panel.appendChild(listEl);
@@ -184,8 +209,9 @@
         var rows = r.ok ? await r.json() : [];
         var v = rows && rows[0] && rows[0].value;
         if (typeof v === 'string') { try { v = JSON.parse(v); } catch (e) { v = null; } }
-        cfg = v || { promos: [], network: { enabled: false, html: '' } };
+        cfg = v || { bar: { enabled: false, text: '', href: '' }, promos: [], network: { enabled: false, html: '' } };
         cfg.promos = cfg.promos || [];
+        cfg.bar = cfg.bar || { enabled: false, text: '', href: '' };
         cfg.network = cfg.network || { enabled: false, html: '' };
       } catch (e) {}
       render();
