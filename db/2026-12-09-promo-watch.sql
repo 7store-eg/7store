@@ -27,3 +27,4 @@ begin
 end $$;
 revoke all on function public.promo_watch() from public, anon, authenticated;
 -- apply_price_rule() now ends with: perform public.promo_watch();
+-- wake reads: select label,promised,last_reported from public.promo_watch where last_reported is not null and reported_at is null;
