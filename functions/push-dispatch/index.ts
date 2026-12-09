@@ -10,6 +10,7 @@
 // longer hands out channel='push' rows, so the two never fight over one row.
 
 import webpush from "npm:web-push@3.6.7";
+import nodemailer from "npm:nodemailer@6.10.1";
 
 const SB = Deno.env.get("SUPABASE_URL") ?? "";
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
@@ -81,7 +82,7 @@ type Row = {
   event?: { id?: string; kind?: string; reason?: string; detail?: string };
   subscription?: { site_scope?: string } & Record<string, unknown>;
   order?: { ref?: string; game?: string; package?: string; amount?: unknown; method?: string; status?: string };
-  wallet?: { amount?: unknown };
+  wallet?: { amount?: unknown; balance?: unknown };
 };
 
 function payload(row: Row) {
@@ -109,12 +110,51 @@ function payload(row: Row) {
       title = "تغيير حالة طلب";
       body = [ref, String(event.detail ?? "").replace(">", " ← ")].filter(Boolean).join(" — ");
     }
+  } else if (event.reason === "wallet_approved") {
+    title = "تم شحن محفظتك";
+    body = `تم إضافة ${money(row.wallet?.amount)} لرصيد محفظتك، رصيدك الحالي ${Number.isFinite(Number(row.wallet?.balance)) ? Math.round(Number(row.wallet?.balance)) : 0} ج.م`;
+    return { title, body, url: base + "account", tag: event.id ?? undefined, ref: undefined };
   } else {
     title = "تحديث طلبك";
     body = [ref, STATUS_AR[order.status ?? ""] ?? order.status ?? ""].filter(Boolean).join(" — ");
   }
 
   return { title, body, url, tag: event.id ?? undefined, ref: ref || undefined };
+}
+
+const SMTP_USER = "es12233566@gmail.com";
+
+function walletMailHtml(amount: number, balance: number): string {
+  return `<div dir="rtl" style="background:#0b0b0d;padding:24px;font-family:Tahoma,Arial,sans-serif">
+<div style="max-width:480px;margin:0 auto;background:#15130f;border:1px solid #6b5a22;border-radius:14px;padding:24px;color:#f4efe4;text-align:right">
+<div style="font-size:20px;font-weight:bold;color:#ffd34a;margin-bottom:12px">7 Store</div>
+<div style="font-size:17px;font-weight:bold;margin-bottom:10px">تم شحن محفظتك</div>
+<p style="font-size:15px;line-height:1.8;margin:0 0 6px">تم إضافة <b style="color:#ffd34a">${amount} جنيه</b> لرصيد محفظتك.</p>
+<p style="font-size:15px;line-height:1.8;margin:0 0 18px">رصيدك الحالي: <b style="color:#ffd34a">${balance} جنيه</b></p>
+<a href="https://7store.dpdns.org/account" style="display:inline-block;background:#ffd34a;color:#191307;text-decoration:none;font-weight:bold;padding:10px 20px;border-radius:10px">افتح حسابي</a>
+<p style="font-size:12px;color:#8a8272;margin:18px 0 0">لو مش انت اللي طلبت الشحن، تواصل معانا على الموقع.</p>
+</div></div>`;
+}
+
+async function sendWalletMails(): Promise<{ sent: number; failed: number }> {
+  let rows: Array<{ id: string; email: string; amount: unknown; balance: unknown }> = [];
+  try { rows = (await rpc("claim_wallet_mail", { p_limit: 10 })) ?? []; } catch { return { sent: 0, failed: 0 }; }
+  if (!rows.length) return { sent: 0, failed: 0 };
+  const tr = nodemailer.createTransport({ host: "smtp.gmail.com", port: 465, secure: true,
+    auth: { user: SMTP_USER, pass: Deno.env.get("SMTP_PASSWORD") }, connectionTimeout: 12000, socketTimeout: 15000 });
+  let sent = 0, failed = 0;
+  try {
+    for (const r of rows) {
+      const amount = Math.round(Number(r.amount)); const balance = Math.round(Number(r.balance));
+      try {
+        await tr.sendMail({ from: `7 Store <${SMTP_USER}>`, to: r.email, subject: "تم شحن محفظتك - 7 Store",
+          text: `7 Store: تم إضافة ${amount} جنيه لرصيد محفظتك، رصيدك الحالي ${balance} جنيه.\nhttps://7store.dpdns.org/account`,
+          html: walletMailHtml(amount, balance) });
+        sent++; await rpc("finish_wallet_mail", { p_id: r.id, p_status: "sent" }).catch(() => {});
+      } catch { failed++; await rpc("finish_wallet_mail", { p_id: r.id, p_status: "failed" }).catch(() => {}); }
+    }
+  } finally { tr.close(); }
+  return { sent, failed };
 }
 
 function json(data: unknown, status = 200) {
@@ -179,5 +219,6 @@ Deno.serve(async (req) => {
     }
   }
 
-  return json({ ok: true, claimed: rows.length, sent, skipped, failed });
+  const mail = await sendWalletMails().catch(() => ({ sent: 0, failed: 0 }));
+  return json({ ok: true, claimed: rows.length, sent, skipped, failed, mail });
 });
