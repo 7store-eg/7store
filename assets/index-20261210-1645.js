@@ -144,7 +144,7 @@ return r.jsx("div",{className:"wrap section",children:r.jsxs("div",{className:"c
 r.jsx("h1",{children:"تتبع طلبك"}),
 r.jsx("p",{className:"small muted",children:"اكتب كود التتبع اللي وصلك، أو آي دي اللاعب اللي طلبت بيه. مش محتاج رقم موبايل ولا تسجيل دخول."}),
 r.jsx("label",{htmlFor:"public-track",children:"كود التتبع أو آي دي اللاعب"}),
-r.jsx("input",{id:"public-track",className:"input mono",dir:"ltr",value:val,onChange:z=>setVal(z.target.value),onKeyDown:z=>{if(z.key==="Enter")go()},placeholder:"7S-261128-0007 أو 5123456789"}),
+r.jsx("input",{id:"public-track",className:"input mono",dir:"ltr",value:val,onChange:z=>setVal(z.target.value),onKeyDown:z=>{if(z.key==="Enter")go()},placeholder:"7S-261128-0007 / 5123456789"}),
 r.jsx("button",{className:"btn btn-primary",disabled:busy||!val.trim(),onClick:go,children:busy?"بنبحث…":"اعرض الطلب"}),
 err?r.jsx("div",{className:"callout err",children:err}):null,
 list&&list.kind==="list"?r.jsxs("div",{className:"stack",children:[
