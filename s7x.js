@@ -24,7 +24,7 @@ var of=window.fetch;
 window.fetch=function(){var a=arguments,u=typeof a[0]==="string"?a[0]:(a[0]&&a[0].url)||"",p=of.apply(this,a);if(u.indexOf("/rest/v1/rpc/")>-1){var n=u.split("/rpc/")[1]||"";n=n.split("?")[0];if(n==="wallet_order"||n==="create_proven_order"||n==="attach_payment_proof"){p.then(function(r){if(!r.ok)return;if(n!=="attach_payment_proof")evt("order_placed","purchase");if(n!=="wallet_order")evt("proof_uploaded","payment_proof_uploaded")}).catch(function(){})}}return p};
 function settings(cb){var c=null;try{c=JSON.parse(localStorage.getItem("s7sup")||"null")}catch(e){}if(c&&c.v){cb(c.v);if(Date.now()-c.t<3600000)return}
 api("/rest/v1/settings?key=eq.main&select=value",{method:"GET"}).then(function(r){return r.json()}).then(function(j){var v=j&&j[0]&&j[0].value||{};var o={w:String(v.support_whatsapp||"").replace(/\D/g,""),g:v.ga4_id||""};try{localStorage.setItem("s7sup",JSON.stringify({t:Date.now(),v:o}))}catch(e){}cb(o)}).catch(function(){})}
-function init(){view();idle(function(){settings(function(o){var f=document.getElementById("s7-float");if(f)f.remove();if(o.g)loadGA(o.g)})})}
+function init(){view();idle(function(){settings(function(o){var f=document.getElementById("s7-float");if(f)f.remove();if(o.g){if(document.readyState==="complete")loadGA(o.g);else window.addEventListener("load",function(){loadGA(o.g)},{once:true})}})})}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 })();
 
