@@ -28,6 +28,34 @@ function init(){view();idle(function(){settings(function(o){var f=document.getEl
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 })();
 
+/* ---- client error logging: what threw, where, on which build ---- */
+(function(){
+"use strict";
+var U="https://sqwwcgvtpbmhsksyrtol.supabase.co",K="sb_publishable_zg1pd7on5tF3nU_rcrrZLA_uqDp_1oZ",sent=0;
+function vid(){try{return localStorage.getItem("s7v")||""}catch(e){return""}}
+function build(){var el=document.querySelector("[data-s7build]");return el?(el.getAttribute("data-s7build")||""):""}
+function send(source,msg,stack){
+  if(sent>=5)return;sent++;
+  try{
+    var body={p_vid:vid(),p_path:location.pathname+location.search,p_build:build(),
+      p_message:String(msg||"").slice(0,500),p_stack:String(stack||"").slice(0,4000),
+      p_source:String(source||"").slice(0,40),p_ua:String(navigator.userAgent||"").slice(0,300)};
+    fetch(U+"/rest/v1/rpc/log_client_error",{method:"POST",keepalive:true,
+      headers:{apikey:K,Authorization:"Bearer "+K,"Content-Type":"application/json"},
+      body:JSON.stringify(body)}).catch(function(){});
+  }catch(e){}
+}
+window.s7err=send;
+window.addEventListener("error",function(e){
+  if(!e||!e.message)return;
+  send("onerror",e.message+" @ "+(e.filename||"")+":"+(e.lineno||0),e.error&&e.error.stack);
+});
+window.addEventListener("unhandledrejection",function(e){
+  var r=e&&e.reason;
+  send("unhandledrejection",(r&&r.message)||String(r),r&&r.stack);
+});
+})();
+
 /* admin gate loader */
 if(location.pathname.indexOf("/7store/admin")===0){var s7a=document.createElement("script");s7a.src="/7store/s7admin.js?v=6";s7a.defer=true;document.head.appendChild(s7a);}
 
