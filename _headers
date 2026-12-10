@@ -24,3 +24,7 @@
 # the build id every page checks against
 /build.json
   Cache-Control: no-store
+
+# the helper scripts are edited between builds: never let a phone keep one for hours
+/*.js
+  Cache-Control: no-cache
