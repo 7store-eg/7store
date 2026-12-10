@@ -204,9 +204,10 @@ if(document.readyState!=="loading")boot();else document.addEventListener("DOMCon
       for (var i = 0; i < steps.length; i++) {
         var st = steps[i], h = st.querySelector('.product-step-head h2'), lab = st.querySelector('label');
         if (!h || !lab || lab.getAttribute('data-s7sr') === '1') continue;
-        var a = h.textContent.replace(/[\u0660-\u0669\u06F0-\u06F9\d\s]+/g, '').trim();
-        var b = lab.textContent.trim();
+        var norm = function (t) { return String(t || '').replace(/[\u0660-\u0669\u06F0-\u06F9\d]/g, '').replace(/[\s\u00a0]+/g, '') };
+        var a = norm(h.textContent), b = norm(lab.textContent);
         if (!a || !b || a !== b) continue;
+        b = lab.textContent.trim();
         var inp = st.querySelector('input');
         if (inp && !inp.getAttribute('aria-label')) inp.setAttribute('aria-label', b);
         lab.setAttribute('data-s7sr', '1');

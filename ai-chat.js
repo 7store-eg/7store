@@ -600,7 +600,7 @@
   function close() { box.classList.remove('sv-open'); fab.style.display = ''; try { speechSynthesis.cancel() } catch (e) {} }
   fab.onclick = open; btnClose.onclick = close
   window.SevenAI = { open: open, close: close }
-})()
+})();
 
 /* ---- the assistant lives in the bottom bar -------------------------------
    A round button floating over the page sat on top of the package cards.
