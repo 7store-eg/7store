@@ -134,6 +134,60 @@ def stamp_helpers(build):
     print(f"helpers: build id on every script reference in {n} pages")
 
 
+HELPER_REF = re.compile(r'/7store/([A-Za-z0-9_.-]+?)\.js(?:\?v=[^"\']*)?')
+
+
+def hash_helpers(build):
+    """Give every root helper script a filename that carries the build.
+
+    The helpers keep a stable name, so a phone (or an edge) that kept one
+    cached kept running yesterday's code. Copying each one to
+    name.<build>.js and pointing every reference at the copy means a deploy is
+    a set of brand new URLs, and the old ones are never asked for again.
+    Loaders inside the scripts are rewritten too, and old copies are deleted.
+    """
+    import shutil
+    names = set()
+    for p in ROOT.glob("*.html"):
+        for m in HELPER_REF.finditer(p.read_text(encoding="utf8")):
+            names.add(m.group(1))
+    for p in sorted(ROOT.rglob("*.html")):
+        if ".git" in p.parts or p.name in SKIP:
+            continue
+        for m in HELPER_REF.finditer(p.read_text(encoding="utf8")):
+            names.add(m.group(1))
+    names = {n for n in names if (ROOT / (n + ".js")).exists()}
+    for n in sorted(names):
+        src = ROOT / (n + ".js")
+        shutil.copyfile(src, ROOT / f"{n}.{build}.js")
+    def repoint(text):
+        return HELPER_REF.sub(lambda m: f"/7store/{m.group(1)}.{build}.js"
+                              if m.group(1) in names else m.group(0), text)
+    touched = 0
+    for p in sorted(ROOT.rglob("*.html")):
+        if ".git" in p.parts or p.name in SKIP:
+            continue
+        t = p.read_text(encoding="utf8")
+        t2 = repoint(t)
+        if t2 != t:
+            p.write_text(t2, encoding="utf8")
+            touched += 1
+    for n in sorted(names):
+        f = ROOT / f"{n}.{build}.js"
+        t = f.read_text(encoding="utf8")
+        t2 = repoint(t)
+        if t2 != t:
+            f.write_text(t2, encoding="utf8")
+    # old copies go
+    pat = re.compile(r'^(.+?)\.(\d{8}-\d{4})\.js$')
+    gone = 0
+    for f in ROOT.glob("*.js"):
+        m = pat.match(f.name)
+        if m and m.group(1) in names and m.group(2) != build:
+            f.unlink(); gone += 1
+    print(f"helpers: {len(names)} scripts hashed for {build}, {touched} pages repointed, {gone} old copies removed")
+
+
 def main():
     if len(sys.argv) < 2:
         sys.exit("usage: stamp-build.py <build-id> [--entry PATH]")
@@ -168,7 +222,7 @@ def main():
             p.write_text(s2, encoding="utf8")
             changed += 1
     print(f"build id {build}: stamped {total} pages, {changed} changed, build.json updated")
-    stamp_helpers(build)
+    hash_helpers(build)
 
 if __name__ == "__main__":
     main()

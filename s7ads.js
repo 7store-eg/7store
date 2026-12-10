@@ -9,7 +9,7 @@
   // The store is served from /7store/ on GitHub Pages and from the root on the
   // Cloudflare host, so every path resolves against where this file itself lives.
   var BASE = (function () {
-    var s = document.querySelector('script[src*="s7ads.js"]');
+    var s = document.querySelector('script[src*="s7ads."]');
     var p = s ? (s.getAttribute('src') || '') : '/7store/s7ads.js';
     if (/^https?:/i.test(p)) { try { p = new URL(p).pathname; } catch (e) { p = '/7store/s7ads.js'; } }
     return p.replace(/[^/]*$/, '') || '/';

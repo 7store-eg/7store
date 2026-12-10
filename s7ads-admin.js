@@ -15,7 +15,7 @@
 
   // same base rule as the storefront: /7store/ on GitHub Pages, / on Cloudflare
   var BASE = (function () {
-    var s = document.querySelector('script[src*="s7ads-admin.js"]');
+    var s = document.querySelector('script[src*="s7ads-admin"]');
     var p = s ? (s.getAttribute('src') || '') : '/7store/s7ads-admin.js';
     if (/^https?:/i.test(p)) { try { p = new URL(p).pathname; } catch (e) { p = '/7store/s7ads-admin.js'; } }
     return p.replace(/[^/]*$/, '') || '/';
