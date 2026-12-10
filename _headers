@@ -15,3 +15,12 @@
 
 /*.html
   Cache-Control: public, max-age=0, must-revalidate
+
+# the service worker decides when a new build takes over, so the browser
+# must revalidate it every time instead of keeping it for hours
+/sw.js
+  Cache-Control: no-cache
+
+# the build id every page checks against
+/build.json
+  Cache-Control: no-store

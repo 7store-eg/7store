@@ -74,6 +74,44 @@ def rotate(build, data):
     return data
 
 
+
+BUILD_FILE = re.compile(r'^(?:index|store-supabase)-(\d{8}-\d{4})\.(?:js|css)$')
+GRACE_MINUTES = 30
+
+
+def prune(build):
+    """Delete build files that no page can ask for any more.
+
+    The current build always stays. The previous one stays only while it is
+    younger than GRACE_MINUTES, because a phone that loaded a page seconds
+    before the deploy may still ask for it; after that it is gone too. Nothing
+    older than that is ever kept, so old bundles cannot pile up and be served
+    by accident.
+    """
+    import time
+    assets = ROOT / "assets"
+    builds = {}
+    for f in assets.iterdir():
+        m = BUILD_FILE.match(f.name)
+        if m:
+            builds.setdefault(m.group(1), []).append(f)
+    keep = {build}
+    older = sorted(b for b in builds if b != build)
+    if older:
+        prev = older[-1]
+        age = (time.time() - max(x.stat().st_mtime for x in builds[prev])) / 60
+        if age <= GRACE_MINUTES:
+            keep.add(prev)
+    removed = []
+    for b, files in builds.items():
+        if b in keep:
+            continue
+        for f in files:
+            f.unlink()
+            removed.append(f.name)
+    print(f"prune: removed {len(removed)} old build files, kept {sorted(keep)}")
+
+
 def main():
     if len(sys.argv) < 2:
         sys.exit("usage: stamp-build.py <build-id> [--entry PATH]")
@@ -90,6 +128,7 @@ def main():
         data.setdefault("entry", "/7store/assets/index-ops12-20261207.js")
         data = rotate(build, data)
     bj.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf8")
+    prune(build)
 
     changed = 0
     total = 0
