@@ -112,6 +112,28 @@ def prune(build):
     print(f"prune: removed {len(removed)} old build files, kept {sorted(keep)}")
 
 
+HELPER_JS = re.compile(r'src="(/7store/(?!assets/)[A-Za-z0-9_.-]+\.js)(?:\?v=[^"]*)?"')
+
+
+def stamp_helpers(build):
+    """Put the build id on every helper script reference.
+
+    The helper scripts keep the same file name, so a phone that kept one in
+    its cache would run yesterday's code. The query is the build id, so a new
+    deploy is a new URL and the old one is never asked for again.
+    """
+    n = 0
+    for p in sorted(ROOT.rglob("*.html")):
+        if ".git" in p.parts or p.name in SKIP:
+            continue
+        s = p.read_text(encoding="utf8")
+        s2 = HELPER_JS.sub(lambda m: 'src="%s?v=%s"' % (m.group(1), build), s)
+        if s2 != s:
+            p.write_text(s2, encoding="utf8")
+            n += 1
+    print(f"helpers: build id on every script reference in {n} pages")
+
+
 def main():
     if len(sys.argv) < 2:
         sys.exit("usage: stamp-build.py <build-id> [--entry PATH]")
@@ -146,6 +168,7 @@ def main():
             p.write_text(s2, encoding="utf8")
             changed += 1
     print(f"build id {build}: stamped {total} pages, {changed} changed, build.json updated")
+    stamp_helpers(build)
 
 if __name__ == "__main__":
     main()
