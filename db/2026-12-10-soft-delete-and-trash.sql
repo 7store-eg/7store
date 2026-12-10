@@ -72,7 +72,8 @@ create or replace view public.packages as
     created_at,
     image
    FROM packages_base
-  WHERE deleted_at IS NULL;
+  WHERE deleted_at IS NULL
+    AND EXISTS (SELECT 1 FROM games g WHERE g.id = packages_base.game_id AND g.deleted_at IS NULL);
 
 -- ---- what the panel lists (active items only)
 create or replace function public.admin_items(p_kind text)
@@ -101,7 +102,7 @@ begin
            ) order by g.name_ar, p.sort), '[]'::jsonb)
       into v_out
       from packages_base p join games g on g.id = p.game_id
-     where p.deleted_at is null;
+     where p.deleted_at is null and g.deleted_at is null;
 
   elsif p_kind = 'coupon' then
     select coalesce(jsonb_agg(jsonb_build_object(
@@ -136,10 +137,9 @@ begin
   if p_kind = 'game' then
     select g.name_ar, g.slug into v_label, v_slug from games g where g.id = p_id::uuid and g.deleted_at is null;
     if v_slug is null then raise exception 'اللعبة مش موجودة'; end if;
-    select count(*) into v_orders from orders_base o where o.game_slug = v_slug;
-    select v_orders + count(*) into v_orders
-      from orders_base o join packages_base p on p.id = o.package_id
-     where p.game_id = p_id::uuid;
+    select count(distinct o.id) into v_orders
+      from orders_base o left join packages_base p on p.id = o.package_id
+     where o.game_slug = v_slug or p.game_id = p_id::uuid;
     if v_orders > 0 then
       update games set deleted_at = now(), deleted_by = v_actor where id = p_id::uuid;
       insert into admin_logs(actor, action, details)
@@ -147,6 +147,7 @@ begin
       return jsonb_build_object('ok', true, 'action', 'hidden', 'label', v_label, 'orders', v_orders);
     end if;
     begin
+      delete from game_fulfilment where slug = v_slug;
       delete from packages_base where game_id = p_id::uuid;
       delete from games where id = p_id::uuid;
       insert into admin_logs(actor, action, details)
