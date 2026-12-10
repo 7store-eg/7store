@@ -23,6 +23,8 @@ async function loginLink(code: string, email: string): Promise<string> {
       body: JSON.stringify({
         type: "magiclink",
         email,
+        // top-level and nested: older GoTrue reads the top-level field, newer reads options
+        redirect_to: `${PANEL}?c=${code}`,
         options: { redirect_to: `${PANEL}?c=${code}` },
       }),
     });
@@ -39,7 +41,7 @@ Deno.serve(async (req) => {
   if (!SECRET || req.headers.get("x-dispatch-secret") !== SECRET) {
     return new Response("forbidden", { status: 403 });
   }
-  let body: { code?: string; email?: string };
+  let body: { code?: string; email?: string; dry_run?: boolean };
   try {
     body = await req.json();
   } catch (_e) {
@@ -52,6 +54,12 @@ Deno.serve(async (req) => {
   }
 
   const link = await loginLink(code, email);
+
+  if (body.dry_run === true) {
+    return new Response(JSON.stringify({ ok: true, dry_run: true, link }), {
+      headers: { "content-type": "application/json" },
+    });
+  }
 
   const text =
     `7 Store — كود دخول لوحة التحكم\n\n` +
