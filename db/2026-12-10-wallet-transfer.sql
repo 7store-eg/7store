@@ -72,7 +72,6 @@ begin
   if p_amount is null or p_amount <= 0 or p_amount <> round(p_amount,2) or p_amount > 100000 then
     raise exception 'اكتب مبلغ صحيح';
   end if;
-
   v_min := public.wallet_min_transfer();
   if not v_admin and p_amount < v_min then
     raise exception 'أقل مبلغ للتحويل % ج.م', round(v_min,2);
@@ -83,7 +82,6 @@ begin
     from profiles
    where lower(coalesce(phone,'')) = v_key or lower(coalesce(email,'')) = v_key
    order by created_at limit 1;
-
   if v_to is null then raise exception 'مفيش حساب بالرقم أو الإيميل ده'; end if;
   if v_to = v_from then raise exception 'مش ممكن تحوّل لنفسك'; end if;
 
@@ -91,9 +89,7 @@ begin
   perform pg_advisory_xact_lock(hashtext(greatest(v_from::text, v_to::text)));
 
   select coalesce(sum(amount),0) into v_before from wallet_ledger where user_id = v_from;
-  if v_before < p_amount then
-    raise exception 'الرصيد مش كافي: المتاح % ج.م', round(v_before,2);
-  end if;
+  if v_before < p_amount then raise exception 'الرصيد مش كافي: المتاح % ج.م', round(v_before,2); end if;
   select coalesce(sum(amount),0) into v_to_before from wallet_ledger where user_id = v_to;
 
   v_after := v_before - p_amount;
@@ -110,9 +106,11 @@ begin
           left(coalesce(nullif(v_note,''), 'تحويل من ' || coalesce(nullif(v_from_name,''), 'عميل')), 200),
           v_from, v_from, v_tid);
 
-  insert into push_events(user_id, kind, reason, detail)
-  values (v_to, 'customer', 'wallet_transfer',
-          left(coalesce(nullif(v_from_name,''),'عميل') || ' حوّل لك ' || round(p_amount,2)::text || ' ج.م', 200));
+  -- the recipient's phone alert: the customer wallet branch of push-dispatch reads
+  -- the amount and the new balance straight off this transfer
+  insert into push_events(user_id, kind, reason, detail, transfer_id)
+  values (v_to, 'customer', 'wallet_approved',
+          left(coalesce(nullif(v_from_name,''),'عميل') || ' حوّل لك ' || round(p_amount,2)::text || ' ج.م', 200), v_tid);
 
   insert into admin_logs(actor, action, details)
   values (lower(coalesce(auth.jwt()->>'email','')), case when v_admin then 'wallet_transfer_admin' else 'wallet_transfer' end,

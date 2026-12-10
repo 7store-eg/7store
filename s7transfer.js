@@ -183,7 +183,7 @@
       var block = anchor;
       while (block && block !== document.body && !/(card|wallet|panel|box)/i.test(block.className || "")) block = block.parentElement;
       if (!block || block === document.body) block = anchor;
-      host = el("div", "");
+      host = el("div", "grid-column:1/-1;min-width:0");
       block.parentElement.insertBefore(host, block.nextSibling);
     }
     window.__s7trMounted = 1;
