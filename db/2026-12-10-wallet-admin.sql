@@ -187,3 +187,21 @@ begin
 
   return jsonb_build_object('ok', true, 'before', v_before, 'after', v_after);
 end $function$;
+
+-- ---- balances at a glance for the other admin lists (customers, users)
+create or replace function public.admin_wallet_balances()
+returns jsonb
+language sql
+stable security definer
+set search_path to 'public'
+as $function$
+  select coalesce(jsonb_agg(jsonb_build_object(
+           'user_id', p.id::text,
+           'phone', coalesce(p.phone,''),
+           'email', coalesce(p.email,''),
+           'balance', b.bal
+         )), '[]'::jsonb)
+    from (select user_id, sum(amount) as bal from wallet_ledger group by 1 having sum(amount) <> 0) b
+    join profiles p on p.id = b.user_id
+   where public.is_admin();
+$function$;
