@@ -37,8 +37,8 @@ function build(email){
   var d=el("div","position:fixed;inset:0;background:rgba(6,10,20,.94);z-index:100000;display:grid;place-items:center;padding:20px");
   d.id="s7otp";
   var box=el("div","max-width:430px;width:100%;background:#0f172a;border:1px solid #24304a;border-radius:18px;padding:18px;color:#e8eefc;font-family:inherit");
-  box.appendChild(el("h3","margin:0 0 8px;font-size:18px","خطوة الأمان: تأكيد من بريدك"));
-  box.appendChild(el("p","margin:0 0 12px;font-size:13px;color:#9fb0cc","هنبعتلك كود على "+email+". افتح الرسالة، واكتب الكود هنا في الخانة اللي تحت، واللوحة هتفتح لوحدها."));
+  box.appendChild(el("h3","margin:0 0 8px;font-size:18px","خطوة الأمان: كود على تيليجرام وبريدك"));
+  box.appendChild(el("p","margin:0 0 12px;font-size:13px;color:#9fb0cc","هنبعتلك كود على تيليجرام وعلى بريدك "+email+" في نفس اللحظة. اكتب الكود هنا واللوحة هتفتح لوحدها."));
   var b1=el("button","width:100%;padding:12px;border-radius:12px;border:0;background:#d4af37;color:#111;font-weight:800;font-size:16px","ابعت الكود على بريدي");
   var inp=el("input","width:100%;padding:12px;border-radius:12px;border:1px solid #2a3852;background:#0b1220;color:#e8eefc;font-size:18px;margin:10px 0;box-sizing:border-box;text-align:center;letter-spacing:6px");
   inp.id="s7otp-code";inp.setAttribute("inputmode","numeric");inp.setAttribute("maxlength","10");inp.setAttribute("placeholder","00000000");
@@ -48,6 +48,10 @@ function build(email){
   box.appendChild(b1);box.appendChild(inp);box.appendChild(b2);box.appendChild(msg);box.appendChild(out);d.appendChild(box);
   document.body.appendChild(d);
   var wait=0,timer=null;
+  try{
+    var mm=(location.search.match(/[?&]c=(\d{4,10})/)||[])[1];
+    if(mm){inp.value=mm;setTimeout(function(){b2.onclick()},600)}
+  }catch(e){}
   function countdown(){
     if(wait<=0){b1.disabled=false;b1.textContent="ابعت الكود تاني";if(timer)clearInterval(timer);return}
     b1.disabled=true;b1.textContent="استنى "+wait+" ثانية";wait--;
@@ -61,7 +65,7 @@ function build(email){
       var d=(r&&r.data)||{};
       if(!r.ok){msg.style.color="#f87171";msg.textContent="مقدرناش نبعت الكود. جرب تاني.";b1.disabled=false;b1.textContent="ابعت الكود على بريدي";return}
       if(d.reused){msg.style.color="#9fb0cc";msg.textContent="الكود اللي وصلك قبل كده لسه شغال، استخدمه. لو مش لاقيه استنى "+(d.retry_in||60)+" ثانية وابعت تاني.";startWait(d.retry_in);return}
-      msg.style.color="#7dd3a0";msg.textContent="بعتناه. افتح الرسالة ودوس على اللينك، أو اكتب الكود هنا.";
+      msg.style.color="#7dd3a0";msg.textContent="بعتناه على تيليجرام والبريد. اكتب الكود هنا، أو دوس على اللينك اللي في الرسالة.";
       startWait(d.retry_in);
     }).catch(function(){msg.style.color="#f87171";msg.textContent="مشكلة في الاتصال. جرب تاني.";b1.disabled=false;b1.textContent="ابعت الكود على بريدي"});
   };
@@ -69,13 +73,9 @@ function build(email){
     var c=(inp.value||"").replace(/\D/g,"");
     if(c.length<6||c.length>10){msg.style.color="#f87171";msg.textContent="اكتب الكود زي ما هو في الرسالة.";return}
     msg.style.color="#9fb0cc";msg.textContent="بنراجع…";
-    post("/auth/v1/verify",{type:"email",email:email,token:c}).then(function(r){
-      if(!r.ok||!r.data||!r.data.access_token){msg.style.color="#f87171";msg.textContent="الكود غلط أو انتهت صلاحيته. اطلب كود جديد.";return null}
-      return rpc("admin_mark_verified",{},r.data.access_token);
-    }).then(function(r){
-      if(!r)return;
-      if(r.ok){msg.style.color="#7dd3a0";msg.textContent="تمام. بنفتح اللوحة…";setTimeout(function(){location.reload()},700);return}
-      msg.style.color="#f87171";msg.textContent="مقدرناش نسجل التحقق. جرب تاني.";
+    rpc("admin_verify_email_code",{p_code:c}).then(function(r){
+      if(r.ok&&r.data&&r.data.ok){msg.style.color="#7dd3a0";msg.textContent="تمام. بنفتح اللوحة…";setTimeout(function(){location.reload()},700);return}
+      msg.style.color="#f87171";msg.textContent=errMsg(r,"الكود غلط أو انتهت صلاحيته. اطلب كود جديد.");
     }).catch(function(){msg.style.color="#f87171";msg.textContent="مشكلة في الاتصال. جرب تاني."});
   };
   out.onclick=function(){
