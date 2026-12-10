@@ -142,6 +142,30 @@ def helper_base(name):
     return BUILD_SUFFIX.sub('', name)
 
 
+IMG_REF = re.compile(r'/7store/([A-Za-z0-9_.-]+?\.(?:webp|png|jpe?g|svg|gif|ico))(?:\?v=[^"\')\s]*)?')
+
+
+def stamp_images(build):
+    """Version every root image reference with the build.
+
+    Images are cached by the edge for 30 days, so a replaced picture kept
+    showing the old file next to the new one. A ?v=<build> query makes each
+    deploy a new URL for the same file.
+    """
+    def one(m):
+        return f"/7store/{m.group(1)}?v={build}"
+    touched = 0
+    targets = [p for p in ROOT.rglob("*.html") if ".git" not in p.parts and p.name not in SKIP]
+    targets += [f for f in ROOT.glob("*.js") if BUILD_SUFFIX.search(f.name)]
+    for p in sorted(targets):
+        t = p.read_text(encoding="utf8")
+        t2 = IMG_REF.sub(one, t)
+        if t2 != t:
+            p.write_text(t2, encoding="utf8")
+            touched += 1
+    print(f"images: versioned in {touched} files")
+
+
 def hash_helpers(build):
     """Give every root helper script a filename that carries the build.
 
@@ -230,6 +254,7 @@ def main():
             changed += 1
     print(f"build id {build}: stamped {total} pages, {changed} changed, build.json updated")
     hash_helpers(build)
+    stamp_images(build)
 
 if __name__ == "__main__":
     main()
