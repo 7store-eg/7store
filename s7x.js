@@ -188,3 +188,35 @@ if(document.readyState!=="loading")boot();else document.addEventListener("DOMCon
     setTimeout(check,5000);
   }catch(e){}
 })();
+
+/* ---- one name per field -------------------------------------------------
+   The step heading already names the field ("أي دي اللاعب (Player ID)"), and
+   the label above the input printed the same words again. The label stays in
+   the markup for screen readers and is hidden visually. */
+(function () {
+  try {
+    if (!/\/g\/[a-z0-9-]+\//.test(location.pathname)) return;
+    var css = document.createElement('style');
+    css.textContent = '.s7-sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}';
+    document.head.appendChild(css);
+    function tidy() {
+      var steps = document.querySelectorAll('.product-step');
+      for (var i = 0; i < steps.length; i++) {
+        var st = steps[i], h = st.querySelector('.product-step-head h2'), lab = st.querySelector('label');
+        if (!h || !lab || lab.getAttribute('data-s7sr') === '1') continue;
+        var a = h.textContent.replace(/[\u0660-\u0669\u06F0-\u06F9\d\s]+/g, '').trim();
+        var b = lab.textContent.trim();
+        if (!a || !b || a !== b) continue;
+        var inp = st.querySelector('input');
+        if (inp && !inp.getAttribute('aria-label')) inp.setAttribute('aria-label', b);
+        lab.setAttribute('data-s7sr', '1');
+        lab.classList.add('s7-sr');
+      }
+    }
+    setTimeout(tidy, 800); setTimeout(tidy, 2000); setTimeout(tidy, 4000);
+    try {
+      var t = null;
+      new MutationObserver(function () { clearTimeout(t); t = setTimeout(tidy, 200) }).observe(document.body, { childList: true, subtree: true });
+    } catch (e) {}
+  } catch (e) {}
+})();
