@@ -3,7 +3,7 @@
 var U="https://sqwwcgvtpbmhsksyrtol.supabase.co",K="sb_publishable_zg1pd7on5tF3nU_rcrrZLA_uqDp_1oZ";
 var SLUG=(location.pathname.match(/[\/]g[\/]([a-z0-9-]+)[\/]/)||[])[1]||"pubg-mobile";
 var TABS=[["uc","UC"],["prime","PRIME"],["wow","WOW"],["feat","العناصر"],["redeem","استرداد"]];
-var cur="uc",map=null,busy=false,ucList=[];
+var cur="uc",map=null,mapReady=false,busy=false,ucList=[];
 var ARTMAP={"https://cdn.midasbuy.com/images/FirstPurchasePack.bacd265b.jpg":"/7store/img/midas/mced90be3.webp","https://cdn.midasbuy.com/images/%E4%BC%81%E4%B8%9A%E5%BE%AE%E4%BF%A1%E6%88%AA%E5%9B%BE_17270800787514.402cdd13.jpg":"/7store/img/midas/mdaffa34c.webp","https://cdn.midasbuy.com/images/1-50.a3d47b20.jpg":"/7store/img/midas/m418b85cf.webp","https://cdn.midasbuy.com/images/level1.cb11b2cd.png":"/7store/img/midas/me592d80b.webp","https://cdn.midasbuy.com/images/midas_oversea/0975900db9e6d100942180d903963e53.jpg":"/7store/img/midas/md375a4ab.webp","https://cdn.midasbuy.com/images/level5.5a6a7af6.png":"/7store/img/midas/m720fecd3.webp","https://cdn.midasbuy.com/images/midas_oversea/148950b494da0d8431d3897533d90f8c.png":"/7store/img/midas/mc70d7bda.webp","https://cdn.midasbuy.com/images/midas_oversea/7492186853c120ed8236923c50348d00.jpg":"/7store/img/midas/mabf6ac68.webp","https://cdn.midasbuy.com/images/plus.361d8522.jpg":"/7store/img/midas/m4634700b.webp","https://cdn.midasbuy.com/images/midas_oversea/228430532604269e52f06c5e5ca01066.png":"/7store/img/midas/m6b8878f2.webp","https://cdn.midasbuy.com/images/weeklytu.aa489de9.jpg":"/7store/img/midas/mf162a4a3.webp","https://cdn.midasbuy.com/images/22.0c2f3e09.jpg":"/7store/img/midas/m592de085.webp","https://cdn.midasbuy.com/images/midas_oversea/0efc8bec01a0a0616c8573aeca7b75ed.png":"/7store/img/midas/mcd17be07.webp","https://cdn.midasbuy.com/images/UpgradablePack.8b6dc3a7.jpg":"/7store/img/midas/mbb55ea36.webp","https://cdn.midasbuy.com/images/midas_oversea/3e449235432820f7591bcce79892dc84.png":"/7store/img/midas/mcbc06cb2.webp","https://cdn.midasbuy.com/images/midas_oversea/85b41507dc865ee3fa5819cf66ca146b.png":"/7store/img/midas/mc0f16df5.webp","https://cdn.midasbuy.com/images/level6.03ebac0d.png":"/7store/img/midas/m598ca345.webp","https://cdn.midasbuy.com/images/level4.5662a174.png":"/7store/img/midas/m5a7abbe0.webp","https://cdn.midasbuy.com/images/level3.6e2a3de7.png":"/7store/img/midas/md87f7d6c.webp","https://cdn.midasbuy.com/images/MythicPack.25332821.jpg":"/7store/img/midas/m7ae44e6a.webp","https://cdn.midasbuy.com/images/%E4%BC%81%E4%B8%9A%E5%BE%AE%E4%BF%A1%E6%88%AA%E5%9B%BE_17270800666888.579501ad.jpg":"/7store/img/midas/m20d7b990.webp","https://cdn.midasbuy.com/images/level2.f2b27a84.png":"/7store/img/midas/m9d3b9c87.webp"};
 function A(u){if(!u)return u;var l=ARTMAP[u];if(l)return l;var m=/cdn\.midasbuy\.com\/images\/(level[1-6])\.[A-Za-z0-9]+\.png/i.exec(u);return m?"/7store/img/midas/"+m[1].toLowerCase()+".webp":u}
 function norm(s){return String(s||"").replace(/\s+/g," ").trim()}
@@ -14,7 +14,7 @@ function load(cb){
     map={};ucList=[];(j||[]).forEach(function(x){map[norm(x.name)]={tab:x.tab,icon:x.icon};
       if(x.tab==="uc"){var mm=String(x.name).match(/\d+/);if(mm)ucList.push({amt:parseInt(mm[0],10),icon:x.icon})}});
     try{sessionStorage.setItem("s7mc",JSON.stringify({t:Date.now(),m:map}))}catch(e){}
-    cb()}).catch(function(){map={};cb()});
+    mapReady=true;cb()}).catch(function(){map={};mapReady=true;cb()});
 }
 var lastSig="";
 function makeBar(grid){
@@ -29,6 +29,45 @@ function makeBar(grid){
     bar.appendChild(b)});
   if(grid&&grid.parentElement)grid.parentElement.insertBefore(bar,grid);
   return bar;
+}
+/* The tab row is static: it must be on the page from the first paint, not after
+   the catalogue answers. It goes where the package grid will land, and moves
+   above the grid the moment the grid exists. */
+function earlyHost(){
+  var bar=document.getElementById("s7-midas-tabs");
+  if(bar)return bar;
+  var host=null;
+  var grid=document.querySelector(".product-package-grid");
+  if(grid)return makeBar(grid);
+  var heads=document.querySelectorAll("h1,h2,h3,h4,p,div,span");
+  for(var i=0;i<heads.length;i++){
+    var t=(heads[i].textContent||"").trim();
+    if(t.length<40&&/^(اختر باقتك|Choose your package|الباقات|Packages)/.test(t)){host=heads[i].parentElement;break}
+  }
+  if(!host){
+    var secs=document.querySelectorAll("section,.card,main");
+    for(var j=0;j<secs.length;j++){if(secs[j].querySelector("input")){host=secs[j];break}}
+  }
+  if(!host)return null;
+  bar=makeBar(null);
+  bar.style.margin="6px 0 14px";
+  host.insertBefore(bar,host.firstChild);
+  return bar;
+}
+function earlyPaint(){
+  var bar=earlyHost();
+  if(!bar)return;
+  bar.querySelectorAll("button").forEach(function(b){
+    var on=b.getAttribute("data-tab")===cur;
+    b.setAttribute("aria-selected",on?"true":"false");
+    b.style.background=on?"linear-gradient(#ffd966,#e0a82a)":"#14110a";
+    b.style.color=on?"#1a1200":"#f5d27a";
+    b.style.display="";
+  });
+  var grid=document.querySelector(".product-package-grid");
+  if(grid&&bar.nextElementSibling!==grid&&bar.parentElement!==grid.parentElement){
+    grid.parentElement.insertBefore(bar,grid);
+  }
 }
 function paintTabsNow(){
   var grid=document.querySelector(".product-package-grid");if(!grid)return;
@@ -95,12 +134,16 @@ function apply(force){
       }
     });
     if(!bar){bar=makeBar(grid)}
+    var live=0;
     bar.querySelectorAll("button").forEach(function(b){
       var on=b.getAttribute("data-tab")===cur,n=counts[b.getAttribute("data-tab")]||0;
       b.setAttribute("aria-selected",on?"true":"false");
       b.style.background=on?"linear-gradient(#ffd966,#e0a82a)":"#14110a";b.style.color=on?"#1a1200":"#f5d27a";
-      b.style.display=(n>0||b.getAttribute("data-tab")==="uc"||b.getAttribute("data-tab")==="redeem")?"":"none";
+      b.style.display=(!mapReady||n>0||b.getAttribute("data-tab")==="uc"||b.getAttribute("data-tab")==="redeem")?"":"none";
+      if(b.style.display!=="none")live++;
     });
+    /* one section on its own is not a choice: hide the row instead of a lonely tab */
+    if(mapReady)bar.style.display=live>1?"flex":"none";
     if(cur==="prime")primeUi(grid,cards);
     if(cur==="feat")itemsUi(grid,cards);
     var rd=document.getElementById("s7-redeem");
@@ -265,7 +308,7 @@ __css.textContent="@media (max-width:640px){body{padding-bottom:calc(158px + env
  ".product-package-grid{padding-bottom:6px!important}"+
  ".s7-wowbadge{width:14px!important;height:14px!important}";
 document.head.appendChild(__css);
-function boot(){if(SLUG!=="pubg-mobile")return;paintTabsNow();var pt=0,pi=setInterval(function(){pt++;paintTabsNow();var g2=document.querySelector(".product-package-grid");if(g2&&g2.querySelectorAll(".product-package").length){clearSkel();}if(pt>40)clearInterval(pi)},250);load(function(){apply();clearSkel();new MutationObserver(sched).observe(document.body,{childList:true,subtree:true})})}
+function boot(){if(SLUG!=="pubg-mobile")return;earlyPaint();try{new MutationObserver(function(){earlyPaint()}).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}paintTabsNow();var pt=0,pi=setInterval(function(){pt++;paintTabsNow();var g2=document.querySelector(".product-package-grid");if(g2&&g2.querySelectorAll(".product-package").length){clearSkel();}if(pt>40)clearInterval(pi)},250);load(function(){apply();clearSkel();new MutationObserver(sched).observe(document.body,{childList:true,subtree:true})})}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
 })();
 
