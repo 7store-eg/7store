@@ -52,12 +52,17 @@ function build(email){
     if(wait<=0){b1.disabled=false;b1.textContent="ابعت الكود تاني";if(timer)clearInterval(timer);return}
     b1.disabled=true;b1.textContent="استنى "+wait+" ثانية";wait--;
   }
+  function startWait(n){
+    wait=(n>0?n:60);if(timer)clearInterval(timer);countdown();timer=setInterval(countdown,1000);
+  }
   b1.onclick=function(){
     msg.style.color="#9fb0cc";msg.textContent="بنبعت…";b1.disabled=true;
-    post("/auth/v1/otp",{email:email,create_user:false,options:{email_redirect_to:location.origin+B+"admin/"}}).then(function(r){
+    rpc("admin_request_email_code",{}).then(function(r){
+      var d=(r&&r.data)||{};
       if(!r.ok){msg.style.color="#f87171";msg.textContent="مقدرناش نبعت الكود. جرب تاني.";b1.disabled=false;b1.textContent="ابعت الكود على بريدي";return}
+      if(d.reused){msg.style.color="#9fb0cc";msg.textContent="الكود اللي وصلك قبل كده لسه شغال، استخدمه. لو مش لاقيه استنى "+(d.retry_in||60)+" ثانية وابعت تاني.";startWait(d.retry_in);return}
       msg.style.color="#7dd3a0";msg.textContent="بعتناه. افتح الرسالة ودوس على اللينك، أو اكتب الكود هنا.";
-      wait=45;countdown();timer=setInterval(countdown,1000);
+      startWait(d.retry_in);
     }).catch(function(){msg.style.color="#f87171";msg.textContent="مشكلة في الاتصال. جرب تاني.";b1.disabled=false;b1.textContent="ابعت الكود على بريدي"});
   };
   b2.onclick=function(){

@@ -108,7 +108,7 @@ document.addEventListener("DOMContentLoaded",function(){
 })();
 
 /* admin gate loader */
-if(location.pathname.indexOf("/7store/admin")===0){var s7a=document.createElement("script");s7a.src="/7store/s7admin.js?v=5";s7a.defer=true;document.head.appendChild(s7a);}
+if(location.pathname.indexOf("/7store/admin")===0){var s7a=document.createElement("script");s7a.src="/7store/s7admin.js?v=6";s7a.defer=true;document.head.appendChild(s7a);}
 
 /* ---- verified player name, inline on the checkout steps (no dialog, no button) ---- */
 (function(){
