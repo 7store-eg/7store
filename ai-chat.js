@@ -601,3 +601,42 @@
   fab.onclick = open; btnClose.onclick = close
   window.SevenAI = { open: open, close: close }
 })()
+
+/* ---- the assistant lives in the bottom bar -------------------------------
+   A round button floating over the page sat on top of the package cards.
+   It is now a normal fifth item in the bottom bar: same panel, nothing
+   hovering over the content. */
+(function () {
+  try {
+    var css = document.createElement('style');
+    css.textContent = '#sv-ai-fab,#bot-fab,.bot-fab{display:none!important}';
+    document.head.appendChild(css);
+  } catch (e) {}
+
+  function open() {
+    var f = document.getElementById('sv-ai-fab');
+    if (f) { f.click(); return; }
+    var b = document.querySelector('.bot-fab');
+    if (b) b.click();
+  }
+
+  function place() {
+    var nav = document.querySelector('.bottomnav');
+    if (!nav || nav.querySelector('.s7-nav-ai')) return;
+    var a = document.createElement('a');
+    a.className = 's7-nav-ai';
+    a.href = '#';
+    a.setAttribute('role', 'button');
+    a.setAttribute('aria-label', 'مساعد 7 Store');
+    a.innerHTML = '<span class="bi" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H7l-4 3 1.2-4.2A8 8 0 1 1 21 12Z"/></svg></span>المساعد';
+    a.addEventListener('click', function (e) { e.preventDefault(); open(); });
+    nav.appendChild(a);
+  }
+
+  function boot() {
+    place();
+    try { new MutationObserver(function () { place() }).observe(document.body, { childList: true, subtree: true }) } catch (e) {}
+    setTimeout(place, 800); setTimeout(place, 2000); setTimeout(place, 4000);
+  }
+  if (document.readyState !== 'loading') boot(); else document.addEventListener('DOMContentLoaded', boot);
+})();
