@@ -1,3 +1,36 @@
+/* ---- first screen on phones ------------------------------------------------
+   On a 390px phone the header, the back link, the breadcrumb and the hero were
+   eating the whole screen, so the package tabs and the game cards only showed
+   after a scroll. Everything below is mobile only. */
+try{
+var foldCss=document.createElement('style');
+foldCss.textContent='@media (max-width:430px){'+
+'.topbar-in{min-height:52px!important;height:52px!important;gap:6px!important}'+
+'.topbar .brand img,.topbar .brand svg{width:30px!important;height:30px!important}'+
+'.brand{font-size:15px!important;gap:5px!important}.brand small{display:none!important}'+
+'.gold-hero{min-height:0!important;padding:10px 12px!important;gap:10px!important}'+
+'.gold-hero h1{font-size:19px!important;line-height:1.3!important;margin:0 0 3px!important}'+
+'.gold-hero p{font-size:11px!important;line-height:1.5!important;margin:0 0 6px!important}'+
+'.gold-eyebrow{font-size:9px!important}'+
+'.gold-hero .btn{min-height:0!important;padding:6px 10px!important;font-size:11px!important}'+
+'.gold-hero .hero-side{max-height:132px!important;height:132px!important;width:auto!important;object-fit:cover!important}'+
+'.gold-cat{margin-top:6px!important}'+
+'.product-back{min-height:0!important;height:30px!important;padding:0 10px!important;font-size:11px!important;margin-bottom:0!important}'+
+'.product-crumb{display:none!important}'+
+'.product-banner{min-height:0!important;padding:12px!important;gap:10px!important;border-radius:14px!important}'+
+'.product-banner h1{font-size:17px!important;line-height:1.35!important;margin:0 0 2px!important}'+
+'.product-banner p{font-size:10px!important;line-height:1.5!important}'+
+'.product-banner .product-kicker{font-size:8px!important;margin:0 0 2px!important}'+
+'.product-banner .product-monogram{width:54px!important;height:54px!important;font-size:17px!important;border-radius:12px!important}'+
+'.product-banner .product-tags{display:none!important}'+
+'.product-step{margin-bottom:12px!important}'+
+'.product-step-head{margin-bottom:6px!important}'+
+'.product-step-head h2{font-size:15px!important}'+
+'.product-step>input{min-height:44px!important}'+
+'.product-field-note{margin-top:2px!important}'+
+'}';
+document.head.appendChild(foldCss);
+}catch(e){}
 (function(){
 "use strict";
 var U="https://sqwwcgvtpbmhsksyrtol.supabase.co",K="sb_publishable_zg1pd7on5tF3nU_rcrrZLA_uqDp_1oZ",B="/7store/";
