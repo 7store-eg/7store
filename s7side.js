@@ -12,7 +12,6 @@
   /* order of the rows inside the group */
   var KEYS = [
     { k: 'logs', sel: 'a[href*="/admin/logs"]' },
-    { k: 'calls', sel: '#svc-nav' },
     { k: 'idq', text: 'طلبات تأكيد الـ ID' },
     { k: 'trash', sel: 'a[href*="/admin/trash"]' },
     { k: 'wallets', sel: 'a[href*="/admin/wallets"]' },
@@ -117,6 +116,13 @@
     try {
       var g = build(a);
       if (body.parentNode !== g) g.appendChild(body);
+      /* كول سنتر: top of the sidebar, never inside the group */
+      var cc = a.querySelector('#svc-nav') || document.querySelector('#svc-nav');
+      if (cc) {
+        asRow(cc);
+        var firstLink = a.querySelector('.admin-link:not(#svc-nav)');
+        if (firstLink && firstLink.previousElementSibling !== cc) firstLink.parentNode.insertBefore(cc, firstLink);
+      }
       KEYS.forEach(function (def, i) {
         var n = live(def);
         if (!n) return;

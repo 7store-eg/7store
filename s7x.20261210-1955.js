@@ -28,6 +28,10 @@ foldCss.textContent='@media (max-width:430px){'+
 '.product-step-head h2{font-size:15px!important}'+
 '.product-step>input{min-height:44px!important}'+
 '.product-field-note{margin-top:2px!important}'+
+'.wallet-hero{padding:14px!important;border-radius:16px!important}'+
+'.wallet-hero h1,.wallet-hero h2{font-size:18px!important;margin:0 0 4px!important}'+
+'.wallet-row{padding-bottom:8px!important;gap:8px!important}'+
+'.s7-xfer,.s7xfer{margin-top:8px!important}'+
 '}';
 document.head.appendChild(foldCss);
 }catch(e){}
@@ -90,7 +94,7 @@ window.addEventListener("unhandledrejection",function(e){
 })();
 
 /* admin gate loader */
-if(location.pathname.indexOf("/7store/admin")===0){var s7a=document.createElement("script");s7a.src="/7store/s7admin.20261210-1940.js";s7a.defer=true;document.head.appendChild(s7a);}
+if(location.pathname.indexOf("/7store/admin")===0){var s7a=document.createElement("script");s7a.src="/7store/s7admin.20261210-1955.js";s7a.defer=true;document.head.appendChild(s7a);}
 
 /* ---- verified player name, inline on the checkout steps (no dialog, no button) ---- */
 (function(){
@@ -203,7 +207,7 @@ if(document.readyState!=="loading")boot();else document.addEventListener("DOMCon
       tries++;
       if(tries===1){
         var s=document.createElement("script");
-        s.src="/7store/pubg-tabs.20261210-1940.js"+Date.now();
+        s.src="/7store/pubg-tabs.20261210-1955.js"+Date.now();
         document.body.appendChild(s);
         setTimeout(check,4000);
         return;

@@ -28,6 +28,10 @@ foldCss.textContent='@media (max-width:430px){'+
 '.product-step-head h2{font-size:15px!important}'+
 '.product-step>input{min-height:44px!important}'+
 '.product-field-note{margin-top:2px!important}'+
+'.wallet-hero{padding:14px!important;border-radius:16px!important}'+
+'.wallet-hero h1,.wallet-hero h2{font-size:18px!important;margin:0 0 4px!important}'+
+'.wallet-row{padding-bottom:8px!important;gap:8px!important}'+
+'.s7-xfer,.s7xfer{margin-top:8px!important}'+
 '}';
 document.head.appendChild(foldCss);
 }catch(e){}
