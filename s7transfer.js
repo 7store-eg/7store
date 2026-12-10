@@ -2,7 +2,7 @@
  * Customer side: send from your wallet to another customer, with the minimum the
  * admin sets in the panel. Admin side: send to anyone with no minimum, and change
  * that minimum. Every rule lives in the database (wallet_transfer), so the form
- * only collects the fields and shows what came back. v1 */
+ * only collects the fields and shows what came back. v2: no client-side minimum. */
 (function () {
   "use strict";
   var U = "https://sqwwcgvtpbmhsksyrtol.supabase.co",
@@ -60,8 +60,11 @@
     var c = card();
     c.appendChild(el("b", "font-size:17px;color:#ffd34a", T("تحويل رصيد لعميل تاني", "Send balance to another customer")));
     c.appendChild(el("p", "margin:6px 0 0;font-size:13px;color:#bfae86;line-height:1.8",
-      T("اكتب رقم الموبايل أو إيميل الحساب اللي هتحوّل له. أقل مبلغ " + money(minAmount) + " ج.م.",
-        "Enter the phone or email of the account you are sending to. Minimum " + money(minAmount) + " EGP.")));
+      minAmount > 0
+        ? T("اكتب رقم الموبايل أو إيميل الحساب اللي هتحوّل له. أقل مبلغ " + money(minAmount) + " ج.م.",
+            "Enter the phone or email of the account you are sending to. Minimum " + money(minAmount) + " EGP.")
+        : T("اكتب رقم الموبايل أو إيميل الحساب اللي هتحوّل له. من غير حد أدنى لحسابك.",
+            "Enter the phone or email of the account you are sending to. No minimum on your account.")));
     var to = field(T("رقم الموبايل أو الإيميل", "Phone or email"));
     var amt = field(T("المبلغ بالجنيه", "Amount in EGP"), { inputmode: "decimal" });
     var note = field(T("ملاحظة (اختياري)", "Note (optional)"), { maxlength: "120" });
@@ -86,7 +89,6 @@
     b.addEventListener("click", function () {
       var a = parseFloat(String(amt.input.value).replace(/[^\d.]/g, ""));
       if (!a || a <= 0) { show(T("اكتب مبلغ صحيح", "Enter a valid amount"), false); return; }
-      if (a < minAmount) { show(T("أقل مبلغ للتحويل " + money(minAmount) + " ج.م", "Minimum transfer is " + money(minAmount) + " EGP"), false); return; }
       var name = who.style.display === "block" ? who.textContent.replace(/^[^:]*:\s*/, "") : to.input.value.trim();
       if (!confirm(T("تحويل " + money(a) + " ج.م إلى " + name + "؟", "Send " + money(a) + " EGP to " + name + "?"))) return;
       b.disabled = true;
@@ -194,9 +196,12 @@
       }
     }
     window.__s7trMounted = 1;
-    api("wallet_min_transfer", {}).then(function (r) {
+    Promise.all([api("wallet_min_transfer", {}), api("is_admin_identity", {})]).then(function (rr) {
+      var r = rr[0], who = rr[1];
       var min = (r.body && typeof r.body === "number") ? r.body : (r.body && r.body.wallet_min_transfer) || 200;
-      host.appendChild(isAdminPage ? adminBox(Number(min)) : customerCard(Number(min)));
+      /* the minimum is a customer rule: an admin identity never sees it */
+      if (who.ok && who.body === true) min = 0;
+      host.appendChild(isAdminPage ? adminBox(Number(min) || 200) : customerCard(Number(min)));
     }).catch(function () {
       host.appendChild(isAdminPage ? adminBox(200) : customerCard(200));
     });
