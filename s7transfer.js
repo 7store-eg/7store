@@ -183,8 +183,15 @@
       var block = anchor;
       while (block && block !== document.body && !/(card|wallet|panel|box)/i.test(block.className || "")) block = block.parentElement;
       if (!block || block === document.body) block = anchor;
-      host = el("div", "grid-column:1/-1;min-width:0");
-      block.parentElement.insertBefore(host, block.nextSibling);
+      host = el("div", "flex:1 1 100%;width:100%;grid-column:1/-1;min-width:0");
+      var row = block.parentElement;
+      var cs = row && getComputedStyle(row);
+      if (cs && cs.display.indexOf("flex") === 0) {
+        /* the balance sits in a flex row: put the transfer card under the whole row */
+        row.parentElement.insertBefore(host, row.nextSibling);
+      } else {
+        row.insertBefore(host, block.nextSibling);
+      }
     }
     window.__s7trMounted = 1;
     api("wallet_min_transfer", {}).then(function (r) {
