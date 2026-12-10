@@ -40,7 +40,7 @@ drop policy if exists coupons_select on public.coupons;
 drop policy if exists coupons_insert on public.coupons;
 drop policy if exists coupons_update on public.coupons;
 drop policy if exists coupons_delete on public.coupons;
-create policy coupons_select on public.coupons for select using (deleted_at is null);
+create policy coupons_select on public.coupons for select using (is_admin() and deleted_at is null);
 create policy coupons_insert on public.coupons for insert with check (is_admin());
 create policy coupons_update on public.coupons for update using (is_admin()) with check (is_admin());
 create policy coupons_delete on public.coupons for delete using (is_admin());
