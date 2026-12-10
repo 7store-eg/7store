@@ -10,8 +10,8 @@
   // Cloudflare host, so every path resolves against where this file itself lives.
   var BASE = (function () {
     var s = document.querySelector('script[src*="s7ads."]');
-    var p = s ? (s.getAttribute('src') || '') : '/7store/s7ads.20261210-1840.js';
-    if (/^https?:/i.test(p)) { try { p = new URL(p).pathname; } catch (e) { p = '/7store/s7ads.20261210-1840.js'; } }
+    var p = s ? (s.getAttribute('src') || '') : '/7store/s7ads.20261210-1850.js';
+    if (/^https?:/i.test(p)) { try { p = new URL(p).pathname; } catch (e) { p = '/7store/s7ads.20261210-1850.js'; } }
     return p.replace(/[^/]*$/, '') || '/';
   })();
 

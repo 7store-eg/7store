@@ -135,6 +135,11 @@ def stamp_helpers(build):
 
 
 HELPER_REF = re.compile(r'/7store/([A-Za-z0-9_.-]+?)\.js(?:\?v=[^"\']*)?')
+BUILD_SUFFIX = re.compile(r'(?:\.\d{8}-\d{4})+$')
+
+
+def helper_base(name):
+    return BUILD_SUFFIX.sub('', name)
 
 
 def hash_helpers(build):
@@ -150,19 +155,21 @@ def hash_helpers(build):
     names = set()
     for p in ROOT.glob("*.html"):
         for m in HELPER_REF.finditer(p.read_text(encoding="utf8")):
-            names.add(m.group(1))
+            names.add(helper_base(m.group(1)))
     for p in sorted(ROOT.rglob("*.html")):
         if ".git" in p.parts or p.name in SKIP:
             continue
         for m in HELPER_REF.finditer(p.read_text(encoding="utf8")):
-            names.add(m.group(1))
+            names.add(helper_base(m.group(1)))
     names = {n for n in names if (ROOT / (n + ".js")).exists()}
     for n in sorted(names):
         src = ROOT / (n + ".js")
         shutil.copyfile(src, ROOT / f"{n}.{build}.js")
     def repoint(text):
-        return HELPER_REF.sub(lambda m: f"/7store/{m.group(1)}.{build}.js"
-                              if m.group(1) in names else m.group(0), text)
+        def one(m):
+            base = helper_base(m.group(1))
+            return f"/7store/{base}.{build}.js" if base in names else m.group(0)
+        return HELPER_REF.sub(one, text)
     touched = 0
     for p in sorted(ROOT.rglob("*.html")):
         if ".git" in p.parts or p.name in SKIP:

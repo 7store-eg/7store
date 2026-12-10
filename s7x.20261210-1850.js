@@ -57,7 +57,7 @@ window.addEventListener("unhandledrejection",function(e){
 })();
 
 /* admin gate loader */
-if(location.pathname.indexOf("/7store/admin")===0){var s7a=document.createElement("script");s7a.src="/7store/s7admin.20261210-1840.20261210-1845.js";s7a.defer=true;document.head.appendChild(s7a);}
+if(location.pathname.indexOf("/7store/admin")===0){var s7a=document.createElement("script");s7a.src="/7store/s7admin.20261210-1850.js";s7a.defer=true;document.head.appendChild(s7a);}
 
 /* ---- verified player name, inline on the checkout steps (no dialog, no button) ---- */
 (function(){
@@ -170,7 +170,7 @@ if(document.readyState!=="loading")boot();else document.addEventListener("DOMCon
       tries++;
       if(tries===1){
         var s=document.createElement("script");
-        s.src="/7store/pubg-tabs.20261210-1840.20261210-1845.js"+Date.now();
+        s.src="/7store/pubg-tabs.20261210-1850.js"+Date.now();
         document.body.appendChild(s);
         setTimeout(check,4000);
         return;
@@ -204,9 +204,10 @@ if(document.readyState!=="loading")boot();else document.addEventListener("DOMCon
       for (var i = 0; i < steps.length; i++) {
         var st = steps[i], h = st.querySelector('.product-step-head h2'), lab = st.querySelector('label');
         if (!h || !lab || lab.getAttribute('data-s7sr') === '1') continue;
-        var a = h.textContent.replace(/[\u0660-\u0669\u06F0-\u06F9\d\s]+/g, '').trim();
-        var b = lab.textContent.trim();
+        var norm = function (t) { return String(t || '').replace(/[\u0660-\u0669\u06F0-\u06F9\d]/g, '').replace(/[\s\u00a0]+/g, '') };
+        var a = norm(h.textContent), b = norm(lab.textContent);
         if (!a || !b || a !== b) continue;
+        b = lab.textContent.trim();
         var inp = st.querySelector('input');
         if (inp && !inp.getAttribute('aria-label')) inp.setAttribute('aria-label', b);
         lab.setAttribute('data-s7sr', '1');
