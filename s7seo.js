@@ -123,29 +123,44 @@
       addLd({ "@context": "https://schema.org", "@type": "FAQPage", "mainEntity": qs });
     }
 
-    var prod = {
-      "@context": "https://schema.org",
-      "@type": "Product",
-      "name": d.productName,
-      "description": d.intro,
-      "url": url,
-      "category": d.categoryLabel,
-      "brand": { "@type": "Brand", "name": "7 Store" }
-    };
-    if (d.image) prod.image = ORIGIN + d.image.replace(/^\/+/, "");
-    var low = lowestPrice();
-    if (low !== null) {
-      prod.offers = {
-        "@type": "AggregateOffer",
-        "priceCurrency": "EGP",
-        "lowPrice": low,
-        "offerCount": packageCount() || 1,
-        "availability": "https://schema.org/InStock",
+    function emitProduct() {
+      var prod = {
+        "@context": "https://schema.org",
+        "@type": "Product",
+        "name": d.productName,
+        "description": d.intro,
         "url": url,
-        "seller": { "@type": "Organization", "name": "7 Store" }
+        "category": d.categoryLabel,
+        "brand": { "@type": "Brand", "name": "7 Store" }
       };
+      if (d.image) prod.image = ORIGIN + d.image.replace(/^\/+/, "");
+      var low = lowestPrice();
+      if (low !== null) {
+        prod.offers = {
+          "@type": "AggregateOffer",
+          "priceCurrency": "EGP",
+          "lowPrice": low,
+          "offerCount": packageCount() || 1,
+          "availability": "https://schema.org/InStock",
+          "url": url,
+          "seller": { "@type": "Organization", "name": "7 Store" }
+        };
+      }
+      var prev = document.getElementById("s7seo-product-ld");
+      if (prev && prev.parentNode) prev.parentNode.removeChild(prev);
+      var s = document.createElement("script");
+      s.type = "application/ld+json";
+      s.id = "s7seo-product-ld";
+      s.textContent = JSON.stringify(prod);
+      document.head.appendChild(s);
+      return low !== null;
     }
-    addLd(prod);
+    if (!emitProduct()) {
+      var tries = 0;
+      var pt = setInterval(function () {
+        if (emitProduct() || ++tries > 20) clearInterval(pt);
+      }, 500);
+    }
     return true;
   }
 
