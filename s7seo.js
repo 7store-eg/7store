@@ -120,7 +120,7 @@
   }
 
   function run() {
-    var wrap = document.querySelector("main .wrap");
+    var wrap = document.querySelector("main .wrap") || document.querySelector("main") || document.body;
     if (wrap) build(wrap);
     if (!addOffers()) {
       var tries = 0;
