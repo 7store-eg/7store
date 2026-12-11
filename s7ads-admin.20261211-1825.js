@@ -16,8 +16,8 @@
   // same base rule as the storefront: /7store/ on GitHub Pages, / on Cloudflare
   var BASE = (function () {
     var s = document.querySelector('script[src*="s7ads-admin"]');
-    var p = s ? (s.getAttribute('src') || '') : '/7store/s7ads-admin.20261211-1755.js';
-    if (/^https?:/i.test(p)) { try { p = new URL(p).pathname; } catch (e) { p = '/7store/s7ads-admin.20261211-1755.js'; } }
+    var p = s ? (s.getAttribute('src') || '') : '/7store/s7ads-admin.20261211-1825.js';
+    if (/^https?:/i.test(p)) { try { p = new URL(p).pathname; } catch (e) { p = '/7store/s7ads-admin.20261211-1825.js'; } }
     return p.replace(/[^/]*$/, '') || '/';
   })();
 

@@ -12,6 +12,7 @@
   var ORIGIN_BASE = location.origin + (p.indexOf('/7store') === 0 ? '/7store' : '')
   var LS = 'sv_ai_chat_v1'
   var SUPPORT = '/support'
+  var WA = 'https://wa.me/201016311869'
 
   var css = '' +
     '.bot-fab,.bot-panel{display:none!important}' +
@@ -188,7 +189,7 @@
     }).then(function (r) { return r.json() }).then(function (d) {
       t.remove()
       var reply = d && d.reply ? String(d.reply) : 'مش قادر أرد دلوقتي، كلّم الدعم وصاحب الشركة هيراجع.'
-      var acts = (d && d.actions && d.actions.length) ? d.actions : (d && d.reply ? [] : [{ label: 'افتح صفحة الدعم', href: SUPPORT }])
+      var acts = (d && d.actions && d.actions.length) ? d.actions : (d && d.reply ? [] : [{ label: 'كلّم الدعم على واتساب', href: WA }, { label: 'افتح صفحة الدعم', href: SUPPORT }])
       msgs.push({ role: 'assistant', content: reply, actions: acts }); save()
       addMsg('assistant', reply, acts)
       if (d && d.handoff) addMsg('sys', '✅ اتسجّلت مشكلتك وصاحب الشركة هيراجعها بنفسه.')
@@ -196,7 +197,7 @@
       voiceTurn = false
     }).catch(function () {
       t.remove()
-      var acts = [{ label: 'افتح صفحة الدعم', href: SUPPORT }]
+      var acts = [{ label: 'كلّم الدعم على واتساب', href: WA }, { label: 'افتح صفحة الدعم', href: SUPPORT }]
       addMsg('assistant', 'حصلت مشكلة في الاتصال. جرّب تاني بعد شوية أو كلّم الدعم.', acts)
     }).then(function () { clearTimeout(to); busy = false; btnSend.disabled = false; scroll() })
   }
@@ -288,7 +289,7 @@
   var eSend = el('button', '', 'ابعت الرقم'); var eMsg = el('p', '')
   eCb.appendChild(eCbP); eCb.appendChild(eIn); eCb.appendChild(el('br')); eCb.appendChild(eSend); eCb.appendChild(eMsg)
   var eClose = el('button', 'sec', 'تمام'); eClose.onclick = function () { cv.classList.remove('on', 'ended') }
-  var eWa = el('a', '', 'كمّل من صفحة الدعم'); eWa.href = '/support'; eWa.rel = 'noopener'; eWa.style.cssText = 'display:inline-block;text-decoration:none;border-radius:999px;padding:11px 26px;margin:6px 4px;font-weight:700;font-size:15px;background:linear-gradient(145deg,#f3c75a,#b5811c);color:#1a1405'
+  var eWa = el('a', '', 'كمّل على واتساب'); eWa.href = WA; eWa.target = '_blank'; eWa.rel = 'noopener'; eWa.style.cssText = 'display:inline-block;text-decoration:none;border-radius:999px;padding:11px 26px;margin:6px 4px;font-weight:700;font-size:15px;background:linear-gradient(145deg,#f3c75a,#b5811c);color:#1a1405'
   cEnd.appendChild(eT); cEnd.appendChild(eP); cEnd.appendChild(eStars); cEnd.appendChild(eCb); cEnd.appendChild(eWa); cEnd.appendChild(eClose)
   cv.appendChild(cTop); cv.appendChild(cMid); cv.appendChild(cBot); cv.appendChild(cEnd)
   var lastLogId = ''
@@ -549,7 +550,7 @@
       try { c.pc && c.pc.close() } catch (e) {}
       c.pc = null; c.human = false; c.connected = false; c.cb = true; eIn.value = ''
       api('call_end', { id: callId }); c.callId = ''
-      addMsg('assistant', 'وصّلت طلبك لصاحب الشركة وهيتواصل معاك بنفسه.', [{ label: 'افتح صفحة الدعم', href: SUPPORT }])
+      addMsg('assistant', 'وصّلت طلبك لصاحب الشركة وهيتواصل معاك بنفسه.', [{ label: 'كلّم الدعم على واتساب', href: WA }, { label: 'افتح صفحة الدعم', href: SUPPORT }])
       say(c, msg || 'وصّلت طلبك لصاحب الشركة وهيتواصل معاك بنفسه. تحب أساعدك في حاجة تانية؟').then(function () { return loop(c) })
     }
     return api('ice').then(function (d) {
