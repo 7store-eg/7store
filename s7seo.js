@@ -7,13 +7,8 @@
   if (!d || !d.slug) return;
 
   var ORIGIN = "https://7store.dpdns.org/";
-
-  function addLd(obj) {
-    var s = document.createElement("script");
-    s.type = "application/ld+json";
-    s.textContent = JSON.stringify(obj);
-    document.head.appendChild(s);
-  }
+  var URL_SELF = ORIGIN + "g/" + d.slug + "/";
+  var ldEl = document.getElementById("s7seo-ld");
 
   function lowestPrice() {
     var best = null;
@@ -21,8 +16,7 @@
     for (var i = 0; i < nodes.length; i++) {
       var raw = nodes[i].textContent || "";
       if (raw.indexOf("ج.م") === -1) continue;
-      var digits = raw.replace(/[^\d.]/g, "");
-      var v = parseFloat(digits);
+      var v = parseFloat(raw.replace(/[^\d.]/g, ""));
       if (isFinite(v) && v > 0 && v < 100000 && (best === null || v < best)) best = v;
     }
     return best;
@@ -35,6 +29,29 @@
       if ((nodes[i].textContent || "").indexOf("ج.م") > -1) n++;
     }
     return n;
+  }
+
+  function addOffers() {
+    if (!ldEl) return true;
+    var graph;
+    try { graph = JSON.parse(ldEl.textContent); } catch (e) { return true; }
+    var nodes = graph["@graph"] || [graph];
+    var prod = null;
+    for (var i = 0; i < nodes.length; i++) if (nodes[i]["@type"] === "Product") prod = nodes[i];
+    if (!prod) return true;
+    var low = lowestPrice();
+    if (low === null) return false;
+    prod.offers = {
+      "@type": "AggregateOffer",
+      "priceCurrency": "EGP",
+      "lowPrice": low,
+      "offerCount": packageCount() || 1,
+      "availability": "https://schema.org/InStock",
+      "url": URL_SELF,
+      "seller": { "@type": "Organization", "name": "7 Store" }
+    };
+    ldEl.textContent = JSON.stringify(graph);
+    return true;
   }
 
   function build(wrap) {
@@ -99,82 +116,20 @@
     var anchor = wrap.querySelector(".product-independent");
     if (anchor && anchor.parentNode === wrap) wrap.insertBefore(sec, anchor);
     else wrap.appendChild(sec);
-
-    var url = ORIGIN + "g/" + d.slug + "/";
-
-    addLd({
-      "@context": "https://schema.org",
-      "@type": "BreadcrumbList",
-      "itemListElement": [
-        { "@type": "ListItem", "position": 1, "name": "المتجر", "item": ORIGIN },
-        { "@type": "ListItem", "position": 2, "name": d.name, "item": url }
-      ]
-    });
-
-    if (d.faq && d.faq.length) {
-      var qs = [];
-      for (var k = 0; k < d.faq.length; k++) {
-        qs.push({
-          "@type": "Question",
-          "name": d.faq[k].q,
-          "acceptedAnswer": { "@type": "Answer", "text": d.faq[k].a }
-        });
-      }
-      addLd({ "@context": "https://schema.org", "@type": "FAQPage", "mainEntity": qs });
-    }
-
-    function emitProduct() {
-      var prod = {
-        "@context": "https://schema.org",
-        "@type": "Product",
-        "name": d.productName,
-        "description": d.intro,
-        "url": url,
-        "category": d.categoryLabel,
-        "brand": { "@type": "Brand", "name": "7 Store" }
-      };
-      if (d.image) prod.image = ORIGIN + d.image.replace(/^\/+/, "");
-      var low = lowestPrice();
-      if (low !== null) {
-        prod.offers = {
-          "@type": "AggregateOffer",
-          "priceCurrency": "EGP",
-          "lowPrice": low,
-          "offerCount": packageCount() || 1,
-          "availability": "https://schema.org/InStock",
-          "url": url,
-          "seller": { "@type": "Organization", "name": "7 Store" }
-        };
-      }
-      var prev = document.getElementById("s7seo-product-ld");
-      if (prev && prev.parentNode) prev.parentNode.removeChild(prev);
-      var s = document.createElement("script");
-      s.type = "application/ld+json";
-      s.id = "s7seo-product-ld";
-      s.textContent = JSON.stringify(prod);
-      document.head.appendChild(s);
-      return low !== null;
-    }
-    if (!emitProduct()) {
-      var tries = 0;
-      var pt = setInterval(function () {
-        if (emitProduct() || ++tries > 20) clearInterval(pt);
-      }, 500);
-    }
     return true;
   }
 
-  function start() {
+  function run() {
     var wrap = document.querySelector("main .wrap");
-    if (wrap && build(wrap)) return;
-    var n = 0;
-    var t = setInterval(function () {
-      var w = document.querySelector("main .wrap");
-      if (w && build(w)) clearInterval(t);
-      else if (++n > 80) clearInterval(t);
-    }, 250);
+    if (wrap) build(wrap);
+    if (!addOffers()) {
+      var tries = 0;
+      var t = setInterval(function () {
+        if (addOffers() || ++tries > 20) clearInterval(t);
+      }, 500);
+    }
   }
 
-  if (document.readyState === "complete") start();
-  else window.addEventListener("load", start, { once: true });
+  if (document.readyState === "complete") run();
+  else window.addEventListener("load", run, { once: true });
 })();
