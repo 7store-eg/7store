@@ -12,7 +12,7 @@
   var ORIGIN_BASE = location.origin + (p.indexOf('/7store') === 0 ? '/7store' : '')
   var LS = 'sv_ai_chat_v1'
   var SUPPORT = '/support'
-  var WA = 'https://wa.me/201016311869'
+  var WA = 'https://wa.me/201016311869?text=' + encodeURIComponent('عايز أشحن باقة')
 
   var css = '' +
     '.bot-fab,.bot-panel{display:none!important}' +
