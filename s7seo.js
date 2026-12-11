@@ -122,10 +122,6 @@
   function run() {
     var wrap = document.querySelector("main .wrap");
     if (wrap) build(wrap);
-    try {
-      var dbg = { ld: !!ldEl, wrap: !!wrap, low: lowestPrice() };
-      document.documentElement.setAttribute("data-s7seo", JSON.stringify(dbg));
-    } catch (e) {}
     if (!addOffers()) {
       var tries = 0;
       var t = setInterval(function () {
