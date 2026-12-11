@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>رسائل الدعم — 7 Store</title>
+<meta name="robots" content="noindex, nofollow" />
+<link rel="icon" href="/7store/icons/icon.svg" type="image/svg+xml" />
+<style>
+:root{color-scheme:dark}
+body{margin:0;background:#0b0904;color:#f4ead2;font-family:Cairo,system-ui,sans-serif}
+.wrap{max-width:1000px;margin:0 auto;padding:16px 12px 60px}
+h1{font-size:20px;margin:6px 0 4px}
+p.sub{color:#b8a77a;font-size:12px;margin:0 0 14px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.bar button,.bar a{border:1px solid #5a4a22;background:#171207;color:#ffd56c;border-radius:999px;padding:7px 14px;font:700 12px Cairo,system-ui,sans-serif;cursor:pointer;text-decoration:none}
+.bar button.on{background:#2a2110;border-color:#c79a33}
+.card{background:#14110a;border:1px solid #3b2f12;border-radius:14px;padding:12px;margin-bottom:10px}
+.row{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12px;color:#b8a77a}
+.ref{color:#ffd56c;font-weight:800;letter-spacing:.4px}
+.msg{white-space:pre-wrap;font-size:14px;line-height:1.85;margin:8px 0}
+.contact{font-size:13px;color:#e8d9ae}
+.tag{font-size:11px;border-radius:999px;padding:2px 9px;border:1px solid #5a4a22}
+.tag.new{background:#3a1414;border-color:#8c2b2b;color:#ffc9c9}
+.tag.open{background:#2a2110;color:#ffd56c}
+.tag.done{background:#12351f;border-color:#2e7d4a;color:#a6e9bf}
+.act{margin-top:8px;display:flex;gap:8px}
+.act button{border:1px solid #5a4a22;background:#171207;color:#ffd56c;border-radius:10px;padding:6px 12px;font:700 12px Cairo,system-ui,sans-serif;cursor:pointer}
+.err{background:#3a1414;border:1px solid #8c2b2b;border-radius:12px;padding:12px;font-size:13px}
+.empty{color:#b8a77a;font-size:13px;padding:20px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>رسائل الدعم</h1>
+  <p class="sub">الرسائل اللي بتوصل من صفحة الدعم على الموقع. كل رسالة ليها رقم مرجع.</p>
+  <div class="bar">
+    <button data-st="" class="on">الكل</button>
+    <button data-st="new">جديد</button>
+    <button data-st="open">مفتوح</button>
+    <button data-st="done">تم</button>
+    <a href="/7store/admin/">رجوع للوحة</a>
+  </div>
+  <div id="err" class="err" hidden></div>
+  <div id="list"></div>
+</div>
+<script>
+(function () {
+  var SB = 'https://sqwwcgvtpbmhsksyrtol.supabase.co';
+  var KEY = 'sb_publishable_zg1pd7on5tF3nU_rcrrZLA_uqDp_1oZ';
+  var list = document.getElementById('list');
+  var errBox = document.getElementById('err');
+  var status = '';
+  function tok() {
+    try {
+      var j = JSON.parse(localStorage.getItem('sb-sqwwcgvtpbmhsksyrtol-auth-token') || 'null');
+      return (j && (j.access_token || (j.currentSession && j.currentSession.access_token))) || '';
+    } catch (e) { return ''; }
+  }
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function call(fn, body) {
+    var t = tok();
+    if (!t) return Promise.reject(new Error('لازم تدخل بحساب الأدمن الأول من /admin.'));
+    return fetch(SB + '/rest/v1/rpc/' + fn, {
+      method: 'POST',
+      headers: { apikey: KEY, Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' },
+      body: JSON.stringify(body || {})
+    }).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.message || 'خطأ'); return j; }) });
+  }
+  function render(rows) {
+    if (!rows.length) { list.innerHTML = '<div class="empty">مفيش رسائل هنا.</div>'; return; }
+    list.innerHTML = rows.map(function (m) {
+      var st = m.status || 'new';
+      var label = st === 'done' ? 'تم' : (st === 'open' ? 'مفتوح' : 'جديد');
+      return '<div class="card"><div class="row"><span class="ref">' + esc(m.ref) + '</span>' +
+        '<span><span class="tag ' + esc(st) + '">' + label + '</span></span></div>' +
+        '<div class="row"><span>' + esc(new Date(m.created_at).toLocaleString('ar-EG')) + '</span>' +
+        '<span>' + esc(m.page || '') + '</span></div>' +
+        '<div class="contact">الاسم: ' + esc(m.name || '—') + ' — التواصل: <b dir="ltr">' + esc(m.contact) + '</b></div>' +
+        '<div class="msg">' + esc(m.message) + '</div>' +
+        '<div class="act">' +
+        '<button data-id="' + esc(m.id) + '" data-to="done">علّم كتم</button>' +
+        '<button data-id="' + esc(m.id) + '" data-to="open">سيبه مفتوح</button>' +
+        '</div></div>';
+    }).join('');
+  }
+  function load() {
+    errBox.hidden = true;
+    call('support_admin_list', { p_status: status }).then(render).catch(function (e) {
+      errBox.textContent = e.message; errBox.hidden = false; list.innerHTML = '';
+    });
+  }
+  document.querySelectorAll('.bar button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      document.querySelectorAll('.bar button').forEach(function (x) { x.classList.remove('on'); });
+      b.classList.add('on'); status = b.getAttribute('data-st'); load();
+    });
+  });
+  list.addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-id]');
+    if (!b) return;
+    b.disabled = true;
+    call('support_admin_mark', { p_id: b.getAttribute('data-id'), p_status: b.getAttribute('data-to') })
+      .then(load).catch(function (er) { b.disabled = false; errBox.textContent = er.message; errBox.hidden = false; });
+  });
+  load();
+})();
+</script>
+<script defer src="/7store/s7support.20261211-1730.js"></script>
+</body>
+</html>
