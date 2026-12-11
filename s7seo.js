@@ -12,7 +12,7 @@
 
   function lowestPrice() {
     var best = null;
-    var nodes = document.querySelectorAll("main strong");
+    var nodes = document.querySelectorAll("main .product-package strong, main strong");
     for (var i = 0; i < nodes.length; i++) {
       var raw = nodes[i].textContent || "";
       if (raw.indexOf("ج.م") === -1) continue;
@@ -23,7 +23,7 @@
   }
 
   function packageCount() {
-    var nodes = document.querySelectorAll("main strong");
+    var nodes = document.querySelectorAll("main .product-package strong, main strong");
     var n = 0;
     for (var i = 0; i < nodes.length; i++) {
       if ((nodes[i].textContent || "").indexOf("ج.م") > -1) n++;
