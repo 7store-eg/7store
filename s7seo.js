@@ -130,6 +130,15 @@
     }
   }
 
-  if (document.readyState === "complete") run();
-  else window.addEventListener("load", run, { once: true });
+  function keep() {
+    run();
+    var tries = 0;
+    var iv = setInterval(function () {
+      if (!document.getElementById("s7seo-block")) run();
+      if (++tries > 12) clearInterval(iv);
+    }, 700);
+  }
+
+  if (document.readyState === "complete") keep();
+  else window.addEventListener("load", keep, { once: true });
 })();
