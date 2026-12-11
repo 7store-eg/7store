@@ -21,13 +21,37 @@
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
-      "@type": "OnlineStore",
-      "name": "7 Store",
-      "url": "https://7store.dpdns.org/",
-      "description": "متجر شحن ألعاب مصري: شدات ببجي، جواهر فري فاير، وأكثر. مراجعة يدوية للطلبات والدفع حسب الطرق المتاحة داخل المتجر.",
-      "currenciesAccepted": "EGP",
-      "paymentAccepted": "Vodafone Cash, InstaPay",
-      "areaServed": "EG"
+      "@graph": [
+        {
+          "@type": "OnlineStore",
+          "@id": "https://7store.dpdns.org/#store",
+          "name": "7 Store",
+          "alternateName": "7 ستور",
+          "url": "https://7store.dpdns.org/",
+          "description": "متجر مصري لشحن الألعاب والتطبيقات والبطاقات بالآي دي: شدات ببجي، جواهر فري فاير، وموبايل ليجندز وغيرها. مراجعة يدوية للطلبات والدفع حسب الطرق المتاحة داخل المتجر.",
+          "logo": "https://7store.dpdns.org/icons/icon-512.png",
+          "image": "https://7store.dpdns.org/icons/icon-512.png",
+          "currenciesAccepted": "EGP",
+          "paymentAccepted": "Vodafone Cash, InstaPay",
+          "areaServed": {"@type": "Country", "name": "Egypt"},
+          "telephone": "+201027003721",
+          "inLanguage": "ar",
+          "sameAs": [
+            "https://www.facebook.com/profile.php?id=61596792342811",
+            "https://www.tiktok.com/@7store79",
+            "https://t.me/Store7eg"
+          ]
+        },
+        {
+          "@type": "WebSite",
+          "@id": "https://7store.dpdns.org/#website",
+          "url": "https://7store.dpdns.org/",
+          "name": "7 Store",
+          "alternateName": "7 ستور",
+          "inLanguage": "ar",
+          "publisher": {"@id": "https://7store.dpdns.org/#store"}
+        }
+      ]
     }
     </script>
     <link rel="preconnect" href="https://sqwwcgvtpbmhsksyrtol.supabase.co" crossorigin/><link rel="modulepreload" href="/7store/assets/store-supabase-20261210-2010.js"/><link rel="preload" href="/7store/fonts/cairo-arabic-700.woff2" as="font" type="font/woff2" crossorigin/><link rel="manifest" href="/7store/manifest.webmanifest" />
