@@ -66,8 +66,13 @@
   var ATTRS = ['placeholder', 'aria-label', 'title', 'alt']
   function skip(n) {
     var e = n.nodeType === 1 ? n : n.parentNode
+    var e0 = e
+    if (e0 && e0.closest) {
+      var ai = e0.closest('#sv-ai')
+      if (ai && e0.closest('.sv-b')) return true
+    }
     while (e && e.nodeType === 1) {
-      if (e.id === 'sv-ai' || e.id === 'sv-ai-msgs' || e.getAttribute && e.getAttribute('data-sv-noi18n') != null) return true
+      if (e.id === 'sv-ai-msgs' || e.getAttribute && e.getAttribute('data-sv-noi18n') != null) return true
       var tg = e.tagName
       if (tg === 'SCRIPT' || tg === 'STYLE' || tg === 'TEXTAREA') return true
       e = e.parentNode
