@@ -94,7 +94,7 @@ window.addEventListener("unhandledrejection",function(e){
 })();
 
 /* admin gate loader */
-if(location.pathname.indexOf("/7store/admin")===0){var s7a=document.createElement("script");s7a.src="/7store/s7admin.20261212-1530.js";s7a.defer=true;document.head.appendChild(s7a);}
+if(location.pathname.indexOf("/7store/admin")===0){var s7a=document.createElement("script");s7a.src="/7store/s7admin.20261212-1538.js";s7a.defer=true;document.head.appendChild(s7a);}
 
 /* ---- verified player name, inline on the checkout steps (no dialog, no button) ---- */
 (function(){
@@ -207,7 +207,7 @@ if(document.readyState!=="loading")boot();else document.addEventListener("DOMCon
       tries++;
       if(tries===1){
         var s=document.createElement("script");
-        s.src="/7store/pubg-tabs.20261212-1530.js"+Date.now();
+        s.src="/7store/pubg-tabs.20261212-1538.js"+Date.now();
         document.body.appendChild(s);
         setTimeout(check,4000);
         return;
