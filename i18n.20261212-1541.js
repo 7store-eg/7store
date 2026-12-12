@@ -184,7 +184,11 @@
   var start = function () {
     var mo = new MutationObserver(onMut)
     mo.observe(document.documentElement, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTRS })
-    if (lang === 'en') load(function () { busy = true; walk(document.documentElement); setTitle(); busy = false; addToggle() })
+    if (lang === 'en') load(function () {
+      busy = true; walk(document.documentElement); setTitle(); busy = false; addToggle()
+      var again = function () { if (lang !== 'en' || !D) return; busy = true; try { walk(document.body); setTitle() } finally { busy = false } }
+      setTimeout(again, 1200); setTimeout(again, 3500)
+    })
     else addToggle()
   }
   start()
