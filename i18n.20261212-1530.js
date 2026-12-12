@@ -26,7 +26,7 @@
   function load(cb) {
     if (D) return cb()
     var s = document.createElement('script')
-    s.src = base + 'i18n-dict.js?v=11'
+    s.src = base + 'i18n-dict.js?v=' + ((document.querySelector('script[data-s7build]') || { dataset: {} }).dataset.s7build || '11')
     s.onload = function () {
       D = window.__SV_EN || {}
       keys = Object.keys(D).filter(function (k) { return k.length >= 12 }).sort(function (a, b) { return b.length - a.length })
