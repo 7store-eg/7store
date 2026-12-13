@@ -13,18 +13,27 @@
        background:radial-gradient(1200px 600px at 50% -10%, #1d1708 0%, #0b0904 55%);
        color:#f4ead2;font-family:Cairo,system-ui,-apple-system,Segoe UI,Tahoma,sans-serif;padding:24px}
   .card{width:100%;max-width:520px;background:#14110a;border:1px solid #3b2f12;border-radius:20px;
-        padding:28px 22px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.5)}
-  .logo{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:18px}
+        padding:26px 20px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+  .logo{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:14px}
   .logo b{font-size:20px;letter-spacing:.3px}
   .badge{display:inline-block;font-size:11px;font-weight:800;color:#191307;background:#ffd34a;
          border-radius:999px;padding:4px 12px;margin-bottom:14px}
-  h1{font-size:22px;margin:6px 0 10px;line-height:1.5}
+  h1{font-size:21px;margin:6px 0 10px;line-height:1.55}
   p{font-size:14px;line-height:1.95;color:#d9caa4;margin:0 0 10px}
+  .say{font-size:14.5px;line-height:2;color:#efe3c4;background:#191408;border:1px solid #3b2f12;
+       border-radius:14px;padding:12px 14px;margin:0 0 14px;text-align:right}
+  .say b{color:#ffd34a}
   .muted{color:#b8a77a;font-size:12.5px}
-  .box{margin:16px 0;padding:12px 14px;border:1px dashed #5a4a22;border-radius:14px;font-size:13px;color:#e8d9ae;line-height:1.9}
-  a.btn{display:inline-block;margin-top:8px;background:#ffd34a;color:#191307;text-decoration:none;
+  .box{margin:14px 0;padding:12px 14px;border:1px dashed #5a4a22;border-radius:14px;font-size:13px;color:#e8d9ae;line-height:1.9}
+  a.btn{display:inline-block;margin-top:6px;background:#ffd34a;color:#191307;text-decoration:none;
         font-weight:800;font-size:14px;padding:12px 22px;border-radius:12px}
-  .foot{margin-top:18px;font-size:11.5px;color:#8f8161}
+  .follow{margin-top:18px;padding-top:14px;border-top:1px solid #2b2411}
+  .follow span{display:block;font-size:12px;color:#b8a77a;margin-bottom:10px}
+  .socials{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+  .socials a{display:inline-flex;align-items:center;gap:7px;background:#100d07;border:1px solid #3b2f12;
+             border-radius:12px;padding:9px 13px;font-size:12.5px;font-weight:700;color:#efe3c4;text-decoration:none}
+  .socials svg{width:15px;height:15px;flex:0 0 auto}
+  .foot{margin-top:16px;font-size:11.5px;color:#8f8161}
 </style>
 </head>
 <body>
@@ -35,13 +44,43 @@
     </div>
     <span class="badge">تحديث جاري</span>
     <h1>الموقع تحت التحديث دلوقتي</h1>
-    <p>بنعمل تحديث مهم للمتجر عشان نأمّن الحسابات والمدفوعات. الصفحة دي بتظهر لكل الزوار لحد ما نخلّص.</p>
+
+    <p class="say">
+      معلش على الإزعاج 🙏<br>
+      قافل المتجر كام ساعة بنظبط فيه حاجات مهمة في الحسابات والدفع، عشان يرجع <b>أأمن وأسرع</b> من الأول.
+      مش هطول عليك، وهتلاقي كل حاجة زي ما هي وأحسن.
+    </p>
+
     <div class="box">
       <b>مهم:</b> الطلبات متوقفة مؤقتًا — متحوّلش أي مبلغ على فودافون كاش أو إنستاباي في الوقت ده.
       أي تحويل بيتم وأنت شايف الصفحة دي مش هيتسجل تلقائيًا.
     </div>
-    <p class="muted">لو محتاج حاجة ضرورية أو عندك طلب قديم، كلّمنا على واتساب الدعم وهنرد عليك في ساعات العمل.</p>
+
+    <p class="muted">عندك طلب قديم أو سؤال؟ كلّمنا على واتساب وهنرد عليك بنفسنا في ساعات العمل.</p>
     <a class="btn" href="https://wa.me/201016311869?text=%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%B3%D8%AA%D9%81%D8%B3%D8%B1%20%D8%B9%D9%86%20%D8%A7%D9%84%D9%85%D8%AA%D8%AC%D8%B1" rel="noopener">كلّم الدعم على واتساب</a>
+
+    <div class="follow">
+      <span>تابعنا عشان تعرف أول ما نرجع</span>
+      <div class="socials">
+        <a href="https://www.facebook.com/profile.php?id=61596792342811" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="#1877f2" aria-hidden="true"><path d="M22 12a10 10 0 1 0-11.6 9.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.9 3.8-3.9 1.1 0 2.2.2 2.2.2v2.4h-1.2c-1.2 0-1.6.8-1.6 1.6V12h2.7l-.4 2.9h-2.3v7A10 10 0 0 0 22 12Z"/></svg>
+          فيسبوك
+        </a>
+        <a href="https://www.tiktok.com/@7store79" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="#f4ead2" aria-hidden="true"><path d="M16.5 3c.4 2.2 1.7 3.6 3.9 3.8v2.6c-1.4.1-2.7-.3-3.9-1.1v5.4c0 4.4-3.6 6.6-6.7 5.3-2.2-.9-3.5-3.3-3-5.7.5-2.6 3-4.4 5.8-4.1v2.7c-.4-.1-.8-.2-1.2-.2-1.4 0-2.5 1.1-2.4 2.5.1 1.3 1.2 2.3 2.5 2.2 1.3-.1 2.2-1.1 2.2-2.5V3h2.8Z"/></svg>
+          تيك توك
+        </a>
+        <a href="https://t.me/Store7eg" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="#2aabee" aria-hidden="true"><path d="M21.9 4.3 19 19.1c-.2 1-.8 1.2-1.6.8l-4.4-3.3-2.1 2c-.2.2-.4.4-.9.4l.3-4.4 8-7.2c.3-.3 0-.5-.5-.2l-9.9 6.2-4.3-1.3c-.9-.3-.9-.9.2-1.3l16.7-6.5c.8-.3 1.5.2 1.2 1.4Z"/></svg>
+          تليجرام
+        </a>
+        <a href="https://wa.me/201016311869" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="#25d366" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.5 15.2L2 22l4.9-1.4A10 10 0 1 0 12 2Zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-1.7-.1-.4-.1-1-.3-1.7-.6-2.9-1.3-4.8-4.2-5-4.4-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .6l-.4.6-.3.3c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.1 1 2 1.3 2.3 1.5.2.1.4.1.6-.1l.8-1c.2-.2.3-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.8-.2 1.4Z"/></svg>
+          واتساب
+        </a>
+      </div>
+    </div>
+
     <div class="foot">ساعات العمل: يوميًا من 10 صباحًا حتى 2 بعد منتصف الليل</div>
   </main>
 </body>
