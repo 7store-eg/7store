@@ -8,7 +8,7 @@ begin;
 
 -- 1) storefront: maintenance off (this is what makes the pages public again)
 update public.settings
-   set value = jsonb_set(value, '{on}', 'false'::jsonb)
+   set value = jsonb_build_object('on', false, 'at', now(), 'note', 'opened on the owner''s word')
  where key = 'maintenance';
 
 -- 2) admin panel: unlocked
