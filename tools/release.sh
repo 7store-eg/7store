@@ -50,6 +50,8 @@ for p in sorted(root.rglob('*.html')):
     t2 = re.sub(r'index-\d{8}-\d{4}\.css', css, t2)
     if 'rel="preconnect"' not in t2:
         t2 = t2.replace('</head>', '  <link rel="preconnect" href="https://sqwwcgvtpbmhsksyrtol.supabase.co" crossorigin>\n  <link rel="dns-prefetch" href="https://sqwwcgvtpbmhsksyrtol.supabase.co">\n</head>')
+    if 'admin' in p.parts and 's7adminfast.js' not in t2:
+        t2 = t2.replace('<script type="module"', '  <script src="/7store/s7adminfast.js"></script>\n    <script type="module"', 1)
     if 's7gate.js' not in t2:
         t2 = t2.replace('</head>', '  <script defer src="/7store/s7gate.js"></script>\n</head>')
     if os.environ.get('S7_DESIGN') == '1' and 's7design.css' not in t2:
