@@ -132,3 +132,22 @@ proof functions check the caller; `tg_notify_admin` was open to anyone and is no
 adds the lazy helper, stamps one build and restores the stylesheet. Then:
 `db/2026-12-13-maintenance-off.sql` for order permissions, and the phone gate flag if the
 verify screen is in.
+
+## Morning state (07:50, 13 Dec)
+
+- Preview pages were pointing at build `20261213-0428`, whose files the next build pruned, so an
+  admin would have got a blank page. Repointed all 95 rows to `20261213-0740`; every one of the
+  29 files they reference answers 200. `tools/preview-repoint.sh <build>` does this in one step and
+  must run after every release push.
+- Verified the preview by signing in as the admin on the live site: the storefront renders, the
+  product page shows both steps, 35 of 39 packages carry the value line (the other 4 are bundles
+  with no UC amount, correctly skipped), and the order modal runs 1 Player ID, 2 Order review,
+  3 Payment, 4 Done. No order was placed.
+- The admin panel is refused server-side (403 on `admin_otp_state` and the wallet RPCs). While
+  locked, `/admin/` shows "بنراجع جلسة الدخول…" instead of a "closed" card. Check that the panel
+  renders once `db/2026-12-13-open-store.sql` runs; if it still spins, the cause is the boot, not
+  the lock.
+- Open/close are one script each: `db/2026-12-13-open-store.sql` and `db/2026-12-13-close-store.sql`.
+  The open script was validated in a rolled-back transaction.
+- Opening still needs: `S7_DESIGN=1 bash tools/release.sh <build>`, push, `tools/preview-repoint.sh <build>`,
+  then the open script. The gate keeps the store down until the maintenance flag flips.
