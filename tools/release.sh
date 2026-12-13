@@ -51,7 +51,7 @@ for p in sorted(root.rglob('*.html')):
     if 's7gate.js' not in t2:
         t2 = t2.replace('</head>', '  <script defer src="/7store/s7gate.js"></script>\n</head>')
     if os.environ.get('S7_DESIGN') == '1' and 's7design.css' not in t2:
-        t2 = t2.replace('</head>', '  <link rel="stylesheet" href="/7store/s7design.css">\n</head>')
+        t2 = t2.replace('</head>', '  <link rel="stylesheet" href="/7store/s7design.css?v=' + build + '">\n</head>')
     if os.environ.get('S7_DESIGN') == '1' and 's7design.js' not in t2:
         t2 = t2.replace('</body>', '  <script defer src="/7store/s7design.js"></script>\n</body>')
     if 's7lazy.js' not in t2:

@@ -45,7 +45,7 @@
     }).then(function (r) { return r.ok ? r.json() : null; });
   }
 
-  var DESIGN = '20261213-0800';
+  var DESIGN = '20261213-0801';
   // the same file lives at the root of the new domain and under /7store/ on the
   // old github pages host, so take the base from the host that served this page
   var BASE = /github\.io$/.test(location.hostname) ? '/7store/' : '/';

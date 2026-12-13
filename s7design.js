@@ -34,9 +34,13 @@
     if (!uc || !egp) return;
     var per = egp / uc * UNITS;
     if (!isFinite(per) || per <= 0) return;
+    // the storefront speaks Arabic and English; follow whichever the card is in
+    var cur = ((price.textContent || '').match(/[A-Za-z]{2,4}/) || [''])[0];
     var line = document.createElement('i');
     line.className = 's7-unit';
-    line.textContent = 'كل ألف بـ ' + fmt(per) + ' ج.م';
+    line.textContent = cur
+      ? fmt(per) + ' ' + cur + ' / 1,000 UC'
+      : 'كل ألف بـ ' + fmt(per) + ' ج.م';
     price.appendChild(line);
     card.setAttribute('data-s7u', '1');
   }
