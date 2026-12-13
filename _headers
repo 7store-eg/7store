@@ -1,17 +1,7 @@
-# Cache rules for the storefront.
-#
-# The rule people actually feel is the first one: every page must be checked
-# with the server before it is shown, so a phone never opens yesterday's copy
-# and never has to be refreshed by hand. Everything with the build id in its
-# filename can then be cached hard, because a new build means a new filename.
-
-# catch-all first: pages, and anything not listed below, always revalidate
-/*
-  Cache-Control: public, max-age=0, must-revalidate
-
-# the build id is in the filename, so these can live in the browser for a year
+# the build id is in the filename, so a short cache is enough: an old bundle
+# disappears from the edge within minutes instead of lingering for a year
 /assets/*
-  Cache-Control: public, max-age=31536000, immutable
+  Cache-Control: public, max-age=300
 
 /fonts/*
   Cache-Control: public, max-age=31536000, immutable
@@ -25,13 +15,18 @@
 /*.webp
   Cache-Control: public, max-age=2592000
 
-# helper scripts keep a stable name between builds: never let a phone keep one
-/*.js
-  Cache-Control: no-cache
+/*.html
+  Cache-Control: public, max-age=0, must-revalidate
 
+# the service worker decides when a new build takes over, so the browser
+# must revalidate it every time instead of keeping it for hours
 /sw.js
   Cache-Control: no-cache
 
 # the build id every page checks against
 /build.json
   Cache-Control: no-store
+
+# the helper scripts are edited between builds: never let a phone keep one for hours
+/*.js
+  Cache-Control: no-cache
