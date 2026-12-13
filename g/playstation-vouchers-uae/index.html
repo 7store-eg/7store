@@ -36,9 +36,15 @@
   .foot{margin-top:16px;font-size:11.5px;color:#8f8161}
 
   /* the apology clip: nothing is downloaded until the visitor taps play */
-  .clip{position:relative;width:100%;max-width:320px;margin:0 auto;border-radius:14px;overflow:hidden;
-        border:1px solid #3b2f12;background:#0d0b06;aspect-ratio:16/9;display:block;padding:0}
-  .clip video{width:100%;height:100%;object-fit:cover;object-position:center 22%;display:block;background:#000}
+  .clip{position:relative;width:100%;max-width:250px;margin:0 auto 4px;border-radius:16px;overflow:hidden;
+        border:1px solid #3b2f12;background:#0d0b06;aspect-ratio:9/16;display:block;padding:0}
+  .clip video{width:100%;height:100%;object-fit:cover;display:block;background:#000}
+  .clip.tap{cursor:pointer}
+  .clip.tap .play{position:absolute;inset:0;display:grid;place-items:center;
+                  background:linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.45))}
+  .clip.tap .play i{width:54px;height:54px;border-radius:50%;background:rgba(255,211,74,.95);
+                    display:grid;place-items:center;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+  .clip.tap .play svg{width:21px;height:21px;margin-inline-start:3px}
   .unmute{position:absolute;bottom:10px;left:10px;background:rgba(20,18,12,.86);border:1px solid #3b2f12;
           border-radius:999px;padding:6px 12px;font-size:11.5px;font-weight:700;color:#f4ead2;cursor:pointer}
   .clip-cap{font-size:11.5px;color:#8f8161;margin:7px 0 0}
@@ -60,11 +66,18 @@
 
     <div class="clip">
       <video id="s7clipv" autoplay muted loop playsinline preload="auto"
-             poster="/7store/media/apology-poster.webp"
-             src="/7store/media/apology.mp4" aria-label="رسالة من صاحب المتجر"></video>
+             poster="/7store/media/apology-2-poster.webp"
+             src="/7store/media/apology-2.mp4" aria-label="رسالة من صاحب المتجر"></video>
       <span class="unmute" id="s7unmute" role="button" tabindex="0" aria-label="شغّل الصوت">🔊 الصوت</span>
     </div>
     <p class="clip-cap">رسالة قصيرة من صاحب المتجر — دقيقة</p>
+
+    <button class="clip tap" id="s7clip1" type="button" aria-label="شوف اعتذار صاحب المتجر">
+      <img src="/7store/media/apology-1-poster.webp" alt="" width="540" height="960" loading="lazy" decoding="async"
+           style="width:100%;height:100%;object-fit:cover;display:block">
+      <span class="play"><i><svg viewBox="0 0 24 24" fill="#191307" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></i></span>
+    </button>
+    <p class="clip-cap">اعتذار سابق — لو حابب تشوفه</p>
 
     <div class="feats">
       <span><i>⚡</i> شحن فوري</span>
@@ -115,18 +128,38 @@
     (function () {
       var v = document.getElementById('s7clipv');
       var u = document.getElementById('s7unmute');
-      if (!v) return;
-      var p = v.play();
-      if (p && p.catch) p.catch(function () {});
-      function on() {
-        v.muted = false;
-        v.play();
-        if (u) u.style.display = 'none';
+      if (v) {
+        var p = v.play();
+        if (p && p.catch) p.catch(function () {});
+        function on() {
+          v.muted = false;
+          v.play();
+          if (u) u.style.display = 'none';
+        }
+        if (u) {
+          u.addEventListener('click', on);
+          u.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') on(); });
+        }
       }
-      if (u) {
-        u.addEventListener('click', on);
-        u.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') on(); });
-      }
+
+      var b = document.getElementById('s7clip1');
+      if (b) b.addEventListener('click', function () {
+        if (b.querySelector('video')) return;
+        var n = document.createElement('video');
+        n.controls = true;
+        n.autoplay = true;
+        n.playsInline = true;
+        n.preload = 'none';
+        n.poster = '/7store/media/apology-1-poster.webp';
+        n.src = '/7store/media/apology-1.mp4';
+        n.setAttribute('playsinline', '');
+        b.innerHTML = '';
+        b.appendChild(n);
+        b.classList.remove('tap');
+        b.style.cursor = 'default';
+        var q = n.play();
+        if (q && q.catch) q.catch(function () {});
+      });
     })();
   </script>
 </body>
