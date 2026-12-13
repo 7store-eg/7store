@@ -3,6 +3,11 @@
    page load, with no deploy. The check is one tiny public call; when the store is open it
    costs nothing and changes nothing. The admin pages and the notice itself are skipped so
    he can always reach the switch that turns it back on.
+
+   Closing means sending the visitor to /maintenance/, which is a real page on the host, so
+   this never depends on document.write working from a deferred script. Orders are refused
+   on the server while the switch is on, so a visitor who somehow stays on a product page
+   still cannot order.
 */
 (function () {
   var SB = 'https://sqwwcgvtpbmhsksyrtol.supabase.co';
@@ -17,13 +22,6 @@
     body: '{}'
   }).then(function (r) { return r.json(); }).then(function (s) {
     if (!s || s.on !== true) return;
-    return fetch('/maintenance/index.html?t=' + Date.now(), {cache: 'no-store'})
-      .then(function (r) { return r.text(); })
-      .then(function (html) {
-        if (!html || html.indexOf('الموقع تحت التحديث') < 0) return;
-        document.open();
-        document.write(html);
-        document.close();
-      });
+    location.replace('/maintenance/');
   }).catch(function () {});
 })();

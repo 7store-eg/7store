@@ -64,6 +64,35 @@ Open item: what the app does for an OAuth account that has no phone yet. It must
 - Sweep remainder: every anon-callable RPC not yet reviewed (support_submit and friends), and the admin pages behind the lock.
 - The owner word before anything opens.
 
+
+## The maintenance switch (built tonight, not yet used by the owner)
+
+- `public.admin_maintenance_set(p_on, p_note)` flips `settings.maintenance`, needs `is_admin()`,
+  and writes `admin_logs` with the admin, the phone, the address and the time.
+  `admin_maintenance_log()` returns the flips. `maintenance_state()` is public and tiny.
+- While the switch is on, a trigger on `orders_base` refuses any order from a non-admin with a
+  plain Arabic message, so closing the store does not depend on the pages being right.
+- The page side is `s7gate.js`: every page asks the switch and, when it is on, sends the visitor
+  to `/maintenance/`. It skips `/admin` and `/maintenance` so the switch is always reachable.
+  It redirects rather than rewriting the document, because `document.write` from a deferred
+  script is ignored by Chrome; the redirect is the version that actually worked in the test.
+- The page itself is `/admin/maintenance/`: current state, one button, a confirm before opening,
+  a reason box, and the last flips with who and when. Linked from the admin sidebar by
+  `s7support.js`. SQL: `db/2026-12-13-maintenance-switch.sql`.
+- `tools/release.sh` puts `s7gate.js` in every page head and the verify helpers on /login and
+  /account.
+
+## The notice page
+
+- Two clips: the teaser loops muted at the top, the first apology sits under it and plays on tap.
+  Posters are frames at 1.5 s so the logo and the opening line show before playback.
+- No emoji anywhere on the page; the chips and the sound button use inline SVG.
+- The features strip and the quiet line sit under the clips.
+
+## The owner's timing
+
+- Nothing opens before 12:00 noon, and only when he says open.
+
 ## Release (do not run until the owner says go)
 
 `bash tools/release.sh <build-id>` restores the real pages, repoints them at the live bundles,
