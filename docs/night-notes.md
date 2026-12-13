@@ -110,6 +110,22 @@ Checked in the rehearsal output: `/index.html` carries `s7gate.<build>.js` in th
 `s7lazy.<build>.js` before `</body>`, `/login/index.html` carries `s7verify` and `s7verifyboot`,
 and `assets/` holds exactly one build.
 
+
+## Sweep results, so the morning summary can be precise
+
+Reads with the public key, checked one table at a time after the fixes:
+`orders_base`, `profiles`, `wallet_ledger`, `wallet_topups`, `order_invoices`, `preview_pages`,
+`login_events`, `incident_evidence` → permission denied. `admin_logs` → 0 rows (RLS).
+`settings` → only `main`, `ads`, `redeem`, `wallet`. `games` and `packages` stay public by design.
+
+Edge functions, probed without a secret: `admin-code-mail` 403, `verify-dispatch` 403,
+`push-dispatch` 401, `wa-webhook` 503 (inert until Meta's secrets exist, and it checks the
+Meta signature), `api` and `ai-chat` are not deployed (404).
+
+RPC surface: every anon-executable function was read. `set_order_status` and the invoice and
+proof functions check the caller; `tg_notify_admin` was open to anyone and is now revoked;
+`log_login` accepted a fake success from an anonymous caller and now cannot.
+
 ## Release (do not run until the owner says go)
 
 `bash tools/release.sh <build-id>` restores the real pages, repoints them at the live bundles,
