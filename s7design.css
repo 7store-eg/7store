@@ -101,3 +101,74 @@ main > .section { padding-top: 6px; padding-bottom: 6px; }
   .gold-game > span:first-child { width: 84px; height: 84px; }
   .gold-hero-copy h1 { font-size: 30px; }
 }
+
+/* ---------------------------------------------------------------
+   6. product page — a package grid that reads at a glance, and the
+      order summary shown as the third step (it used to vanish on phones)
+   --------------------------------------------------------------- */
+.product-package-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.product-package { min-height: 198px; }
+.product-package > b { font-size: 15.5px; font-weight: 800; line-height: 1.45; }
+.product-package .currency-art { width: 88px; height: 66px; margin: 4px 0 7px; }
+.product-package > strong { font-size: 18px; font-weight: 900; letter-spacing: .2px; }
+.product-package.selected { box-shadow: 0 0 0 3px rgba(245, 197, 43, .18); }
+.product-package .s7-bonus {
+  font-size: 11px;
+  font-weight: 800;
+  color: #ffdf7a;
+  background: rgba(255, 211, 74, .12);
+  border: 1px solid rgba(255, 211, 74, .3);
+  border-radius: 8px;
+  padding: 2px 7px;
+  margin: 2px 0 0;
+}
+
+/* the third step: same numbered badge the ١ and ٢ step headings use */
+.product-summary h2 { display: flex; align-items: center; gap: 9px; }
+.product-summary h2::before {
+  content: "٣";
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #f5c52b;
+  color: #211900;
+  font-size: 12.5px;
+  font-weight: 900;
+  font-style: normal;
+}
+.product-summary .btn-block { padding: 14px; font-size: 15px; border-radius: 14px; }
+
+@media (max-width: 640px) {
+  .product-summary {
+    display: block;
+    position: static;
+    margin: 20px 0 4px;
+    border-radius: 20px;
+  }
+  .product-summary .btn-block,
+  .product-summary-note { display: none; }
+  .product-summary > a { display: block; }
+}
+@media (min-width: 760px) {
+  .product-package-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .product-package { min-height: 208px; }
+  .product-package > b { font-size: 16.5px; }
+  .product-package .currency-art { width: 100px; height: 75px; }
+}
+@media (min-width: 1120px) {
+  .product-package-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+/* the value line s7design.js writes inside the price band */
+.product-package > strong .s7-unit {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 600;
+  font-style: normal;
+  color: #a99f88;
+  letter-spacing: 0;
+  margin-top: 3px;
+}

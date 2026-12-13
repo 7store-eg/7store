@@ -45,7 +45,18 @@
     }).then(function (r) { return r.ok ? r.json() : null; });
   }
 
+  var DESIGN = '20261213-0800';
+  // the same file lives at the root of the new domain and under /7store/ on the
+  // old github pages host, so take the base from the host that served this page
+  var BASE = /github\.io$/.test(location.hostname) ? '/7store/' : '/';
+
   function show(html) {
+    // the stored page carries the design stylesheet; give it a version so an
+    // admin does not sit on an edge copy for four hours after a change
+    html = html.replace(/(\/7store)?\/s7design\.css(\?[^"']*)?/g, BASE + 's7design.css?v=' + DESIGN);
+    if (html.indexOf('s7design.js') < 0) {
+      html = html.replace('</body>', '  <script defer src="' + BASE + 's7design.js?v=' + DESIGN + '"><\/script>\n</body>');
+    }
     document.open();
     document.write(html);
     document.close();
