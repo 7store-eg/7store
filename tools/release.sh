@@ -22,7 +22,7 @@ git checkout "$PAGES_COMMIT" -- . ':!db' ':!tools'
 
 echo "2/5 pointing pages at bundles that exist and wiring the helpers"
 python3 - "$BUILD" <<'PY'
-import glob, json, pathlib, re, shutil, sys
+import glob, json, os, pathlib, re, shutil, sys
 
 build = sys.argv[1]
 root = pathlib.Path('.')
@@ -50,6 +50,8 @@ for p in sorted(root.rglob('*.html')):
     t2 = re.sub(r'index-\d{8}-\d{4}\.css', css, t2)
     if 's7gate.js' not in t2:
         t2 = t2.replace('</head>', '  <script defer src="/7store/s7gate.js"></script>\n</head>')
+    if os.environ.get('S7_DESIGN') == '1' and 's7design.css' not in t2:
+        t2 = t2.replace('</head>', '  <link rel="stylesheet" href="/7store/s7design.css">\n</head>')
     if 's7lazy.js' not in t2:
         t2 = t2.replace('</body>', '  <script defer src="/7store/s7lazy.js"></script>\n</body>')
     if t2 != t:
@@ -88,4 +90,5 @@ echo "ready. now, in this order:"
 echo "  psql -f db/2026-12-13-maintenance-off.sql      # order permissions back"
 echo "  update public.settings set value = jsonb_set(value,'{on}','false') where key='maintenance';"
 echo "  # the phone gate stays off until the verify screen is live for real customers"
+echo "  # S7_DESIGN=1 bash tools/release.sh <build> ships the tidied layout (s7design.css)"
 echo "  git add -A && git commit -m 'release: $BUILD' && git push origin gh-pages"
