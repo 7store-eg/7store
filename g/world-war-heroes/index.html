@@ -21,7 +21,7 @@
   h1{font-size:21px;margin:6px 0 10px;line-height:1.55}
   p{font-size:14px;line-height:1.95;color:#d9caa4;margin:0 0 10px}
   .say{font-size:14.5px;line-height:2;color:#efe3c4;background:#191408;border:1px solid #3b2f12;
-       border-radius:14px;padding:12px 14px;margin:0 0 14px;text-align:right}
+       border-radius:14px;padding:12px 14px;margin:14px 0;text-align:right}
   .say b{color:#ffd34a}
   .muted{color:#b8a77a;font-size:12.5px}
   .box{margin:14px 0;padding:12px 14px;border:1px dashed #5a4a22;border-radius:14px;font-size:13px;color:#e8d9ae;line-height:1.9}
@@ -34,6 +34,17 @@
              border-radius:12px;padding:9px 13px;font-size:12.5px;font-weight:700;color:#efe3c4;text-decoration:none}
   .socials svg{width:15px;height:15px;flex:0 0 auto}
   .foot{margin-top:16px;font-size:11.5px;color:#8f8161}
+
+  /* the apology clip: nothing is downloaded until the visitor taps play */
+  .clip{position:relative;width:100%;max-width:260px;margin:0 auto;border-radius:16px;overflow:hidden;
+        border:1px solid #3b2f12;background:#0d0b06;aspect-ratio:9/16;cursor:pointer;display:block;padding:0}
+  .clip img{width:100%;height:100%;object-fit:cover;display:block}
+  .clip .play{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.45))}
+  .clip .play i{width:56px;height:56px;border-radius:50%;background:rgba(255,211,74,.95);display:grid;place-items:center;
+                box-shadow:0 10px 30px rgba(0,0,0,.5)}
+  .clip .play svg{width:22px;height:22px;margin-inline-start:3px}
+  .clip video{width:100%;height:100%;display:block;background:#000}
+  .clip-cap{font-size:11.5px;color:#8f8161;margin:8px 0 0}
 </style>
 </head>
 <body>
@@ -44,6 +55,12 @@
     </div>
     <span class="badge">تحديث جاري</span>
     <h1>الموقع تحت التحديث دلوقتي</h1>
+
+    <button class="clip" id="s7clip" type="button" aria-label="شوف رسالة من صاحب المتجر">
+      <img src="/7store/media/apology-poster.webp" alt="" width="540" height="960" loading="lazy" decoding="async">
+      <span class="play"><i><svg viewBox="0 0 24 24" fill="#191307" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></i></span>
+    </button>
+    <p class="clip-cap">رسالة قصيرة من صاحب المتجر — دقيقة</p>
 
     <p class="say">
       معلش على الإزعاج 🙏<br>
@@ -83,5 +100,27 @@
 
     <div class="foot">ساعات العمل: يوميًا من 10 صباحًا حتى 2 بعد منتصف الليل</div>
   </main>
+  <script>
+    (function () {
+      var b = document.getElementById('s7clip');
+      if (!b) return;
+      b.addEventListener('click', function () {
+        if (b.querySelector('video')) return;
+        var v = document.createElement('video');
+        v.controls = true;
+        v.autoplay = true;
+        v.playsInline = true;
+        v.preload = 'none';
+        v.poster = '/7store/media/apology-poster.webp';
+        v.src = '/7store/media/apology.mp4';
+        v.setAttribute('playsinline', '');
+        b.innerHTML = '';
+        b.appendChild(v);
+        b.style.cursor = 'default';
+        var p = v.play();
+        if (p && p.catch) p.catch(function () {});
+      });
+    })();
+  </script>
 </body>
 </html>
