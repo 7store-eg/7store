@@ -1,2 +1,3 @@
 # maintenance mode: every path shows the notice until this file is removed
-/* /maintenance.html 200
+/maintenance /maintenance 200
+/* /maintenance 200
