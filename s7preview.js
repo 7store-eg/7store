@@ -95,7 +95,7 @@
         method: 'POST',
         headers: { apikey: KEY, 'content-type': 'application/json' },
         body: JSON.stringify({ email: email, password: pw.value })
-      }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+      }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, status: r.status, j: j }; }); })
         .then(function (res) {
           if (!res.ok || !res.j.access_token) {
             // a rejected password and a rate limit are different problems and the
