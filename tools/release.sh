@@ -93,5 +93,6 @@ echo "ready. now, in this order:"
 echo "  psql -f db/2026-12-13-maintenance-off.sql      # order permissions back"
 echo "  update public.settings set value = jsonb_set(value,'{on}','false') where key='maintenance';"
 echo "  # the phone gate stays off until the verify screen is live for real customers"
-echo "  # S7_DESIGN=1 bash tools/release.sh <build> ships the tidied layout (s7design.css)"
+echo "  # S7_DESIGN=1 bash tools/release.sh <build> ships the tidied layout (s7design.css)
+  # bash tools/preview-repoint.sh <build>   # after the push: keep the admin preview pointing at live files"
 echo "  git add -A && git commit -m 'release: $BUILD' && git push origin gh-pages"
