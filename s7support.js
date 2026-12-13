@@ -37,20 +37,4 @@
   placeLogins();
   setTimeout(placeLogins, 800);
   setTimeout(placeLogins, 2000);
-  function placeMaintenance() {
-    var a = document.querySelector('aside a[href*="/admin/logs"], [aria-label="أقسام الإدارة"] a[href*="/admin/logs"]');
-    if (!a || !a.parentNode) return;
-    if (document.getElementById('s7mt-nav')) return;
-    var n = a.cloneNode(true);
-    n.id = 's7mt-nav';
-    n.classList.remove('active');
-    n.removeAttribute('aria-current');
-    n.setAttribute('href', BASE + '/admin/maintenance/');
-    n.textContent = '🚦 فتح وغلق المتجر';
-    a.parentNode.insertBefore(n, a.nextSibling);
-  }
-  try { new MutationObserver(placeMaintenance).observe(document.body, { childList: true, subtree: true }); } catch (e) {}
-  placeMaintenance();
-  setTimeout(placeMaintenance, 800);
-  setTimeout(placeMaintenance, 2000);
 })();
