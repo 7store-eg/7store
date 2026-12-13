@@ -34,8 +34,6 @@ for p in root.rglob('*.html'):
     t2 = re.sub(r'index-\d{8}-\d{4}\.js', entry.split('/')[-1], t)
     t2 = re.sub(r'store-supabase-\d{8}-\d{4}\.js', chunk.split('/')[-1], t2)
     t2 = re.sub(r'index-\d{8}-\d{4}\.css', css.split('/')[-1], t2)
-    if 's7oauth.js' not in t2 and 'login' in str(p):
-        t2 = t2.replace('</body>', '  <script defer src="/7store/s7oauth.js"></script>\n</body>')
     if 's7lazy.js' not in t2:
         t2 = t2.replace('</body>', '  <script defer src="/7store/s7lazy.js"></script>\n</body>')
     if t2 != t:
