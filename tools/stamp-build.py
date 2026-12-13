@@ -76,7 +76,7 @@ def rotate(build, data):
 
 
 BUILD_FILE = re.compile(r'^(?:index|store-supabase)-(\d{8}-\d{4})\.(?:js|css)$')
-GRACE_MINUTES = 30
+GRACE_MINUTES = 0
 
 
 def prune(build):
