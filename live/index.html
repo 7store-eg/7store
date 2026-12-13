@@ -1,74 +1,48 @@
 <!doctype html>
-<html lang="ar" dir="rtl"><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline' https:; img-src 'self' https: data: blob:; connect-src 'self' https: wss:; font-src 'self' https: data:; frame-src 'self' https:; media-src 'self' https: data: blob:; object-src 'none'; base-uri 'self'; form-action 'self' https:">
-    <script data-s7build="20261213-0306">/* buildpin */!function(){function g(){try{var B="20261213-0306",k="s7bp";fetch("/7store/build.json?cb="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(v){if(!v||!v.build||v.build===B)return;if(sessionStorage.getItem(k)===v.build)return;try{sessionStorage.setItem(k,v.build)}catch(e){}var u=location.href.split("#")[0].replace(/([?&])qa=[^&]*/g,"$1").replace(/[?&]$/,"");u+=(u.indexOf("?")>-1?"&":"?")+"qa="+encodeURIComponent(v.build);location.replace(u)}).catch(function(){})}catch(e){}}if(document.readyState==="complete")g();else addEventListener("load",g,{once:true})}();</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex, follow" /><title>مكالمة عميل — 7 ستور</title>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>7 Store — الموقع تحت التحديث</title>
+<meta name="robots" content="noindex, nofollow" />
+<meta name="theme-color" content="#0b0904" />
 <style>
-body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(ellipse at top,#3a2a0a 0,#100d07 55%,#050505 100%);color:#f4ead2;font:17px/1.8 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:center;padding:24px}
-.av{width:96px;height:96px;border-radius:50%;background:linear-gradient(145deg,#f3c75a,#b5811c);color:#1a1405;display:grid;place-items:center;font-size:44px;font-weight:900}
-.av.ring{animation:r 1.2s infinite}@keyframes r{0%{box-shadow:0 0 0 0 rgba(243,199,90,.55)}100%{box-shadow:0 0 0 34px rgba(243,199,90,0)}}
-button{border:0;border-radius:999px;padding:14px 34px;font:700 18px inherit;font-family:inherit;cursor:pointer}
-#ans{background:#2e9e4f;color:#fff;display:none}#end{background:#c62828;color:#fff;display:none}
-.s{color:#b8a77a;font-size:14px;max-width:340px}.cd{display:none;text-align:right;background:#15110a;border:1px solid #3b2f12;border-radius:14px;padding:10px 14px;max-width:340px;width:100%;font-size:13px;line-height:1.7;color:#d8c9a0}.cd b{color:#f3c75a}
-</style><script defer src="/7store/s7x.20261213-0306.js"></script><script defer src="/7store/s7adminlink.20261213-0306.js"></script><meta name="description" content="صفحة مكالمة دعم 7 ستور." /><link rel="canonical" href="https://7store.dpdns.org/live/" /></head><body>
-<div class="av" id="av">7</div>
-<div id="t" style="font-size:20px;font-weight:800;color:#ffe49a">مكالمة عميل</div>
-<div id="st" class="s">بنتأكد من المكالمة...</div>
-<div id="sum" class="s"></div>
-<div id="card" class="cd"></div>
-<button id="ans">📞 رد على العميل</button>
-<button id="end">إنهاء المكالمة</button>
-<audio id="ra" autoplay playsinline></audio>
-<script>
-(function(){
-var SB='https://sqwwcgvtpbmhsksyrtol.supabase.co',KEY='sb_publishable_zg1pd7on5tF3nU_rcrrZLA_uqDp_1oZ',FN=SB+'/functions/v1/support-chat'
-var q=new URLSearchParams(location.search),id=q.get('c')||'',k=q.get('k')||''
-var st=document.getElementById('st'),av=document.getElementById('av'),ans=document.getElementById('ans'),endb=document.getElementById('end'),sum=document.getElementById('sum'),ra=document.getElementById('ra')
-function api(a,b){return fetch(FN+'?action='+a,{method:'POST',headers:{'Content-Type':'application/json',apikey:KEY,Authorization:'Bearer '+KEY},body:JSON.stringify(b||{})}).then(function(r){return r.json().then(function(j){j._s=r.status;return j})})}
-function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
-var pc=null,stream=null,offer=null,done=false,timer=null
-function stop(msg){done=true;clearInterval(timer);try{pc&&pc.close()}catch(e){}try{stream&&stream.getTracks().forEach(function(t){t.stop()})}catch(e){}av.className='av';ans.style.display='none';endb.style.display='none';st.textContent=msg}
-function poll(){
-  if(done||pc)return
-  api('call_get',{id:id,k:k}).then(function(d){
-    if(d._s===403){stop('اللينك ده مش صحيح.');return}
-    if(d._s===404){stop('المكالمة دي خلصت أو انتهت. (اللينك صالح 15 دقيقة بس)');return}
-    if(d.summary)sum.textContent='موضوع العميل: '+d.summary
-    if((d.card||d.caller)&&!window._cd){window._cd=1;var cd=document.getElementById('card'),h='<b>كارت العميل</b>';function e(t){return String(t==null?'':t).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
-      if(d.caller){h+='<div><b>'+e(d.caller.name||'عميل مسجّل')+'</b>'+(d.caller.city?' · '+e(d.caller.city):'')+'</div><div dir="ltr" style="text-align:right">'+e(d.caller.email||'')+'</div>'}
-      if((d.card||{}).phone)h+='<div dir="ltr" style="text-align:right">'+e((d.card||{}).phone)+'</div>'
-      ;((d.card||{}).orders||[]).forEach(function(o){h+='<div>'+e(o.ref)+' · '+e(o.game_name)+' '+e(o.package_name)+' · '+e(o.price)+' ج · '+e(o.st)+'</div>'})
-      if((d.card||{}).note)h+='<div>📝 '+e((d.card||{}).note)+'</div>'
-      if(!d.caller&&!(d.card||{}).phone&&!((d.card||{}).orders||[]).length)h+='<div>مفيش بيانات عن العميل</div>'
-      cd.innerHTML=h;cd.style.display='block'}
-    if(d.status==='ringing'&&d.offer){offer=d.offer;av.className='av ring';st.textContent='العميل بيرن عليك دلوقتي';ans.style.display='inline-block'}
-    else if(/ended/.test(d.status||'')){stop('العميل قفل المكالمة.');return}
-    else if(d.status==='answered'){stop('المكالمة اتردّ عليها خلاص.');return}
-    else{st.textContent='مستني العميل...'}
-    setTimeout(poll,2000)
-  }).catch(function(){setTimeout(poll,3000)})
-}
-ans.onclick=function(){
-  ans.style.display='none';st.textContent='بنوصّل...';av.className='av'
-  navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}}).then(function(s){
-    stream=s
-    return api('ice')
-  }).then(function(d){
-    pc=new RTCPeerConnection({iceServers:(d&&d.iceServers)||[{urls:'stun:stun.l.google.com:19302'}]})
-    stream.getTracks().forEach(function(t){pc.addTrack(t,stream)})
-    pc.ontrack=function(e){ra.srcObject=e.streams[0];var p=ra.play();if(p&&p.catch)p.catch(function(){})}
-    pc.onconnectionstatechange=function(){
-      if(pc.connectionState==='connected'){var t0=Date.now();endb.style.display='inline-block';timer=setInterval(function(){var s=Math.floor((Date.now()-t0)/1000);st.textContent='متصل بالعميل '+('0'+Math.floor(s/60)).slice(-2)+':'+('0'+s%60).slice(-2)},1000);av.className='av ring'}
-      else if(pc.connectionState==='failed'||pc.connectionState==='disconnected'||pc.connectionState==='closed'){stop('المكالمة خلصت أو الاتصال فشل (ممكن شبكة العميل مش بتسمح بالاتصال المباشر).')}
-    }
-    return pc.setRemoteDescription({type:'offer',sdp:offer}).then(function(){return pc.createAnswer()}).then(function(a){return pc.setLocalDescription(a)}).then(function(){
-      return new Promise(function(res){if(pc.iceGatheringState==='complete')return res();var t=setTimeout(res,5000);pc.addEventListener('icegatheringstatechange',function(){if(pc.iceGatheringState==='complete'){clearTimeout(t);res()}})})
-    }).then(function(){return api('call_answer',{id:id,k:k,answer:pc.localDescription.sdp})}).then(function(r){
-      if(!r.ok){stop('المكالمة مبقتش متاحة (العميل ممكن يكون قفل).');return}
-      st.textContent='بنوصّل بالعميل...'
-      setTimeout(function(){if(!done&&pc&&pc.connectionState!=='connected')stop('ماقدرناش نوصّل الصوت. جرب كلّم العميل على واتساب.')},25000)
-    })
-  }).catch(function(){stop('محتاج تسمح للميكروفون وتفتح اللينك تاني.')})
-}
-endb.onclick=function(){api('call_end',{id:id,k:k});stop('المكالمة خلصت.')}
-if(!id||!k){stop('اللينك ناقص.')}else poll()
-})()
-</script></body></html>
+  :root{color-scheme:dark}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
+       background:radial-gradient(1200px 600px at 50% -10%, #1d1708 0%, #0b0904 55%);
+       color:#f4ead2;font-family:Cairo,system-ui,-apple-system,Segoe UI,Tahoma,sans-serif;padding:24px}
+  .card{width:100%;max-width:520px;background:#14110a;border:1px solid #3b2f12;border-radius:20px;
+        padding:28px 22px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+  .logo{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:18px}
+  .logo b{font-size:20px;letter-spacing:.3px}
+  .badge{display:inline-block;font-size:11px;font-weight:800;color:#191307;background:#ffd34a;
+         border-radius:999px;padding:4px 12px;margin-bottom:14px}
+  h1{font-size:22px;margin:6px 0 10px;line-height:1.5}
+  p{font-size:14px;line-height:1.95;color:#d9caa4;margin:0 0 10px}
+  .muted{color:#b8a77a;font-size:12.5px}
+  .box{margin:16px 0;padding:12px 14px;border:1px dashed #5a4a22;border-radius:14px;font-size:13px;color:#e8d9ae;line-height:1.9}
+  a.btn{display:inline-block;margin-top:8px;background:#ffd34a;color:#191307;text-decoration:none;
+        font-weight:800;font-size:14px;padding:12px 22px;border-radius:12px}
+  .foot{margin-top:18px;font-size:11.5px;color:#8f8161}
+</style>
+</head>
+<body>
+  <main class="card">
+    <div class="logo">
+      <svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true"><path fill="#ffd34a" d="M3 6h18l-9 13z"/></svg>
+      <b>7 Store</b>
+    </div>
+    <span class="badge">تحديث جاري</span>
+    <h1>الموقع تحت التحديث دلوقتي</h1>
+    <p>بنعمل تحديث مهم للمتجر عشان نأمّن الحسابات والمدفوعات. الصفحة دي بتظهر لكل الزوار لحد ما نخلّص.</p>
+    <div class="box">
+      <b>مهم:</b> الطلبات متوقفة مؤقتًا — متحوّلش أي مبلغ على فودافون كاش أو إنستاباي في الوقت ده.
+      أي تحويل بيتم وأنت شايف الصفحة دي مش هيتسجل تلقائيًا.
+    </div>
+    <p class="muted">لو محتاج حاجة ضرورية أو عندك طلب قديم، كلّمنا على واتساب الدعم وهنرد عليك في ساعات العمل.</p>
+    <a class="btn" href="https://wa.me/201016311869?text=%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%B3%D8%AA%D9%81%D8%B3%D8%B1%20%D8%B9%D9%86%20%D8%A7%D9%84%D9%85%D8%AA%D8%AC%D8%B1" rel="noopener">كلّم الدعم على واتساب</a>
+    <div class="foot">ساعات العمل: يوميًا من 10 صباحًا حتى 2 بعد منتصف الليل</div>
+  </main>
+</body>
+</html>

@@ -1,83 +1,48 @@
 <!doctype html>
-<html lang="ar" dir="rtl"><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline' https:; img-src 'self' https: data: blob:; connect-src 'self' https: wss:; font-src 'self' https: data:; frame-src 'self' https:; media-src 'self' https: data: blob:; object-src 'none'; base-uri 'self'; form-action 'self' https:">
-    <script data-s7build="20261213-0306">/* buildpin */!function(){function g(){try{var B="20261213-0306",k="s7bp";fetch("/7store/build.json?cb="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(v){if(!v||!v.build||v.build===B)return;if(sessionStorage.getItem(k)===v.build)return;try{sessionStorage.setItem(k,v.build)}catch(e){}var u=location.href.split("#")[0].replace(/([?&])qa=[^&]*/g,"$1").replace(/[?&]$/,"");u+=(u.indexOf("?")>-1?"&":"?")+"qa="+encodeURIComponent(v.build);location.replace(u)}).catch(function(){})}catch(e){}}if(document.readyState==="complete")g();else addEventListener("load",g,{once:true})}();</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>كول سنتر 7 Store</title>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>7 Store — الموقع تحت التحديث</title>
+<meta name="robots" content="noindex, nofollow" />
+<meta name="theme-color" content="#0b0904" />
 <style>
-*{box-sizing:border-box}body{margin:0;background:#0b0904;color:#f4ead2;font:15px/1.7 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:0 0 70px}
-header{position:sticky;top:0;background:#0b0904ee;padding:10px 14px;border-bottom:1px solid #3b2f12;z-index:5}h1{color:#ffe49a;font-size:18px;margin:0}
-nav{position:fixed;bottom:0;inset-inline:0;display:flex;background:#120e06;border-top:1px solid #3b2f12;z-index:6}nav button{flex:1;background:none;border:0;color:#9a8a5e;padding:10px 2px;font:600 12px inherit;font-family:inherit}nav button.on{color:#f3c75a}
-main{padding:12px 14px}.c{background:#15110a;border:1px solid #3b2f12;border-radius:14px;padding:12px;margin:10px 0}.m{color:#b8a77a;font-size:12px}
-.b{display:inline-block;border-radius:999px;padding:1px 10px;font-size:12px;margin:0 0 4px 4px;background:#2a2108;color:#f3c75a}.b.h{background:#12351f;color:#7ee2a0}.b.o{background:#3a1515;color:#ff9a9a}
-button.a,a.a{display:inline-block;border:0;border-radius:999px;padding:7px 16px;margin:4px 0 0 6px;font:700 13px inherit;font-family:inherit;background:linear-gradient(145deg,#f3c75a,#b5811c);color:#1a1405;text-decoration:none;cursor:pointer}button.s{background:transparent;color:#cdbb8a;border:1px solid #5a4a22}
-input,textarea{width:100%;background:#0f0c06;color:#f4ead2;border:1px solid #5a4a22;border-radius:10px;padding:9px;font:15px inherit;font-family:inherit;margin:4px 0}
-.g{display:grid;grid-template-columns:1fr 1fr;gap:8px}.k{background:#15110a;border:1px solid #3b2f12;border-radius:12px;padding:10px;text-align:center}.k b{display:block;font-size:24px;color:#f3c75a}
-pre{white-space:pre-wrap;font:13px/1.6 inherit;font-family:inherit;margin:6px 0 0;color:#d8c9a0}h2{color:#f3c75a;font-size:16px;margin:16px 0 4px}
-.live{background:#12351f;border-color:#2e7d4a}.sw{display:flex;align-items:center;gap:10px}
-</style><script defer src="/7store/s7x.20261213-0306.js"></script><script defer src="/7store/s7adminlink.20261213-0306.js"></script></head><body>
-<header><h1>📞 كول سنتر 7 Store</h1></header><main id="v">جاري التحميل...</main>
-<nav id="nav"></nav>
-<script>
-(function(){
-var FN='https://sqwwcgvtpbmhsksyrtol.supabase.co/functions/v1/support-chat?action=',KEY='sb_publishable_zg1pd7on5tF3nU_rcrrZLA_uqDp_1oZ'
-var qs=new URLSearchParams(location.search),k=qs.get('k')||localStorage.getItem('sv_log_k')||'',D=null,tab=qs.get('t')||'home',v=document.getElementById('v'),fOut='',fPhone=qs.get('ph')||'',jt=(function(){try{var j=JSON.parse(localStorage.getItem('sb-sqwwcgvtpbmhsksyrtol-auth-token')||'null');return (j&&(j.access_token||(j.currentSession&&j.currentSession.access_token)))||''}catch(x){return ''}})()
-if(qs.get('embed'))document.querySelector('header').style.display='none'
-function e(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-function api(a,b){b=b||{};if(k)b.k=k;else b.jwt=jt;return fetch(FN+a,{method:'POST',headers:{'Content-Type':'application/json',apikey:KEY,Authorization:'Bearer '+KEY},body:JSON.stringify(b)}).then(function(r){return r.json().then(function(j){j._s=r.status;return j})})}
-function dt(x){return new Date(x).toLocaleString('ar-EG',{dateStyle:'short',timeStyle:'short'})}
-function wa(ph,t){ph=String(ph||'').replace(/\D/g,'').replace(/^0/,'20');return 'https://wa.me/'+ph+(t?'?text='+encodeURIComponent(t):'')}
-if(!k&&!jt){v.textContent='لازم تدخل بحساب الأدمن الأول، أو افتح اللينك السري.';return}
-var tabs=[['home','الرئيسية'],['calls','المكالمات'],['issues','البلاغات'],['cust','العملاء'],['canned','ردود'],['set','إعدادات']]
-function fmtH(n){n=((+n%24)+24)%24;var ap=n>=12?'بالليل':'الصبح';if(n===0)return '١٢ منتصف الليل';if(n===12)return '١٢ الضهر';var h=n%12;if(n>=1&&n<5)ap='بعد منتصف الليل';else if(n>=5&&n<12)ap='الصبح';else if(n>=13&&n<17)ap='العصر';else if(n>=17)ap='بالليل';return h+' '+ap}
-var nav=document.getElementById('nav');tabs.forEach(function(t){var b=document.createElement('button');b.textContent=t[1];b.dataset.t=t[0];b.onclick=function(){tab=t[0];render()};nav.appendChild(b)})
-function load(){return api('owner_dash').then(function(d){if(d._s!==200){v.textContent=k?'اللينك مش صحيح.':'الحساب ده مش أدمن أو الجلسة خلصت. سجّل دخول الأدمن.';throw 0}D=d;try{if(k){localStorage.setItem('sv_log_k',k);history.replaceState(null,'',location.pathname)}}catch(x){}render()})}
-function out(o){return {human:'<span class="b h">اتحولت وردّيت</span>',owner_unavailable:'<span class="b o">محدّش رد</span>',ai:'<span class="b">مع المساعد</span>'}[o]||'<span class="b">'+e(o)+'</span>'}
-function render(){
-  [].forEach.call(nav.children,function(b){b.className=b.dataset.t===tab?'on':''})
-  var h=''
-  if(tab==='home'){
-    (D.live||[]).forEach(function(l){var c=l.caller;h+='<div class="c live"><b>📞 عميل بيرن دلوقتي</b>'+(c?'<div><b>'+e(c.name||'عميل مسجّل')+'</b> '+(c.phone?'<span dir="ltr">'+e(c.phone)+'</span>':'')+'<div class="m" dir="ltr" style="text-align:right">'+e(c.email||'')+'</div>'+((c.orders||[]).slice(0,3).map(function(o){return '<div class="m">'+e(o.ref)+' · '+e(o.game_name)+' · '+e(o.st)+'</div>'}).join(''))+'</div>':'<div class="m">زائر من غير حساب</div>')+'<div class="m">'+e(l.summary)+'</div><a class="a" href="'+e(l.link)+'" target="_blank">رد على العميل</a></div>'})
-    var s=D.stats;h+='<div class="c"><div class="sw"><b>'+(D.avail.now?'🟢 متاح للمكالمات دلوقتي':'🔴 مش متاح دلوقتي')+'</b></div><div class="m">'+(+D.avail.start===0&&+D.avail.end===24?'طوال اليوم (٢٤ ساعة)':'من '+D.avail.start+' لـ '+D.avail.end+' بتوقيت القاهرة')+(D.avail.on?'':' (مقفول يدوياً)')+'</div></div>'
-    h+='<div class="g"><div class="k"><b>'+s.calls7+'</b>مكالمات (7 أيام)</div><div class="k"><b>'+s.human7+'</b>اتردّ عليها</div><div class="k"><b>'+s.missed7+'</b>محدّش رد</div><div class="k"><b>'+(s.avgRating==null?'-':s.avgRating)+'</b>متوسط التقييم</div><div class="k"><b>'+s.openHandoffs+'</b>بلاغات مفتوحة</div><div class="k"><b>'+(s.cbOpen==null?'-':s.cbOpen)+'</b>معاودات مطلوبة</div><div class="k"><b>'+s.avgDur+'ث</b>متوسط المدة</div></div>'
-    var days={},hrs={};D.calls.forEach(function(x){var d=new Date(x.created_at),key=d.toLocaleDateString('ar-EG',{day:'numeric',month:'numeric'});days[key]=(days[key]||0)+1;var hh=d.getHours();hrs[hh]=(hrs[hh]||0)+1});var dk=Object.keys(days).slice(0,7).reverse(),mx=Math.max.apply(null,dk.map(function(q){return days[q]}).concat([1]));h+='<h2>المكالمات يومياً</h2><div class="c">'+(dk.length?dk.map(function(q){return '<div style="display:flex;align-items:center;gap:8px"><span class="m" style="width:46px">'+e(q)+'</span><div style="height:12px;border-radius:6px;background:linear-gradient(90deg,#b5811c,#f3c75a);width:'+Math.round(days[q]/mx*100)+'%"></div><b>'+days[q]+'</b></div>'}).join(''):'<span class="m">لسه مفيش بيانات</span>')+'</div>';var ph=Object.keys(hrs).sort(function(a,b){return hrs[b]-hrs[a]}).slice(0,3);if(ph.length)h+='<div class="c m">أزحم الساعات: '+ph.map(function(q){return q+':00 ('+hrs[q]+')'}).join('، ')+'</div>'
-    var tp=Object.keys(s.topics).sort(function(a,b){return s.topics[b]-s.topics[a]});h+='<h2>أكتر الأسئلة</h2><div class="c">'+(tp.length?tp.map(function(t){return e(t)+' <span class="b">'+s.topics[t]+'</span>'}).join('<br>'):'<span class="m">لسه مفيش بيانات</span>')+'</div>'
-  }
-  if(tab==='calls'){
-    h+='<h2>المكالمات</h2><div class="c"><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="a"+(fOut?" s":"")+" data-fout="">الكل</button><button class="a"+(fOut==="ai"?"":" s")+" data-fout="ai">مع المساعد</button><button class="a"+(fOut==="human"?"":" s")+" data-fout="human">اتحوّلت</button><button class="a"+(fOut==="owner_unavailable"?"":" s")+" data-fout="owner_unavailable">محدّش رد</button><button class="a"+(fOut==="rated"?"":" s")+" data-fout="rated">المقيّمة</button></div><input id="cfph" type="tel" placeholder="بحث برقم الموبايل" dir="ltr" value="'+e(fPhone)+'"><button class="a" data-act="csv">نزّل CSV</button></div>'
-    if(!D.calls.length)h+='<div class="c m">مفيش مكالمات لسه</div>'
-    D.calls.filter(function(x){if(fOut==='rated')return x.rating;if(fOut)return x.outcome===fOut;return true}).filter(function(x){return !fPhone||String(x.phone||'').indexOf(fPhone)>-1}).forEach(function(x){h+='<div class="c">'+out(x.outcome)+(x.rating?'<span class="b">'+'★'.repeat(x.rating)+'</span>':'')+(x.status==='handled'?'<span class="b h">تمت</span>':'')+'<span class="m"> '+e(x.duration_s)+'ث · '+dt(x.created_at)+(x.caller&&x.caller.name?' · '+e(x.caller.name):'')+(x.phone?' · '+e(x.phone):'')+'</span>'+(x.transcript?'<details><summary>المحادثة</summary><pre>'+e(x.transcript)+'</pre></details>':'')+'<div>'+(x.status==='handled'?'':'<button class="a" data-act="call" data-id="'+x.id+'">تمت المتابعة</button>')+(x.phone?'<button class="a s" data-act="lk" data-ph="'+e(x.phone)+'">كارت العميل</button><a class="a s" href="'+wa(x.phone)+'">واتساب</a>':'')+'</div></div>'})
-  }
-  if(tab==='issues'){
-    var open=D.handoffs.filter(function(x){return x.status!=='done'}),done=D.handoffs.filter(function(x){return x.status==='done'})
-    h+='<h2>مفتوحة ('+open.length+')</h2>'
-    var cats={payment:'الدفع',wrong_id:'آي دي غلط',delay:'تأخير',refund:'استرجاع',complaint:'شكوى',callback:'📞 معاودة اتصال',other:'أخرى'}
-    function card(x){return '<div class="c"'+(x.category==='callback'?' style="border-color:#2e7d4a"':'')+'><span class="b"'+(x.category==='callback'?' style="background:#12351f;color:#7ee2a0"':'')+'>'+e(cats[x.category]||x.category)+'</span><span class="m">'+dt(x.created_at)+(x.order_ref?' · '+e(x.order_ref):'')+(x.contact?' · '+e(x.contact):'')+'</span><div>'+e(x.summary)+'</div>'+(x.owner_note?'<div class="m">📝 '+e(x.owner_note)+'</div>':'')+'<div>'+(x.status==='done'?'<button class="a s" data-act="hf" data-id="'+x.id+'" data-st="open">رجّعها مفتوحة</button>':(x.status==='progress'?'<span class="b h">بيتراجع</span>':'<button class="a s" data-act="hf" data-id="'+x.id+'" data-st="progress">بدأت أراجعها</button>')+'<button class="a" data-act="hf" data-id="'+x.id+'" data-st="done">اتحلّت</button>')+(x.contact?'<button class="a s" data-act="lk" data-ph="'+e(x.contact)+'">كارت العميل</button><a class="a s" href="'+wa(x.contact)+'">واتساب</a>':'')+'</div></div>'}
-    h+=open.map(card).join('')||'<div class="c m">مفيش بلاغات مفتوحة 🎉</div>';h+='<h2>اتحلّت</h2>'+done.slice(0,15).map(card).join('')
-  }
-  if(tab==='cust'){h+='<h2>دوّر على عميل</h2><div class="c"><input id="ph" type="tel" placeholder="01xxxxxxxxx" dir="ltr"><button class="a" id="lkb">بحث</button></div><div id="cr"></div>'}
-  if(tab==='canned'){h+='<h2>ردود جاهزة</h2><div class="m">اكتب رقم العميل فوق عشان الرد يتبعت له واتساب، أو انسخ النص.</div><div class="c"><input id="cph" type="tel" placeholder="رقم العميل (اختياري)" dir="ltr"></div>';D.canned.forEach(function(c,i){h+='<div class="c"><b>'+e(c.t)+'</b><div class="m">'+e(c.x)+'</div><button class="a" data-act="wc" data-i="'+i+'">ابعت واتساب</button><button class="a s" data-act="cp" data-i="'+i+'">نسخ</button></div>'});h+='<h2>عدّل الردود</h2><div class="c"><textarea id="ce" rows="7" placeholder="كل رد في سطر: العنوان | النص">'+e(D.canned.map(function(c){return c.t+' | '+c.x}).join('\n'))+'</textarea><button class="a" data-act="csave">حفظ</button></div>'}
-  if(tab==='set'){h+='<h2>التوفّر</h2><div class="c"><label class="sw"><input type="checkbox" id="av" style="width:auto"'+(D.avail.on?' checked':'')+'> استقبل مكالمات (لو مقفول المساعد بيقول إنك مش متاح)</label><div class="g"><div>من الساعة<input id="hs" type="number" min="0" max="23" value="'+D.avail.start+'"></div><div>لحد الساعة<input id="he" type="number" min="1" max="24" value="'+D.avail.end+'"></div></div><div class="mut" style="margin:6px 0;font-size:12px;color:#9a8a5e">الساعات بتوقيت القاهرة، من ٠ لـ ٢٤. مثال: من ١٠ لحد ٢ يعني من ١٠ الصبح لحد ٢ بعد منتصف الليل. التغيير بيشتغل فوراً على أي مكالمة جديدة.</div><div class="mut" style="margin:6px 0;font-size:13px">دلوقتي: '+(+D.avail.start===0&&+D.avail.end===24?'طوال اليوم (٢٤ ساعة)':fmtH(D.avail.start)+' لحد '+fmtH(D.avail.end))+(D.avail.on?'':' (الاستقبال مقفول)')+'</div><button class="a" data-act="avsave">حفظ</button><div class="m">بتوقيت القاهرة. خارج الساعات دي المساعد مش بيحوّل المكالمات، وبيعرض على العميل يسيب رقمه.</div></div><h2>ملخص</h2><div class="c"><button class="a s" data-act="sum">ابعتلي ملخص على تيليجرام دلوقتي</button><div class="m">الملخص بيتبعت لوحده كل يوم الساعة 9 مساءً.</div></div>'}
-  v.innerHTML=h
-}
-function flash(m){var d=document.createElement('div');d.textContent=m;d.style.cssText='position:fixed;top:60px;inset-inline:20px;background:#f3c75a;color:#1a1405;padding:10px;border-radius:12px;text-align:center;z-index:9;font-weight:700';document.body.appendChild(d);setTimeout(function(){d.remove()},2200)}
-function lookup(ph){tab='cust';render();var i=document.getElementById('ph');if(i)i.value=ph;doLk(ph)}
-function doLk(ph){var r=document.getElementById('cr');r.textContent='...';api('owner_customer',{phone:ph}).then(function(d){if(d._s!==200){r.innerHTML='<div class="c">رقم غلط أو مفيش نتيجة</div>';return}
-  var h='<div class="c"><b dir="ltr">'+e(d.phone)+'</b>'+(d.profile?'<div>'+e(d.profile.name||'')+' · '+e(d.profile.city||'')+(d.profile.blocked?' · <span class="b o">محظور</span>':'')+'</div>':'<div class="m">مفيش حساب بالرقم ده</div>')+'<a class="a s" href="'+wa(d.phone)+'">واتساب</a></div>'
-  h+='<h2>الطلبات</h2>'+((d.orders||[]).map(function(o){return '<div class="c">'+e(o.ref)+' · '+e(o.game_name)+' '+e(o.package_name)+' · '+e(o.price)+' ج<br><span class="b">'+e(o.status)+'</span><span class="m">'+dt(o.created_at)+'</span></div>'}).join('')||'<div class="c m">مفيش طلبات</div>')
-  h+='<h2>ملاحظاتك</h2><div class="c"><textarea id="nt" rows="3">'+e(d.note?d.note.note:'')+'</textarea><button class="a" data-act="nsave" data-ph="'+e(d.phone)+'">حفظ الملاحظة</button></div>'
-  r.innerHTML=h})}
-document.addEventListener('click',function(ev){var t=ev.target;if(!t||!t.dataset||!t.dataset.act)return;var a=t.dataset.act
-  if(a==='call')api('owner_set',{type:'call',id:t.dataset.id,status:'handled'}).then(load)
-  if(a==='hf')api('owner_set',{type:'handoff',id:t.dataset.id,status:t.dataset.st}).then(load)
-  if(a==='lk')lookup(t.dataset.ph)
-  if(a==='nsave')api('owner_set',{type:'note',phone:t.dataset.ph,note:document.getElementById('nt').value}).then(function(r){flash(r.ok?'اتحفظت':'مشكلة')})
-  if(a==='wc'||a==='cp'){var c=D.canned[+t.dataset.i];if(a==='cp'){try{navigator.clipboard.writeText(c.x);flash('اتنسخ')}catch(x){flash('انسخ يدوي')}}else{var p=(document.getElementById('cph')||{}).value;if(!p){flash('اكتب رقم العميل الأول');return}location.href=wa(p,c.x)}}
-  if(a==='csave'){var items=document.getElementById('ce').value.split('\n').map(function(l){var i=l.indexOf('|');return i>0?{t:l.slice(0,i).trim(),x:l.slice(i+1).trim()}:null}).filter(Boolean);api('owner_set',{type:'canned',items:items}).then(function(){flash('اتحفظت');load()})}
-  if(a==='avsave'){var on=document.getElementById('av').checked,s=+document.getElementById('hs').value,en=+document.getElementById('he').value;api('owner_set',{type:'avail',on:on}).then(function(){return api('owner_set',{type:'hours',start:s,end:en})}).then(function(){flash('اتحفظ');load()})}
-  if(a==='sum')api('daily_summary').then(function(r){flash(r.ok?'اتبعت على تيليجرام':'مشكلة')})
-  if(a==='csv'){var rows=[['التاريخ','الموبايل','المدة_ث','النتيجة','التقييم','المحادثة']];D.calls.forEach(function(x){rows.push([x.created_at,x.phone||'',x.duration_s||0,x.outcome||'',x.rating||'',(x.transcript||'').replace(/[\r\n]+/g,' | ')])});var csv='\ufeff'+rows.map(function(r){return r.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"'}).join(',')}).join('\n');var aEl=document.createElement('a');aEl.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));aEl.download='7store-calls.csv';aEl.click();flash('اتنزّل')}
-})
-document.addEventListener('click',function(ev){var t=ev.target;if(t&&t.dataset&&typeof t.dataset.fout==='string'){fOut=t.dataset.fout;render()}})
-document.addEventListener('input',function(ev){if(ev.target&&ev.target.id==='cfph'){fPhone=ev.target.value.replace(/\D/g,'');clearTimeout(window._cft);window._cft=setTimeout(function(){render();var i=document.getElementById('cfph');if(i){i.focus();try{i.setSelectionRange(i.value.length,i.value.length)}catch(x){}}},400)}})
-document.addEventListener('click',function(ev){if(ev.target&&ev.target.id==='lkb')doLk(document.getElementById('ph').value)})
-load().then(function(){if(tab==='cust'&&fPhone){var i=document.getElementById('ph');if(i)i.value=fPhone;doLk(fPhone)}}).catch(function(){});setInterval(function(){if(!document.hidden&&tab==='home')load().catch(function(){})},20000)
-})()
-</script></body></html>
+  :root{color-scheme:dark}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
+       background:radial-gradient(1200px 600px at 50% -10%, #1d1708 0%, #0b0904 55%);
+       color:#f4ead2;font-family:Cairo,system-ui,-apple-system,Segoe UI,Tahoma,sans-serif;padding:24px}
+  .card{width:100%;max-width:520px;background:#14110a;border:1px solid #3b2f12;border-radius:20px;
+        padding:28px 22px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+  .logo{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:18px}
+  .logo b{font-size:20px;letter-spacing:.3px}
+  .badge{display:inline-block;font-size:11px;font-weight:800;color:#191307;background:#ffd34a;
+         border-radius:999px;padding:4px 12px;margin-bottom:14px}
+  h1{font-size:22px;margin:6px 0 10px;line-height:1.5}
+  p{font-size:14px;line-height:1.95;color:#d9caa4;margin:0 0 10px}
+  .muted{color:#b8a77a;font-size:12.5px}
+  .box{margin:16px 0;padding:12px 14px;border:1px dashed #5a4a22;border-radius:14px;font-size:13px;color:#e8d9ae;line-height:1.9}
+  a.btn{display:inline-block;margin-top:8px;background:#ffd34a;color:#191307;text-decoration:none;
+        font-weight:800;font-size:14px;padding:12px 22px;border-radius:12px}
+  .foot{margin-top:18px;font-size:11.5px;color:#8f8161}
+</style>
+</head>
+<body>
+  <main class="card">
+    <div class="logo">
+      <svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true"><path fill="#ffd34a" d="M3 6h18l-9 13z"/></svg>
+      <b>7 Store</b>
+    </div>
+    <span class="badge">تحديث جاري</span>
+    <h1>الموقع تحت التحديث دلوقتي</h1>
+    <p>بنعمل تحديث مهم للمتجر عشان نأمّن الحسابات والمدفوعات. الصفحة دي بتظهر لكل الزوار لحد ما نخلّص.</p>
+    <div class="box">
+      <b>مهم:</b> الطلبات متوقفة مؤقتًا — متحوّلش أي مبلغ على فودافون كاش أو إنستاباي في الوقت ده.
+      أي تحويل بيتم وأنت شايف الصفحة دي مش هيتسجل تلقائيًا.
+    </div>
+    <p class="muted">لو محتاج حاجة ضرورية أو عندك طلب قديم، كلّمنا على واتساب الدعم وهنرد عليك في ساعات العمل.</p>
+    <a class="btn" href="https://wa.me/201016311869?text=%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%B3%D8%AA%D9%81%D8%B3%D8%B1%20%D8%B9%D9%86%20%D8%A7%D9%84%D9%85%D8%AA%D8%AC%D8%B1" rel="noopener">كلّم الدعم على واتساب</a>
+    <div class="foot">ساعات العمل: يوميًا من 10 صباحًا حتى 2 بعد منتصف الليل</div>
+  </main>
+</body>
+</html>
