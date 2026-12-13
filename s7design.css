@@ -1,0 +1,103 @@
+/* 7 Store — layout pass over the existing storefront.
+   Nothing here changes the order flow or the prices: it changes how the same screen
+   reads. The game wall becomes a scrollable row, tiles get big enough to tap, the
+   section headings get room to breathe, and the whole page stops looking like a
+   spreadsheet of icons. Safe to remove by deleting this file and its <link>.
+*/
+
+/* 1. the game wall: a row you swipe, not 39 icons stacked down the page */
+.gold-games {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  gap: 10px !important;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x proximity;
+  padding: 4px 2px 10px;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.gold-games::-webkit-scrollbar { display: none; }
+
+.gold-game {
+  flex: 0 0 92px;
+  scroll-snap-align: start;
+  border-radius: 16px;
+  padding: 8px 6px 10px;
+  background: #14120c;
+  border: 1px solid #241f13;
+  transition: border-color .15s ease, transform .15s ease;
+}
+.gold-game:active { transform: scale(.97); }
+.gold-game:hover { border-color: #3a3119; }
+
+/* 2. the tile picture and the name under it */
+.gold-game img,
+.gold-game .gold-game-img,
+.gold-game > span:first-child {
+  width: 68px;
+  height: 68px;
+  border-radius: 16px;
+  object-fit: cover;
+  margin: 0 auto 8px;
+  display: block;
+}
+.gold-game span {
+  font-size: 11.5px;
+  line-height: 1.4;
+  text-align: center;
+  display: block;
+  color: #d9cdb2;
+  font-weight: 600;
+}
+
+/* 3. section headings: a title you can find while scrolling */
+.gold-section-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 0 10px;
+}
+.gold-section-title h2 {
+  font-size: 17px;
+  font-weight: 900;
+  letter-spacing: 0;
+  margin: 0;
+}
+.gold-section-title span {
+  font-size: 11.5px;
+  color: #8f8161;
+  font-weight: 500;
+}
+.gold-cat { margin-bottom: 22px; }
+
+/* 4. the hero: less shouting, more room, the picture cropped to the card */
+.gold-hero {
+  border-radius: 20px;
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+.gold-hero-copy {
+  padding: 18px 16px;
+  background: linear-gradient(270deg, rgba(11,10,7,0) 0%, rgba(11,10,7,.55) 45%, rgba(11,10,7,.92) 100%);
+}
+.gold-hero-copy h1 {
+  font-size: 22px;
+  line-height: 1.5;
+  margin: 6px 0 8px;
+  font-weight: 900;
+}
+.gold-hero-copy p { font-size: 13.5px; line-height: 1.85; color: #cbbd9d; margin: 0 0 14px; }
+.gold-eyebrow { font-size: 11px; letter-spacing: .4px; color: #ffd34a; opacity: .9; }
+.gold-hero .btn-primary { padding: 13px 20px; border-radius: 13px; font-size: 14px; }
+
+/* 5. breathing room between the big blocks */
+main > .section { padding-top: 6px; padding-bottom: 6px; }
+@media (min-width: 820px) {
+  .gold-game { flex: 0 0 108px; }
+  .gold-game img,
+  .gold-game .gold-game-img,
+  .gold-game > span:first-child { width: 84px; height: 84px; }
+  .gold-hero-copy h1 { font-size: 30px; }
+}
