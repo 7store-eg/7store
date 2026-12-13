@@ -33,7 +33,16 @@ grant execute on function public.log_admin(text, jsonb) to authenticated;
 grant execute on function public.admin_maintenance_set(boolean, text) to authenticated;
 grant execute on function public.admin_maintenance_log(integer) to authenticated;
 
--- 4) fresh codes for a fresh session
+-- 4) ordering: the maintenance script revoked these, opening has to bring them back
+--    (see 2026-12-13-open-orders.sql — kept in its own file so it can be re-run alone)
+grant execute on function public.create_proven_order(uuid, text, text, text, text, text, text, jsonb, text, text, text) to authenticated;
+grant execute on function public.create_guest_order(uuid, text, text, text, text, text, text, jsonb, text, text, text) to anon, authenticated;
+grant execute on function public.wallet_order(uuid, text, text, text, text, text, text) to authenticated;
+grant execute on function public.create_order(uuid, text, text, text, text, text, text, jsonb) to authenticated;
+grant execute on function public.create_order(uuid, text, text, text, text, text, text, jsonb, text) to authenticated;
+grant execute on function public.create_redeem_order(text, text, text, text, text, text, numeric) to authenticated;
+
+-- 5) fresh codes for a fresh session
 delete from public.admin_otp_sessions;
 
 commit;
