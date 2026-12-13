@@ -52,6 +52,8 @@ for p in sorted(root.rglob('*.html')):
         t2 = t2.replace('</head>', '  <link rel="preconnect" href="https://sqwwcgvtpbmhsksyrtol.supabase.co" crossorigin>\n  <link rel="dns-prefetch" href="https://sqwwcgvtpbmhsksyrtol.supabase.co">\n</head>')
     if 'admin' in p.parts and 's7adminstop.js' not in t2:
         t2 = t2.replace('</body>', '  <script defer src="/7store/s7adminstop.js"></script>\n</body>')
+    if 'admin' in p.parts and 's7suppliernav.js' not in t2:
+        t2 = t2.replace('</body>', '  <script defer src="/7store/s7suppliernav.js"></script>\n</body>')
     if 'admin' in p.parts and 's7adminfast.js' not in t2:
         t2 = t2.replace('<script type="module"', '  <script src="/7store/s7adminfast.js"></script>\n    <script type="module"', 1)
     if 's7gate.js' not in t2:
