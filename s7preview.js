@@ -98,7 +98,11 @@
       }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
         .then(function (res) {
           if (!res.ok || !res.j.access_token) {
-            msg.textContent = 'البيانات غلط أو الحساب مقفول';
+            // a rejected password and a rate limit are different problems and the
+            // owner hit this on the phone number, which belongs to the other admin
+            if (res.status === 429) msg.textContent = 'محاولات كتير. استنى دقيقة وجرب تاني.';
+            else if (/^01[0-9]{9}$/.test(id)) msg.textContent = 'الرقم ده مش مربوط بكلمة السر دي. جرب الإيميل بتاعك بدل الرقم.';
+            else msg.textContent = 'الإيميل أو كلمة السر مش مظبوطة. جرب تاني، ولو نسيتها قول للدعم.';
             return;
           }
           try { localStorage.setItem(STORE, JSON.stringify(res.j)); } catch (e) {}
