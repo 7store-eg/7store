@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>سجل الدخول — 7 Store</title>
+<meta name="robots" content="noindex, nofollow" />
+<link rel="icon" href="/7store/icons/icon.svg" type="image/svg+xml" />
+<style>
+:root{color-scheme:dark}
+body{margin:0;background:#0b0904;color:#f4ead2;font-family:Cairo,system-ui,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:16px 12px 60px}
+h1{font-size:20px;margin:6px 0 4px}
+p.sub{color:#b8a77a;font-size:12px;margin:0 0 10px;line-height:1.8}
+.note{background:#1b1608;border:1px solid #5a4a22;border-radius:12px;padding:10px 12px;font-size:12px;color:#e8d9ae;line-height:1.9;margin-bottom:12px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.bar button,.bar a{border:1px solid #5a4a22;background:#171207;color:#ffd56c;border-radius:999px;padding:7px 14px;font:700 12px Cairo,system-ui,sans-serif;cursor:pointer;text-decoration:none}
+.bar button.on{background:#2a2110;border-color:#c79a33}
+.card{background:#14110a;border:1px solid #3b2f12;border-radius:14px;padding:12px;margin-bottom:10px}
+.card.bad{border-color:#8c2b2b;background:#1b0f0f}
+.top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.who{font-weight:800;color:#ffd56c;font-size:13px;word-break:break-all}
+.when{font-size:12px;color:#b8a77a}
+.line{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;margin-top:8px;color:#e8d9ae}
+.k{color:#b8a77a;font-size:11px;display:block}
+.tag{font-size:11px;border-radius:999px;padding:2px 9px;border:1px solid #5a4a22;margin-inline-start:6px}
+.tag.ok{background:#12351f;border-color:#2e7d4a;color:#a6e9bf}
+.tag.fail{background:#3a1414;border-color:#8c2b2b;color:#ffc9c9}
+.tag.new{background:#3a2a0a;border-color:#b5822a;color:#ffe1a1}
+.err{background:#3a1414;border:1px solid #8c2b2b;border-radius:12px;padding:12px;font-size:13px}
+.empty{color:#b8a77a;font-size:13px;padding:20px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>سجل الدخول</h1>
+  <p class="sub">كل محاولة دخول على المتجر: مين، من أي جهاز، من أي مكان، وفي أي وقت — واللي فشلت كمان.</p>
+  <div class="note">
+    <b>اقرأ ده قبل ما تعتمد على الصفحة:</b> اسم الجهاز والمتصفح بيتقروا من نص بيقوله المتصفح نفسه (user agent)، وأي حد يقدر يزوّره ويقول إنه جهازك.
+    اللي بيفرق فعلاً هو <b>عنوان الـIP</b> والمدينة والتوقيت والنمط: دخول من مدينة غريبة في وقت غريب على جهاز أول مرة تشوفه = وقّف واتصرف.
+  </div>
+  <div class="bar">
+    <button data-f="" class="on">الكل</button>
+    <button data-f="ok">نجح</button>
+    <button data-f="fail">فشل</button>
+    <button data-f="odd">جهاز أو مدينة جديدة</button>
+    <a href="/7store/admin/">رجوع للوحة</a>
+  </div>
+  <div id="err" class="err" hidden></div>
+  <div id="list"></div>
+</div>
+<script>
+(function () {
+  var SB = 'https://sqwwcgvtpbmhsksyrtol.supabase.co';
+  var KEY = 'sb_publishable_zg1pd7on5tF3nU_rcrrZLA_uqDp_1oZ';
+  var list = document.getElementById('list');
+  var errBox = document.getElementById('err');
+  var filter = '';
+  var rows = [];
+  function tok() {
+    try {
+      var j = JSON.parse(localStorage.getItem('sb-sqwwcgvtpbmhsksyrtol-auth-token') || 'null');
+      return (j && (j.access_token || (j.currentSession && j.currentSession.access_token))) || '';
+    } catch (e) { return ''; }
+  }
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function call(fn, body) {
+    var t = tok();
+    if (!t) return Promise.reject(new Error('لازم تدخل بحساب الأدمن الأول من /admin.'));
+    return fetch(SB + '/rest/v1/rpc/' + fn, {
+      method: 'POST',
+      headers: { apikey: KEY, Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' },
+      body: JSON.stringify(body || {})
+    }).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.message || 'خطأ'); return j; }); });
+  }
+  function when(iso) {
+    try { return new Date(iso).toLocaleString('ar-EG', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }); }
+    catch (e) { return iso; }
+  }
+  function shown() {
+    if (filter === 'ok') return rows.filter(function (r) { return r.ok; });
+    if (filter === 'fail') return rows.filter(function (r) { return !r.ok; });
+    if (filter === 'odd') return rows.filter(function (r) { return r.ok && (r.new_device || r.new_city); });
+    return rows;
+  }
+  function render() {
+    var out = shown();
+    if (!out.length) { list.innerHTML = '<div class="empty">مفيش محاولات دخول مسجّلة هنا لسه.</div>'; return; }
+    list.innerHTML = out.map(function (m) {
+      var bad = m.ok && (m.new_device || m.new_city);
+      return '<div class="card' + (bad ? ' bad' : '') + '">' +
+        '<div class="top"><span class="who" dir="ltr">' + esc(m.email || '—') + '</span>' +
+        '<span class="when">' + esc(when(m.created_at)) + '</span></div>' +
+        '<div class="top" style="margin-top:6px"><span>' +
+          (m.ok ? '<span class="tag ok">دخول ناجح</span>' : '<span class="tag fail">فشل: ' + esc(m.reason || '') + '</span>') +
+          (m.new_device ? '<span class="tag new">جهاز أول مرة</span>' : '') +
+          (m.new_city ? '<span class="tag new">مدينة أول مرة</span>' : '') + '</span></div>' +
+        '<div class="line">' +
+          '<span><span class="k">الجهاز</span>' + esc(m.device_model || '—') + ' · ' + esc(m.device_type || '') + '</span>' +
+          '<span><span class="k">المتصفح</span>' + esc(m.browser || '—') + '</span>' +
+          '<span><span class="k">النظام</span>' + esc(m.os || '—') + '</span>' +
+          '<span><span class="k">IP / المكان</span><b dir="ltr">' + esc(m.ip || '—') + '</b>' + (m.city ? ' · ' + esc(m.city) : '') + (m.country ? ' · ' + esc(m.country) : '') + '</span>' +
+        '</div></div>';
+    }).join('');
+  }
+  function load() {
+    errBox.hidden = true;
+    call('admin_login_events', { p_limit: 300 }).then(function (r) { rows = r || []; render(); }).catch(function (e) {
+      errBox.textContent = e.message; errBox.hidden = false; list.innerHTML = '';
+    });
+  }
+  document.querySelectorAll('.bar button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      document.querySelectorAll('.bar button').forEach(function (x) { x.classList.remove('on'); });
+      b.classList.add('on'); filter = b.getAttribute('data-f'); render();
+    });
+  });
+  load();
+  setInterval(load, 60000);
+})();
+</script>
+</body>
+</html>

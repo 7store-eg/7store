@@ -21,4 +21,20 @@
   place();
   setTimeout(place, 800);
   setTimeout(place, 2000);
+  function placeLogins() {
+    var a = document.querySelector('aside a[href*="/admin/logs"], [aria-label="أقسام الإدارة"] a[href*="/admin/logs"]');
+    if (!a || !a.parentNode) return;
+    if (document.getElementById('s7lg-nav')) return;
+    var n = a.cloneNode(true);
+    n.id = 's7lg-nav';
+    n.classList.remove('active');
+    n.removeAttribute('aria-current');
+    n.setAttribute('href', BASE + '/admin/logins/');
+    n.textContent = '🔐 سجل الدخول';
+    a.parentNode.insertBefore(n, a.nextSibling);
+  }
+  try { new MutationObserver(placeLogins).observe(document.body, { childList: true, subtree: true }); } catch (e) {}
+  placeLogins();
+  setTimeout(placeLogins, 800);
+  setTimeout(placeLogins, 2000);
 })();
