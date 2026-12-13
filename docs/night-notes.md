@@ -52,6 +52,18 @@ The login page already shows both buttons and the adapter calls `signInWithOAuth
 Open item: what the app does for an OAuth account that has no phone yet. It must land on a
 "confirm your number" screen, and the wallet/order rules already refuse unverified accounts.
 
+## Found and closed after the first pass
+
+- **A customer could rewrite their own profile row.** profiles_self_update allows updating any column of your own row, and the row carries phone_verified. The table grant for authenticated was missing, so the PATCH was refused at grant level, but the policy alone would have let anyone confirm their own number. A guard trigger now refuses changes to role, phone_verified and blocked from anything but a privileged role, and a new number always comes back unconfirmed. SQL: db/2026-12-13-profile-self-update-guard.sql.
+- **A Google/Facebook account had no way to add a phone.** The confirmation flow needs a number on the profile first. New RPC set_my_phone (format check, one account per number, never confirms) plus s7verifyboot.js, which asks for the number once and then hands over to the ready-made s7verify.js code screen. Tested on a throwaway row: saves the number, leaves phone_verified false, refuses a number that belongs to another account; the row was put back afterwards. SQL: db/2026-12-13-set-my-phone.sql.
+- Both helpers load on /login and /account via tools/release.sh.
+
+## Still open
+
+- Turn orders_require_phone_verified on once the verify screen is live for real customers.
+- Sweep remainder: every anon-callable RPC not yet reviewed (support_submit and friends), and the admin pages behind the lock.
+- The owner word before anything opens.
+
 ## Release (do not run until the owner says go)
 
 `bash tools/release.sh <build-id>` restores the real pages, repoints them at the live bundles,

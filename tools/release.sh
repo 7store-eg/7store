@@ -39,6 +39,16 @@ for p in root.rglob('*.html'):
     if t2 != t:
         p.write_text(t2, encoding='utf8')
 print('pages repointed')
+
+for rel in ('login/index.html', 'account/index.html'):
+    q = root / rel
+    if not q.exists():
+        continue
+    t = q.read_text(encoding='utf8')
+    if 's7verifyboot.js' not in t:
+        t = t.replace('</body>', '  <script defer src="/7store/s7verify.js"></script>' + chr(10) + '  <script defer src="/7store/s7verifyboot.js"></script>' + chr(10) + '</body>')
+        q.write_text(t, encoding='utf8')
+        print('verify step added to', rel)
 PY
 
 echo "3/5 stamping build $BUILD"
