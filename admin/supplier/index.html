@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>7 Store — ربط المورد (تجريبي)</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, "Segoe UI", Tahoma, sans-serif; background: #0d0e12; color: #f2efe6; }
+  .wrap { max-width: 900px; margin: 0 auto; padding: 22px 16px 60px; }
+  h1 { font-size: 20px; margin: 0 0 6px; }
+  h2 { font-size: 15px; margin: 26px 0 10px; color: #ffd34a; }
+  p.lead { color: #b9b09b; font-size: 13px; line-height: 1.9; margin: 0 0 18px; }
+  .card { border: 1px solid #3a3320; border-radius: 16px; background: #14151a; padding: 16px; margin-bottom: 14px; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  label { display: block; font-size: 12px; color: #b9b09b; margin: 10px 0 5px; }
+  input, select { width: 100%; padding: 11px 12px; border-radius: 11px; border: 1px solid #3a3320; background: #0f1015; color: #f2efe6; font: inherit; font-size: 13px; }
+  button { padding: 11px 18px; border-radius: 11px; border: 0; font: inherit; font-weight: 800; cursor: pointer; background: linear-gradient(180deg,#ffd34a,#e8b52a); color: #211900; }
+  button.ghost { background: #1d1e24; color: #f2efe6; border: 1px solid #3a3320; }
+  button:disabled { opacity: .55; cursor: default; }
+  .pill { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 800; padding: 6px 12px; border-radius: 999px; background: #3a1414; color: #ffb4b4; }
+  .pill.on { background: #143a1c; color: #a7f3c0; }
+  pre { margin: 10px 0 0; padding: 12px; border-radius: 12px; background: #0a0b0f; border: 1px solid #24252c; color: #cfe3c8; font-size: 11.5px; line-height: 1.7; white-space: pre-wrap; word-break: break-word; max-height: 320px; overflow: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th, td { text-align: start; padding: 8px 6px; border-bottom: 1px solid #24252c; }
+  th { color: #b9b09b; font-weight: 700; }
+  td.k { font-family: ui-monospace, monospace; font-size: 11px; color: #9fb8d8; direction: ltr; }
+  .warn { border: 1px solid #6b5316; background: #1d1808; color: #ffdf7a; border-radius: 12px; padding: 12px 14px; font-size: 12.5px; line-height: 1.9; }
+  .muted { color: #8d8878; font-size: 12px; }
+  a.back { color: #ffd34a; font-size: 12px; text-decoration: none; }
+</style>
+  <link rel="preconnect" href="https://sqwwcgvtpbmhsksyrtol.supabase.co" crossorigin>
+  <link rel="dns-prefetch" href="https://sqwwcgvtpbmhsksyrtol.supabase.co">
+  <script defer src="/7store/s7gate.20261213-0830.js"></script>
+  <link rel="stylesheet" href="/7store/s7design.css?v=20261213-0830">
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="/admin/">→ رجوع للوحة التحكم</a>
+  <h1>ربط المورد — RechargeGames</h1>
+  <p class="lead">وضع تجريبي بس. كل طلب من هنا بيتبعت بـ test: true: مجاني، مش بيتسلّم لحد، ومش بيوصل إشعار للمورد. مفيش طلب حقيقي ولا خصم من أي محفظة.</p>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <span id="flag" class="pill">جارٍ التحقق…</span>
+      <div class="row">
+        <button class="ghost" id="ping">اختبار الاتصال</button>
+      </div>
+    </div>
+    <pre id="pingOut" hidden></pre>
+  </div>
+
+  <h2>باقات المورد</h2>
+  <div class="card">
+    <label for="game">كود اللعبة عند المورد (مثال: pubg-mobile)</label>
+    <div class="row">
+      <input id="game" value="pubg-mobile" style="flex:1;min-width:200px" />
+      <button id="loadCatalog">اعرض الباقات</button>
+    </div>
+    <div id="catWrap" hidden>
+      <table id="cat"><thead><tr><th>الباقة</th><th>السعر (USDT)</th><th>product_key</th></tr></thead><tbody></tbody></table>
+    </div>
+    <pre id="catOut" hidden></pre>
+  </div>
+
+  <h2>طلب تجريبي</h2>
+  <div class="card">
+    <div class="warn">اكتب آي دي لاعب حقيقي أو وهمي — في الوضع التجريبي مفيش شحن فعلي. الباقة اللي هتختارها من الجدول فوق بتتملا هنا لوحدها.</div>
+    <label for="pk">product_key</label>
+    <input id="pk" placeholder="topup/pubg-mobile/global/325 UC" />
+    <label for="pid">آي دي اللاعب</label>
+    <input id="pid" placeholder="512345678" />
+    <label for="bref">مرجعك (اختياري)</label>
+    <input id="bref" placeholder="7S-TEST-1" />
+    <div class="row" style="margin-top:14px">
+      <button id="send">أرسل طلب تجريبي</button>
+      <span class="muted" id="sendState"></span>
+    </div>
+    <pre id="orderOut" hidden></pre>
+  </div>
+</div>
+<script>
+(function () {
+  var SB = 'https://sqwwcgvtpbmhsksyrtol.supabase.co';
+  var KEY = 'sb_publishable_zg1pd7on5tF3nU_rcrrZLA_uqDp_1oZ';
+  var $ = function (id) { return document.getElementById(id); };
+
+  function token() {
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (!k || k.indexOf('sb-') !== 0 || k.indexOf('auth-token') < 0) continue;
+        var v = JSON.parse(localStorage.getItem(k) || '{}');
+        if (v && v.access_token) return v.access_token;
+        if (v && v.currentSession && v.currentSession.access_token) return v.currentSession.access_token;
+      }
+    } catch (e) {}
+    return '';
+  }
+
+  function rpc(name, body) {
+    var t = token();
+    if (!t) return Promise.reject(new Error('سجل دخولك من لوحة التحكم الأول'));
+    return fetch(SB + '/rest/v1/rpc/' + name, {
+      method: 'POST',
+      headers: { apikey: KEY, authorization: 'Bearer ' + t, 'content-type': 'application/json' },
+      body: JSON.stringify(body || {})
+    }).then(function (r) {
+      return r.text().then(function (txt) {
+        if (!r.ok) throw new Error(txt.slice(0, 300) || ('HTTP ' + r.status));
+        try { return JSON.parse(txt); } catch (e) { return txt; }
+      });
+    });
+  }
+
+  function show(el, v) {
+    el.hidden = false;
+    el.textContent = typeof v === 'string' ? v : JSON.stringify(v, null, 2);
+  }
+
+  function poll(id, el, tries) {
+    tries = tries || 0;
+    rpc('supplier_result', { p_id: id }).then(function (res) {
+      if (res && res.pending && tries < 20) {
+        el.textContent = 'بانتظار رد المورد… (' + (tries + 1) + ')';
+        setTimeout(function () { poll(id, el, tries + 1); }, 1000);
+        return;
+      }
+      show(el, res);
+    }).catch(function (e) { show(el, 'خطأ: ' + e.message); });
+  }
+
+  rpc('supplier_live_on').then(function (on) {
+    var f = $('flag');
+    f.className = 'pill' + (on ? ' on' : '');
+    f.textContent = on ? 'الربط الحقيقي شغال' : 'الربط الحقيقي مقفول (تجريبي بس)';
+  }).catch(function (e) { $('flag').textContent = e.message; });
+
+  $('ping').addEventListener('click', function () {
+    var b = this; b.disabled = true;
+    rpc('supplier_ping').then(function (id) { poll(id, $('pingOut')); })
+      .catch(function (e) { show($('pingOut'), 'خطأ: ' + e.message); })
+      .then(function () { b.disabled = false; });
+  });
+
+  $('loadCatalog').addEventListener('click', function () {
+    var b = this; b.disabled = true;
+    var out = $('catOut');
+    rpc('supplier_catalog', { p_game: $('game').value.trim() }).then(function (id) {
+      rpc('supplier_result', { p_id: id }).then(function (res) {
+        var body = res && res.body;
+        if (!body || !body.categories) { show(out, res); return; }
+        var rows = [];
+        body.categories.forEach(function (c) {
+          (c.groups || []).forEach(function (g) {
+            (g.products || []).forEach(function (p) { rows.push([p.name, p.price, p.product_key]); });
+          });
+        });
+        var tb = $('cat').querySelector('tbody');
+        tb.innerHTML = '';
+        rows.slice(0, 80).forEach(function (r) {
+          var tr = document.createElement('tr');
+          tr.innerHTML = '<td>' + r[0] + '</td><td>' + r[1] + '</td><td class="k">' + r[2] + '</td>';
+          tr.style.cursor = 'pointer';
+          tr.addEventListener('click', function () { $('pk').value = r[2]; });
+          tb.appendChild(tr);
+        });
+        $('catWrap').hidden = false;
+        out.hidden = true;
+      }).catch(function (e) { show(out, 'خطأ: ' + e.message); });
+    }).catch(function (e) { show(out, 'خطأ: ' + e.message); })
+      .then(function () { b.disabled = false; });
+  });
+
+  $('send').addEventListener('click', function () {
+    var b = this; b.disabled = true;
+    var st = $('sendState');
+    st.textContent = 'بنرسل…';
+    rpc('supplier_test_order', {
+      p_product_key: $('pk').value.trim(),
+      p_player_id: $('pid').value.trim(),
+      p_buyer_ref: $('bref').value.trim()
+    }).then(function (id) {
+      st.textContent = 'طلب رقم ' + id + ' — بنستنى الرد';
+      poll(id, $('orderOut'));
+    }).catch(function (e) { show($('orderOut'), 'خطأ: ' + e.message); st.textContent = ''; })
+      .then(function () { b.disabled = false; });
+  });
+})();
+</script>
+  <script defer src="/7store/s7adminstop.20261213-0830.js"></script>
+  <script defer src="/7store/s7design.20261213-0830.js"></script>
+  <script defer src="/7store/s7lazy.20261213-0830.js"></script>
+</body>
+</html>
