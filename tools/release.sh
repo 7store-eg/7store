@@ -3,44 +3,59 @@
 #
 #   bash tools/release.sh 20261213-0600
 #
-# What it does, in one deploy:
-#   1. puts the real pages back (the commit before the maintenance notice),
-#   2. points them at the bundles that exist and adds the lazy-image helper,
-#   3. stamps one build id across every page and deletes the older bundle files,
-#   4. restores the stylesheet under the new build id.
-# Ordering permissions and the phone gate are separate SQL steps (see below), so
-# the pages and the server rules land together.
+# One deploy does all of it: the real pages come back, they point at the bundles that
+# exist, the lazy-image helper and the maintenance gate are wired in, the phone
+# confirmation step rides on /login and /account, and one build id is stamped across
+# every page while the older bundle files are deleted.
+#
+# Ordering permissions and the phone gate are separate SQL steps, printed at the end,
+# so the pages and the server rules land together.
 set -euo pipefail
 BUILD="${1:?usage: release.sh <build-id>  e.g. 20261213-0600}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
-MAINT_BASE="bdcf5f2b"      # the commit whose parent still has the real pages
-echo "1/5 restoring pages from $MAINT_BASE^"
-git checkout "$MAINT_BASE^" -- . ':!db' ':!tools' || {
-  echo "could not restore pages from git"; exit 1; }
+PAGES_COMMIT="943abbaa"   # the last commit that still had the real pages
 
-echo "2/5 pointing pages at the bundles that exist"
+echo "1/5 restoring the real pages from $PAGES_COMMIT"
+git checkout "$PAGES_COMMIT" -- . ':!db' ':!tools'
+
+echo "2/5 pointing pages at bundles that exist and wiring the helpers"
 python3 - "$BUILD" <<'PY'
-import pathlib, re, sys, glob
+import glob, json, pathlib, re, shutil, sys
+
+build = sys.argv[1]
 root = pathlib.Path('.')
-entry = sorted(glob.glob('assets/index-*.js'))[-1]
-chunk = sorted(glob.glob('assets/store-supabase-*.js'))[-1]
-css = 'assets/index-20261213-0348.css'
-for p in root.rglob('*.html'):
+assets = root / 'assets'
+
+entry = sorted(glob.glob('assets/index-*.js'))[-1].split('/')[-1]
+chunk = sorted(glob.glob('assets/store-supabase-*.js'))[-1].split('/')[-1]
+css = 'index-%s.css' % build
+
+# the stylesheet the pages will ask for has to exist before stamp-build reads it
+shutil.copyfile('tools/storefront.css', str(assets / css))
+
+# build.json must name the entry that exists, or rotate() bails out
+data = json.loads((root / 'build.json').read_text(encoding='utf8'))
+data['entry'] = '/7store/assets/' + entry
+(root / 'build.json').write_text(json.dumps(data, ensure_ascii=False), encoding='utf8')
+
+pages = 0
+for p in sorted(root.rglob('*.html')):
     if '.git' in p.parts or p.name == 'google97b7826230dfc1bd.html':
         continue
     t = p.read_text(encoding='utf8')
-    t2 = re.sub(r'index-\d{8}-\d{4}\.js', entry.split('/')[-1], t)
-    t2 = re.sub(r'store-supabase-\d{8}-\d{4}\.js', chunk.split('/')[-1], t2)
-    t2 = re.sub(r'index-\d{8}-\d{4}\.css', css.split('/')[-1], t2)
+    t2 = re.sub(r'index-\d{8}-\d{4}\.js', entry, t)
+    t2 = re.sub(r'store-supabase-\d{8}-\d{4}\.js', chunk, t2)
+    t2 = re.sub(r'index-\d{8}-\d{4}\.css', css, t2)
     if 's7gate.js' not in t2:
         t2 = t2.replace('</head>', '  <script defer src="/7store/s7gate.js"></script>\n</head>')
     if 's7lazy.js' not in t2:
         t2 = t2.replace('</body>', '  <script defer src="/7store/s7lazy.js"></script>\n</body>')
     if t2 != t:
         p.write_text(t2, encoding='utf8')
-print('pages repointed')
+        pages += 1
+print('pages repointed:', pages)
 
 for rel in ('login/index.html', 'account/index.html'):
     q = root / rel
@@ -48,7 +63,8 @@ for rel in ('login/index.html', 'account/index.html'):
         continue
     t = q.read_text(encoding='utf8')
     if 's7verifyboot.js' not in t:
-        t = t.replace('</body>', '  <script defer src="/7store/s7verify.js"></script>' + chr(10) + '  <script defer src="/7store/s7verifyboot.js"></script>' + chr(10) + '</body>')
+        t = t.replace('</body>', '  <script defer src="/7store/s7verify.js"></script>\n'
+                                '  <script defer src="/7store/s7verifyboot.js"></script>\n</body>')
         q.write_text(t, encoding='utf8')
         print('verify step added to', rel)
 PY
@@ -63,9 +79,13 @@ echo "5/5 syntax check"
 node --check "assets/index-${BUILD}.js"
 node --check "assets/store-supabase-${BUILD}.js"
 node --check sw.js
+node --check s7gate.js
+node --check s7lazy.js
+node --check s7verifyboot.js
+
 echo
-echo "now, in this order:"
+echo "ready. now, in this order:"
 echo "  psql -f db/2026-12-13-maintenance-off.sql      # order permissions back"
-echo "  psql -f db/2026-12-13-order-phone-gate.sql     # (only if the verify screen is live)"
-echo "  update public.settings set value = jsonb_set(value,'{on}','true') where key='orders_require_phone_verified';"
+echo "  update public.settings set value = jsonb_set(value,'{on}','false') where key='maintenance';"
+echo "  # the phone gate stays off until the verify screen is live for real customers"
 echo "  git add -A && git commit -m 'release: $BUILD' && git push origin gh-pages"

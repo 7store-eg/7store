@@ -93,6 +93,23 @@ Open item: what the app does for an OAuth account that has no phone yet. It must
 
 - Nothing opens before 12:00 noon, and only when he says open.
 
+
+## Release rehearsal (done, 03:55)
+
+`tools/release.sh` was run end to end in a fresh clone against build `20261213-0500` and passed:
+89 pages stamped, 25 helpers hashed, 94 pages repointed, images versioned, stylesheet restored,
+`node --check` clean on both bundles, `sw.js`, the gate, the lazy helper and the verify helper.
+
+Two bugs it caught and that are now fixed in the script:
+- the stylesheet name was hardcoded, so stamp-build tried to read a file that no longer existed;
+  the script now writes the stylesheet under the target build id before stamping.
+- `build.json` had to name an entry that exists, otherwise rotate() bails out and the pages keep
+  pointing at deleted bundles.
+
+Checked in the rehearsal output: `/index.html` carries `s7gate.<build>.js` in the head and
+`s7lazy.<build>.js` before `</body>`, `/login/index.html` carries `s7verify` and `s7verifyboot`,
+and `assets/` holds exactly one build.
+
 ## Release (do not run until the owner says go)
 
 `bash tools/release.sh <build-id>` restores the real pages, repoints them at the live bundles,
