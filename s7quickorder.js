@@ -79,12 +79,15 @@
 
   function tick() {
     var b = continueBtn();
-    if (!b) { if (bar) bar.style.display = 'none'; return; }
+    if (!b) { if (bar && bar.style.display !== 'none') bar.style.display = 'none'; return; }
     if (!bar) buildBar();
-    var c = chosen();
-    barText.textContent = c || T('اختار باقة الأول', 'Pick a package first');
-    bar.style.display = 'flex';
-    document.body.style.paddingBottom = '76px';
+    var c = chosen() || T('اختار باقة الأول', 'Pick a package first');
+    /* write only when the value changed: assigning textContent replaces the text
+       node every time, which is a DOM mutation, which wakes the observer below,
+       which calls tick again — that is how this hung a phone. */
+    if (barText.textContent !== c) barText.textContent = c;
+    if (bar.style.display !== 'flex') bar.style.display = 'flex';
+    if (document.body.style.paddingBottom !== '76px') document.body.style.paddingBottom = '76px';
   }
 
   /* ---- 3. errors land in site_events so the funnel shows them ---- */
@@ -118,7 +121,14 @@
   function boot() {
     comparison();
     tick();
-    try { new MutationObserver(function () { comparison(); tick(); }).observe(document.body, { childList: true, subtree: true }); } catch (e) {}
+    var queued = false;
+    try {
+      new MutationObserver(function () {
+        if (queued) return;
+        queued = true;
+        setTimeout(function () { queued = false; comparison(); tick(); }, 300);
+      }).observe(document.body, { childList: true, subtree: true });
+    } catch (e) {}
     setInterval(tick, 1200);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
