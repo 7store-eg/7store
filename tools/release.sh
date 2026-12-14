@@ -58,6 +58,8 @@ for p in sorted(root.rglob('*.html')):
         t2 = t2.replace('</body>', '  <script defer src="/7store/s7suppliernav.js"></script>\n</body>')
     if 'admin' in p.parts and 's7adminfast.js' not in t2:
         t2 = t2.replace('<script type="module"', '  <script src="/7store/s7adminfast.js"></script>\n    <script type="module"', 1)
+    if 's7mirror.js' not in t2:
+        t2 = t2.replace('<head>', '<head>\n  <script src="/7store/s7mirror.js"></script>', 1)
     if 's7gate.js' not in t2:
         t2 = t2.replace('</head>', '  <script defer src="/7store/s7gate.js"></script>\n</head>')
     if os.environ.get('S7_DESIGN') == '1' and 's7design.css' not in t2:
