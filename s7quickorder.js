@@ -43,7 +43,7 @@
     return null;
   }
   function chosen() {
-    var r = document.querySelector('input[type=radio]:checked');
+    var r = document.querySelector('[role=radio][aria-checked=true]') || document.querySelector('input[type=radio]:checked');
     if (!r) return '';
     var card = r.closest('label') || r.parentElement;
     var txt = card ? (card.textContent || '').replace(/\s+/g, ' ').trim() : '';
@@ -77,9 +77,24 @@
     document.body.appendChild(bar);
   }
 
+  /* the app itself pins a bar with the chosen price once a package is picked —
+     if its continue button already sits in a fixed/sticky box, mine is a duplicate
+     and stays out of the way. */
+  function ownBar() {
+    var b = continueBtn();
+    if (!b) return null;
+    var el = b, n = 0;
+    while (el && el !== document.body && n++ < 14) {
+      var p = getComputedStyle(el).position;
+      if (p === 'fixed' || p === 'sticky') return el;
+      el = el.parentElement;
+    }
+    return null;
+  }
+
   function tick() {
     var b = continueBtn();
-    if (!b) { if (bar && bar.style.display !== 'none') bar.style.display = 'none'; return; }
+    if (!b || ownBar()) { if (bar && bar.style.display !== 'none') bar.style.display = 'none'; return; }
     if (!bar) buildBar();
     var c = chosen() || T('اختار باقة الأول', 'Pick a package first');
     /* write only when the value changed: assigning textContent replaces the text
