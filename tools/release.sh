@@ -15,10 +15,12 @@ BUILD="${1:?usage: release.sh <build-id>  e.g. 20261213-0600}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
-PAGES_COMMIT="943abbaa"   # the last commit that still had the real pages
-
-echo "1/5 restoring the real pages from $PAGES_COMMIT"
-git checkout "$PAGES_COMMIT" -- . ':!db' ':!tools'
+# 1/5 used to be `git checkout 943abbaa -- . ':!db' ':!tools'`, which put every
+# tracked file back to the pre-maintenance commit and silently undid anything
+# edited since (the SEO title and description, page copy, the download page...).
+# The branch carries the real pages itself now, so the build reads the working
+# tree and nothing is reset. Keep edits in the files; they survive a release.
+echo "1/5 using the pages in the working tree (no reset to a base commit)"
 
 echo "2/5 pointing pages at bundles that exist and wiring the helpers"
 python3 - "$BUILD" <<'PY'
