@@ -52,30 +52,41 @@ for p in sorted(root.rglob('*.html')):
     t2 = re.sub(r'index-\d{8}-\d{4}\.css', css, t2)
     if 'rel="preconnect"' not in t2:
         t2 = t2.replace('</head>', '  <link rel="preconnect" href="https://sqwwcgvtpbmhsksyrtol.supabase.co" crossorigin>\n  <link rel="dns-prefetch" href="https://sqwwcgvtpbmhsksyrtol.supabase.co">\n</head>')
-    if 'admin' in p.parts and 's7adminstop.js' not in t2:
+    if 'admin' in p.parts and 's7adminstop' not in t2:
         t2 = t2.replace('</body>', '  <script defer src="/7store/s7adminstop.js"></script>\n</body>')
-    if 'admin' in p.parts and 's7suppliernav.js' not in t2:
+    if 'admin' in p.parts and 's7suppliernav' not in t2:
         t2 = t2.replace('</body>', '  <script defer src="/7store/s7suppliernav.js"></script>\n</body>')
-    if 'admin' in p.parts and 's7adminfast.js' not in t2:
+    if 'admin' in p.parts and 's7adminfast' not in t2:
         t2 = t2.replace('<script type="module"', '  <script src="/7store/s7adminfast.js"></script>\n    <script type="module"', 1)
-    if 's7mirror.js' not in t2:
+    if 's7mirror' not in t2:
         t2 = t2.replace('<head>', '<head>\n  <script src="/7store/s7mirror.js"></script>', 1)
     if 'admin' in p.parts:
         t2 = re.sub(r's7adminmobile\.css\?v=\d{8}-\d{4}', 's7adminmobile.css?v=' + build, t2)
     if 'admin' in p.parts and 's7adminmobile.css' not in t2:
         t2 = t2.replace('</head>', '  <link rel="stylesheet" href="/7store/s7adminmobile.css?v=' + build + '">\n</head>')
-    if 'admin' in p.parts and 's7adminmobile.js' not in t2:
+    if 'admin' in p.parts and 's7adminmobile' not in t2:
         t2 = t2.replace('</body>', '  <script defer src="/7store/s7adminmobile.js"></script>\n</body>')
-    if 's7gate.js' not in t2:
+    if 's7gate' not in t2:
         t2 = t2.replace('</head>', '  <script defer src="/7store/s7gate.js"></script>\n</head>')
     if os.environ.get('S7_DESIGN') == '1' and 's7design.css' not in t2:
         t2 = t2.replace('</head>', '  <link rel="stylesheet" href="/7store/s7design.css?v=' + build + '">\n</head>')
-    if os.environ.get('S7_DESIGN') == '1' and 's7design.js' not in t2:
+    if os.environ.get('S7_DESIGN') == '1' and 's7design' not in t2:
         t2 = t2.replace('</body>', '  <script defer src="/7store/s7design.js"></script>\n</body>')
-    if p.parts and p.parts[0] == 'g' and 's7quickorder.js' not in t2:
+    if p.parts and p.parts[0] == 'g' and 's7quickorder' not in t2:
         t2 = t2.replace('</body>', '  <script defer src="/7store/s7quickorder.js"></script>\n</body>')
-    if 's7lazy.js' not in t2:
+    if 's7lazy' not in t2:
         t2 = t2.replace('</body>', '  <script defer src="/7store/s7lazy.js"></script>\n</body>')
+    # every release used to append another copy of each helper (the guard looked
+    # for the unhashed name). Collapse duplicate script tags down to one.
+    seen = set()
+    def _keep(m):
+        src = m.group(1)
+        base = re.sub(r"\\.[0-9]{8}-[0-9]{4}\\.js$", ".js", src)
+        if base in seen:
+            return ""
+        seen.add(base)
+        return m.group(0)
+    t2 = re.sub(r'<script[^>]*src="([^"]+)"[^>]*></script>', _keep, t2)
     if t2 != t:
         p.write_text(t2, encoding='utf8')
         pages += 1
@@ -86,7 +97,7 @@ for rel in ('login/index.html', 'account/index.html'):
     if not q.exists():
         continue
     t = q.read_text(encoding='utf8')
-    if 's7verifyboot.js' not in t:
+    if 's7verifyboot' not in t:
         t = t.replace('</body>', '  <script defer src="/7store/s7verify.js"></script>\n'
                                 '  <script defer src="/7store/s7verifyboot.js"></script>\n</body>')
         q.write_text(t, encoding='utf8')
