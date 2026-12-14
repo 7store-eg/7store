@@ -1,0 +1,52 @@
+/* 7 Store — لوحة التحكم على الموبايل.
+   الجداول العريضة كانت بتطلع سكرول أفقي على التليفون، والأزرار صغيرة.
+   تحت 760px كل صف جدول بقى كارت: كل خانة معاها اسم عمودها من الـJS
+   (data-s7label)، والأزرار والحقول بقت بمقاس إصبع. */
+
+@media (max-width: 760px) {
+  html, body { max-width: 100%; overflow-x: hidden; }
+  body { -webkit-text-size-adjust: 100%; }
+
+  /* الجدول: كروت بدل صفوف عريضة */
+  table { width: 100% !important; display: block; border-collapse: separate; border-spacing: 0; }
+  thead { display: none !important; }
+  tbody { display: block; width: 100%; }
+  tbody tr {
+    display: block; margin: 0 0 10px; padding: 6px 12px;
+    background: #14161b; border: 1px solid #2a2d36; border-radius: 12px;
+  }
+  tbody td {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+    padding: 7px 0; border: 0; text-align: right;
+    white-space: normal !important; word-break: break-word; overflow-wrap: anywhere;
+  }
+  tbody td::before {
+    content: attr(data-s7label);
+    flex: 0 0 40%; text-align: left;
+    color: #8b93a7; font-size: 11.5px; font-weight: 700; line-height: 1.6;
+  }
+  tbody td[data-s7label=""]::before { content: ""; flex: 0 0 0; }
+  tbody td:empty { display: none; }
+
+  /* إصبع مش ماوس */
+  button, [role="button"], .btn, a.btn, input[type="submit"] { min-height: 44px; padding: 10px 14px !important; font-size: 14px !important; }
+  input, select, textarea { min-height: 44px; font-size: 16px !important; }
+
+  /* العناوين والمسافات */
+  h1 { font-size: 20px !important; line-height: 1.35; }
+  h2 { font-size: 17px !important; }
+  h3 { font-size: 15px !important; }
+
+  /* القائمة الجانبية: شريط أفقي بيتزحلق بدل ما تزق المحتوى */
+  nav, aside, [class*="sidebar"], [class*="Sidebar"] { position: static !important; width: 100% !important; max-width: 100% !important; }
+  [class*="sidebar"] ul, [class*="Sidebar"] ul { display: flex !important; flex-wrap: nowrap; overflow-x: auto; gap: 8px; padding: 8px 10px; margin: 0; -webkit-overflow-scrolling: touch; }
+  [class*="sidebar"] li, [class*="Sidebar"] li { flex: 0 0 auto; margin: 0 !important; }
+  [class*="sidebar"] li a, [class*="Sidebar"] li a { display: block; padding: 11px 14px !important; border-radius: 10px; background: #191c22; white-space: nowrap; }
+
+  /* أي جدول أو كود طويل ما يكسرش الصفحة */
+  pre, code { white-space: pre-wrap; word-break: break-word; }
+  img { max-width: 100%; height: auto; }
+
+  /* زر «عرض كل الصفوف» */
+  .s7more { display: block; width: 100%; margin: 4px 0 14px; background: #232733; color: #e8e2d2; border: 1px solid #3a3f4d; border-radius: 12px; font-weight: 800; }
+}

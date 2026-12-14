@@ -6,7 +6,7 @@
    with a timeout, so a hung call fails like any other error: the panel shows its
    retry line and the rest of the section stays usable. */
 (function () {
-  var LIMIT = 12000;
+  var LIMIT = 6000;
   var orig = window.fetch;
   if (!orig) return;
 
