@@ -3,4 +3,4 @@ Allow: /
 Disallow: /admin
 Disallow: /account
 
-Sitemap: https://7store-eg.github.io/7store/sitemap.xml
+Sitemap: https://7store.dpdns.org/sitemap.xml
