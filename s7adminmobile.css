@@ -50,3 +50,17 @@
   /* زر «عرض كل الصفوف» */
   .s7more { display: block; width: 100%; margin: 4px 0 14px; background: #232733; color: #e8e2d2; border: 1px solid #3a3f4d; border-radius: 12px; font-weight: 800; }
 }
+
+@media (max-width: 760px) {
+  /* الهيدر: يلتف بدل ما يزق بعضه بره الشاشة */
+  .admin-mobile-head {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+    padding: 10px 12px; height: auto !important; min-height: 0 !important;
+  }
+  .admin-mobile-head a, .admin-mobile-head b { white-space: nowrap; font-size: 15px; }
+  .admin-mobile-head > * { flex: 0 0 auto; }
+  /* زر وقف الموقع بيتحط أكتر من مرة في الهيدر — نسيب واحد بس */
+  .admin-mobile-head [data-s7stop]:not(:first-of-type) { display: none !important; }
+  /* أي زر وقف بره الهيدر يبقى بعرض مناسب */
+  [data-s7stop] { max-width: 100%; }
+}
