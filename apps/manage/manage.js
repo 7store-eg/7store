@@ -193,7 +193,7 @@
     if (!app) return STORE.toast("اكتب اسم التطبيق");
     if (!ver) return STORE.toast("اكتب رقم الإصدار");
     if (!file) return STORE.toast("اختار ملف التطبيق");
-    if (file.size > STORE.MAX_BYTES) return STORE.toast("الملف أكبر من 300 ميجا");
+    if (file.size > STORE.MAX_BYTES) return STORE.toast("الملف أكبر من 50 ميجا، ده سقف التخزين المجاني");
 
     setBusy(true);
     setProgress(0.01);
