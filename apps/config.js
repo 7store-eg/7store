@@ -141,8 +141,16 @@ var STORE = (function () {
     toastTimer = setTimeout(function () { toastEl.classList.remove("on"); }, 2100);
   }
 
+  /* في تطبيق الأندرويد بنسلّم الرابط للجسر، وفي المتصفح بنفتحه عادي */
+  function download(url) {
+    if (window.AppStore && window.AppStore.download) {
+      try { window.AppStore.download(url); return; } catch (e) {}
+    }
+    window.location.href = url;
+  }
+
   return {
-    rpc: rpc, upload: upload, del: del, publicUrl: publicUrl, shareUrl: shareUrl,
+    rpc: rpc, upload: upload, del: del, publicUrl: publicUrl, shareUrl: shareUrl, download: download,
     privateUrl: privateUrl, fmtSize: fmtSize, fmtDate: fmtDate, copy: copy,
     toast: toast, basePath: basePath, MAX_BYTES: MAX_BYTES
   };

@@ -1,6 +1,7 @@
 (function () {
   var key = null;
   var items = [];
+  var latest = {};   /* اسم التطبيق → آخر نسخة موجودة */
   var busy = false;
 
   var $ = function (id) { return document.getElementById(id); };
@@ -75,7 +76,9 @@
       $("count").textContent = items.length + " نسخة في " + Object.keys(apps).length + " تطبيق";
     }
 
+    latest = {};
     items.forEach(function (v) {
+      if (!latest[v.app]) latest[v.app] = v;
       names[v.app] = 1;
       var letter = (v.app || "?").trim().charAt(0).toUpperCase();
       var card = document.createElement("article");
@@ -94,11 +97,15 @@
           "</div>" +
         "</div>" +
         '<div class="vacts">' +
+          '<button class="dlb" data-a="dl">تحميل</button>' +
           '<button class="c" data-a="copy">انسخ اللينك</button>' +
           '<button data-a="qr">QR</button>' +
           '<button class="d" data-a="del">حذف</button>' +
         "</div>";
 
+      card.querySelector('[data-a="dl"]').addEventListener("click", function () {
+        STORE.download(STORE.publicUrl(v.file_path, Date.parse(v.created_at) || 1));
+      });
       card.querySelector('[data-a="copy"]').addEventListener("click", function () {
         var url = STORE.shareUrl(v.slug);
         STORE.copy(url).then(function () { STORE.toast("اللينك اتنسخ"); },
@@ -109,6 +116,8 @@
       card.querySelector('[data-a="del"]').addEventListener("click", function () { remove(v); });
       list.appendChild(card);
     });
+
+    updateReplaceHint();
 
     var dl = $("appNames");
     dl.innerHTML = "";
@@ -168,6 +177,21 @@
     $("upGo").textContent = on ? "بيترفع…" : "ارفع النسخة";
   }
 
+  function updateReplaceHint() {
+    var name = ($("appIn").value || "").trim();
+    var old = latest[name];
+    var box = $("replaceHint");
+    if (old) {
+      box.textContent = "ده هيشيل النسخة القديمة (v" + old.version + ") ولينكها هيقف";
+      box.hidden = false;
+      if (!$("labelIn").value.trim()) $("labelIn").value = old.label || "";
+    } else {
+      box.hidden = true;
+    }
+  }
+  $("appIn").addEventListener("input", updateReplaceHint);
+  $("appIn").addEventListener("change", updateReplaceHint);
+
   function labelValue() {
     return ($("labelIn").value || "").trim();
   }
@@ -222,6 +246,13 @@
     if (!file) return STORE.toast("اختار ملف التطبيق");
     if (file.size > STORE.MAX_BYTES) return STORE.toast("الملف أكبر من 50 ميجا، ده سقف التخزين المجاني");
 
+    var prev = latest[app];
+    if (prev) {
+      var go = confirm("فيه نسخة قديمة لـ " + app + " (v" + prev.version + ").\n" +
+                       "لو كملت، القديمة هتتشال ولينكها هيقف.\nتكمل؟");
+      if (!go) return;
+    }
+
     setBusy(true);
     setProgress(0.01);
 
@@ -246,6 +277,8 @@
     }).then(function (done) {
       if (!done || !done.ok) throw new Error(done && done.error);
       setProgress(1);
+      /* الملف القديم بيتشال من التخزين بعد ما النسخة الجديدة تتحفظ */
+      (done.removed || []).forEach(function (path) { STORE.del(path).catch(function () {}); });
       STORE.toast("النسخة اترفعت ✔");
       upForm.reset();
       $("upForm").hidden = true;
