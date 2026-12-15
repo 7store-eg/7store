@@ -1,0 +1,67 @@
+# /apps — the owner's private app store
+
+Written 2026-12-15 with the build. Read this before touching `apps/` or `tools/release.sh`.
+
+## What it is
+
+Two static pages and a small database API. He uploads a build once, then sends one
+link per build to whoever needs it.
+
+- `/apps/manage/` — his page. Opens only with the key in the URL fragment
+  (`#k=<64 hex>`). Lists every build with icon, name, version, size and date, and
+  gives each one a copy-link button, a QR code and a delete button. The upload form
+  is on the same page.
+- `/apps/a/?v=<slug>` — the page a share link opens. One build, its name, version,
+  size, a download button and Arabic install notes. No list, no links to anything
+  else, `noindex`, and `/apps` is disallowed in `robots.txt` and absent from the
+  sitemap.
+
+## Where the pieces live
+
+- **Pages** are plain files in `apps/` (no build step, relative paths only). They work
+  at `/apps/` on the domain and at `/7store/apps/` on GitHub Pages. Never write the
+  literal `/7store/` in them: the Cloudflare Pages build rewrites that string
+  everywhere (see `live-build-transform.md`).
+- **Database**: tables `appstore_config`, `appstore_apps`, `appstore_versions`,
+  `appstore_upload_tickets`, `appstore_delete_tickets`, plus the RPCs
+  `appstore_list`, `appstore_upload_start`, `appstore_upload_commit`,
+  `appstore_delete`, `appstore_rotate_key`, `appstore_share`. Applied from
+  `db/2026-12-15-appstore.sql`. Only the sha256 of the key is stored.
+- **Files**: Supabase Storage bucket `apps`, public for download, no list policy.
+  A build sits at `<ticket>/<file name>` where the ticket is 24 random hex
+  characters, so a path cannot be guessed from the list.
+
+## How a write is authorised
+
+The anon key is public (it is in `apps/config.js`, same key the storefront ships), so
+writes are never granted to it directly:
+
+1. `appstore_upload_start(key, …)` checks the key and mints a one-shot ticket row.
+2. The browser uploads straight to storage. The bucket's INSERT policy only accepts a
+   path whose first segment is an unused, unexpired ticket (`appstore_upload_allowed`).
+3. `appstore_upload_commit(key, ticket, size)` marks the ticket used, inserts the
+   version row and hands back the share slug.
+
+Delete works the same way in reverse: the RPC removes the row and mints a delete
+ticket, and the storage DELETE policy accepts only paths with a live delete ticket
+(`appstore_delete_allowed`). A SELECT policy scoped to delete tickets is required
+too, because a Postgres DELETE needs to read the row first.
+
+Do not add a plain INSERT policy to the `apps` bucket, and do not grant `anon` any
+table privilege. Everything goes through the RPCs.
+
+## Things that bite
+
+- `tools/release.sh` skips `apps/` when it rewrites pages. If a future release script
+  forgets that, the store helpers (`s7mirror`, `s7gate`, `s7lazy`) get injected into
+  the private page and the share page and break both.
+- `app.css` is served with a 4 hour cache. When a style change has to land at once,
+  bump the `?v=` on the stylesheet link in both pages.
+- App names are often Latin. `.vname` and `#appName` carry `dir="auto"`, otherwise
+  "7 Save Share" renders as "Save Share 7" inside the Arabic page.
+- Download URLs carry `?v=<upload time>`. Without it the Supabase CDN keeps serving a
+  deleted build for up to an hour.
+- The key lives in the URL fragment on purpose: fragments are never sent to a server
+  and never appear in Cloudflare logs. A lost key cannot be recovered, only replaced
+  from a page that still has one.
+- Storage is the store's own Supabase project: 1 GB free for both, 300 MB per file.
