@@ -171,7 +171,8 @@
     pct.textContent = "";
   }
 
-  var pendingUpload = false;
+  var pendingUpload = false;     /* النافذة مفتوحة مستنية تأكيد */
+  var confirmedReplace = false;  /* دوس استبدال */
 
   function setBusy(on) {
     busy = on;
@@ -237,12 +238,13 @@
 
   $("replaceNo").addEventListener("click", function () {
     pendingUpload = false;
+    confirmedReplace = false;
     $("replaceModal").classList.remove("on");
   });
   $("replaceGo").addEventListener("click", function () {
     $("replaceModal").classList.remove("on");
-    if (!pendingUpload) return;
     pendingUpload = false;
+    confirmedReplace = true;
     upForm.dispatchEvent(new Event("submit", { cancelable: true }));
   });
 
@@ -261,7 +263,7 @@
     if (file.size > STORE.MAX_BYTES) return STORE.toast("الملف أكبر من 50 ميجا، ده سقف التخزين المجاني");
 
     var prev = latest[app];
-    if (prev) {
+    if (prev && !confirmedReplace) {
       /* استبدال نسخة قديمة: نأكد قبل ما نرفع */
       $("replaceText").textContent = "فيه نسخة قديمة من «" + app + "» (v" + prev.version +
         "). لو كملت، القديمة هتتشال من المخزن ولينكها هيقف.";
@@ -269,6 +271,7 @@
       pendingUpload = true;
       return;
     }
+    confirmedReplace = false;
 
     setBusy(true);
     setProgress(0.01);
