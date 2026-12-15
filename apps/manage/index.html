@@ -7,7 +7,7 @@
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#08080a">
 <title>مخزن التطبيقات</title>
-<link rel="stylesheet" href="../app.css?v=3">
+<link rel="stylesheet" href="../app.css?v=4">
 </head>
 <body>
 <div class="wrap">
@@ -53,10 +53,12 @@
         <input id="verIn" type="text" placeholder="1.0.0" autocomplete="off" inputmode="latin">
       </div>
       <div class="field">
-        <label>النوع</label>
-        <div class="seg" id="platSeg">
-          <button type="button" data-plat="phone" class="on">📱 تليفون</button>
-          <button type="button" data-plat="pc">💻 كمبيوتر</button>
+        <label for="labelIn">اسم النسخة اللي هيشوفه اللي بيحمّل</label>
+        <input id="labelIn" type="text" maxlength="60" placeholder="نسخة تليفون" autocomplete="off">
+        <div class="chips" id="labelChips">
+          <button type="button">نسخة تليفون</button>
+          <button type="button">نسخة كمبيوتر</button>
+          <button type="button">نسخة تليفون بربط الكمبيوتر</button>
         </div>
       </div>
       <div class="field">
@@ -90,6 +92,22 @@
       <div class="hint" style="margin-top:8px">لو غيرت الكود، اللينك القديم مايفتحش تاني — هتاخد لينك جديد تحفظه.</div>
     </div>
   </section>
+</div>
+
+<div class="modal" id="labelModal">
+  <div class="box" style="text-align:start">
+    <div style="font-weight:700;margin-bottom:9px">اسم النسخة</div>
+    <input id="labelEdit" type="text" maxlength="60" autocomplete="off">
+    <div class="chips" id="labelEditChips">
+      <button type="button">نسخة تليفون</button>
+      <button type="button">نسخة كمبيوتر</button>
+      <button type="button">نسخة تليفون بربط الكمبيوتر</button>
+    </div>
+    <div class="rowbtns" style="margin-top:12px">
+      <button class="btn small" id="labelSave" style="flex:1">حفظ</button>
+      <button class="btn ghost small" id="labelCancel" style="flex:1">إلغاء</button>
+    </div>
+  </div>
 </div>
 
 <div class="modal" id="qrModal">

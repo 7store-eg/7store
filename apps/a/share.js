@@ -32,7 +32,8 @@
     $("ver").textContent = r.version || "";
 
     var pc = r.platform === "pc";
-    $("platBadge").textContent = pc ? "💻 كمبيوتر" : "📱 تليفون";
+    $("platBadge").textContent = (pc ? "💻 " : "📱 ") +
+      (r.label || (pc ? "نسخة كمبيوتر" : "نسخة تليفون"));
     $("notesPhone").hidden = pc;
     $("notesPc").hidden = !pc;
     $("size").textContent = STORE.fmtSize(r.size);

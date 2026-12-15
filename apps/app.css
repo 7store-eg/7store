@@ -103,7 +103,8 @@ input[type=file]::file-selector-button{
 /* modal */
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.78);display:none;place-items:center;padding:22px;z-index:70}
 .modal.on{display:grid}
-.modal .box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;text-align:center;max-width:330px;width:100%}
+.modal .box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;text-align:center;max-width:340px;width:100%}
+.modal .box input{width:100%;background:#0d0d10;border:1px solid var(--line);border-radius:11px;color:var(--text);padding:11px 12px;font-family:inherit;font-size:14.5px}
 .modal canvas,.modal img{width:230px;height:230px;background:#fff;border-radius:12px;padding:8px;display:block;margin:10px auto}
 .modal .cap{font-size:12.5px;color:var(--muted);word-break:break-all;margin-top:4px}
 
@@ -128,10 +129,11 @@ input[type=file]::file-selector-button{
 @keyframes sp{to{transform:rotate(360deg)}}
 
 /* platform: تليفون / كمبيوتر */
-.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.seg button{background:#0d0d10;border:1px solid var(--line);color:var(--muted);border-radius:11px;
-  padding:11px 8px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit}
-.seg button.on{background:linear-gradient(180deg,#2a2410,#1a1508);border-color:var(--golddim);color:var(--gold)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chips button{background:#0d0d10;border:1px solid var(--line);color:var(--muted);border-radius:999px;
+  padding:6px 11px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit}
+.chips button:active{border-color:var(--golddim);color:var(--gold)}
 .plat{font-size:11px;color:#cfcfd6;border:1px solid var(--line);background:#0d0d10;border-radius:7px;padding:1px 7px}
+.plat.lab{font-family:inherit;cursor:pointer;color:var(--gold);border-color:var(--golddim);max-width:100%}
 .platbig{display:inline-block;margin-top:8px;font-size:12px;font-weight:700;color:var(--gold);
   border:1px solid var(--golddim);background:#161207;border-radius:999px;padding:3px 12px}
