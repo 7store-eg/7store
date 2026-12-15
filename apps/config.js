@@ -73,7 +73,7 @@ var STORE = (function () {
     return u;
   }
 
-  /* /apps أو /7store/apps حسب المكان اللي الصفحة بتتفتح منه */
+  /* المسار الأساسي: بيشتغل على الدومين وعلى جيت هاب من غير ما نكتب المسار */
   function basePath() {
     var p = location.pathname.replace(/\/+$/, "");
     p = p.replace(/\/(manage|a)$/, "");
