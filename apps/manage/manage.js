@@ -6,6 +6,8 @@
   var $ = function (id) { return document.getElementById(id); };
   var gate = $("gate"), panel = $("panel"), list = $("list"), empty = $("empty");
   var upForm = $("upForm"), bar = $("bar"), barI = $("barI"), pct = $("pct");
+  var platform = "phone";
+  var PLAT = { phone: "تليفون", pc: "كمبيوتر" };
 
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
@@ -85,6 +87,7 @@
           '<div class="vname" dir="auto">' + esc(v.app) + '</div>' +
           '<div class="vmeta">' +
             '<span class="pill">v' + esc(v.version) + "</span>" +
+            '<span class="plat">' + (v.platform === "pc" ? "💻 كمبيوتر" : "📱 تليفون") + "</span>" +
             "<span>" + esc(STORE.fmtSize(v.size)) + "</span>" +
             "<span>" + esc(STORE.fmtDate(v.created_at)) + "</span>" +
           "</div>" +
@@ -163,6 +166,22 @@
     $("upGo").textContent = on ? "بيترفع…" : "ارفع النسخة";
   }
 
+  function setPlatform(p) {
+    platform = p === "pc" ? "pc" : "phone";
+    var btns = document.querySelectorAll("#platSeg button");
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].classList.toggle("on", btns[i].getAttribute("data-plat") === platform);
+    }
+  }
+  document.querySelectorAll("#platSeg button").forEach(function (b) {
+    b.addEventListener("click", function () { setPlatform(b.getAttribute("data-plat")); });
+  });
+  $("fileIn").addEventListener("change", function () {
+    var f = $("fileIn").files[0];
+    if (!f) return;
+    setPlatform(/\.(exe|msi)$/i.test(f.name) ? "pc" : "phone");
+  });
+
   upForm.addEventListener("submit", function (e) {
     e.preventDefault();
     if (busy) return;
@@ -180,7 +199,7 @@
     setProgress(0.01);
 
     STORE.rpc("appstore_upload_start", {
-      p_key: key, p_app: app, p_version: ver, p_file_name: file.name
+      p_key: key, p_app: app, p_version: ver, p_file_name: file.name, p_platform: platform
     }).then(function (st) {
       if (!st || !st.ok) throw new Error(st && st.error);
       return STORE.upload(st.path, file, function (p) { setProgress(p * 0.85); })
@@ -202,6 +221,7 @@
       setProgress(1);
       STORE.toast("النسخة اترفعت ✔");
       upForm.reset();
+      setPlatform("phone");
       $("upForm").hidden = true;
       setTimeout(function () { clearProgress(); setBusy(false); }, 900);
       return open(key);

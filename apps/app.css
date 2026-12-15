@@ -126,3 +126,12 @@ input[type=file]::file-selector-button{
 .spin{width:26px;height:26px;border:3px solid #2a2a33;border-top-color:var(--gold);border-radius:50%;
   margin:0 auto 12px;animation:sp .8s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
+
+/* platform: تليفون / كمبيوتر */
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg button{background:#0d0d10;border:1px solid var(--line);color:var(--muted);border-radius:11px;
+  padding:11px 8px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit}
+.seg button.on{background:linear-gradient(180deg,#2a2410,#1a1508);border-color:var(--golddim);color:var(--gold)}
+.plat{font-size:11px;color:#cfcfd6;border:1px solid var(--line);background:#0d0d10;border-radius:7px;padding:1px 7px}
+.platbig{display:inline-block;margin-top:8px;font-size:12px;font-weight:700;color:var(--gold);
+  border:1px solid var(--golddim);background:#161207;border-radius:999px;padding:3px 12px}

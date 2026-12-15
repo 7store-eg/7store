@@ -30,6 +30,11 @@
 
     $("appName").textContent = r.app || "";
     $("ver").textContent = r.version || "";
+
+    var pc = r.platform === "pc";
+    $("platBadge").textContent = pc ? "💻 كمبيوتر" : "📱 تليفون";
+    $("notesPhone").hidden = pc;
+    $("notesPc").hidden = !pc;
     $("size").textContent = STORE.fmtSize(r.size);
     $("date").textContent = STORE.fmtDate(r.created_at);
 

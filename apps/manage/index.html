@@ -7,7 +7,7 @@
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#08080a">
 <title>مخزن التطبيقات</title>
-<link rel="stylesheet" href="../app.css?v=2">
+<link rel="stylesheet" href="../app.css?v=3">
 </head>
 <body>
 <div class="wrap">
@@ -51,6 +51,13 @@
       <div class="field">
         <label for="verIn">الإصدار</label>
         <input id="verIn" type="text" placeholder="1.0.0" autocomplete="off" inputmode="latin">
+      </div>
+      <div class="field">
+        <label>النوع</label>
+        <div class="seg" id="platSeg">
+          <button type="button" data-plat="phone" class="on">📱 تليفون</button>
+          <button type="button" data-plat="pc">💻 كمبيوتر</button>
+        </div>
       </div>
       <div class="field">
         <label for="iconIn">أيقونة التطبيق (اختياري)</label>

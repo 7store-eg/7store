@@ -7,7 +7,7 @@
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#08080a">
 <title>تحميل التطبيق</title>
-<link rel="stylesheet" href="../app.css?v=2">
+<link rel="stylesheet" href="../app.css?v=3">
 </head>
 <body>
 <div class="share">
@@ -20,13 +20,14 @@
     <div id="icoWrap"></div>
     <h1 id="appName" dir="auto">—</h1>
     <div class="vline">الإصدار <span id="ver">—</span></div>
+    <div class="platbig" id="platBadge"></div>
     <div class="stats">
       <span id="size">—</span>
       <span id="date">—</span>
     </div>
     <a class="dl" id="dl" href="#">تحميل التطبيق</a>
-    <div class="notes">
-      <h2>طريقة التثبيت</h2>
+    <div class="notes" id="notesPhone" hidden>
+      <h2>طريقة التثبيت على الأندرويد</h2>
       <ol>
         <li>اضغط «تحميل التطبيق» واستنى الملف ينزل خالص.</li>
         <li>افتح الملف من الإشعار أو من مجلد التنزيلات.</li>
@@ -34,6 +35,17 @@
         <li>اضغط «تثبيت» واستنى ثانية، وبعدها افتح التطبيق.</li>
       </ol>
       <div class="hint" style="margin-top:8px">لو الملف مش بيفتح، اتأكد إن التحميل كمل لآخره وجرب تاني.</div>
+    </div>
+
+    <div class="notes" id="notesPc" hidden>
+      <h2>طريقة التشغيل على الكمبيوتر</h2>
+      <ol>
+        <li>نزّل الملف واستنى التحميل يخلص، وبعدها افتحه من مجلد التنزيلات.</li>
+        <li>لو المتصفح قال إن الملف ممكن يكون خطر، اختار «الاحتفاظ» (Keep) وبعدها «الاحتفاظ على أي حال».</li>
+        <li>لو ظهرت نافذة «Windows protected your PC»، اضغط «More info» وبعدها «Run anyway».</li>
+        <li>كمّل التثبيت العادي، وبعدها افتح البرنامج من سطح المكتب.</li>
+      </ol>
+      <div class="hint" style="margin-top:8px">البرنامج مش موقّع رقميًا، فالرسايل دي طبيعية. لو Windows شاله لوحده، شغّل الملف تاني واختار السماح.</div>
     </div>
   </div>
 
