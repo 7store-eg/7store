@@ -171,6 +171,8 @@
     pct.textContent = "";
   }
 
+  var pendingUpload = false;
+
   function setBusy(on) {
     busy = on;
     $("upGo").disabled = on;
@@ -233,9 +235,21 @@
     }).catch(function () { STORE.toast("مش عرفت أغير الاسم"); });
   });
 
+  $("replaceNo").addEventListener("click", function () {
+    pendingUpload = false;
+    $("replaceModal").classList.remove("on");
+  });
+  $("replaceGo").addEventListener("click", function () {
+    $("replaceModal").classList.remove("on");
+    if (!pendingUpload) return;
+    pendingUpload = false;
+    upForm.dispatchEvent(new Event("submit", { cancelable: true }));
+  });
+
   upForm.addEventListener("submit", function (e) {
     e.preventDefault();
     if (busy) return;
+    if (pendingUpload) return;
     var app = $("appIn").value.trim();
     var ver = $("verIn").value.trim();
     var file = $("fileIn").files[0];
@@ -248,9 +262,12 @@
 
     var prev = latest[app];
     if (prev) {
-      var go = confirm("فيه نسخة قديمة لـ " + app + " (v" + prev.version + ").\n" +
-                       "لو كملت، القديمة هتتشال ولينكها هيقف.\nتكمل؟");
-      if (!go) return;
+      /* استبدال نسخة قديمة: نأكد قبل ما نرفع */
+      $("replaceText").textContent = "فيه نسخة قديمة من «" + app + "» (v" + prev.version +
+        "). لو كملت، القديمة هتتشال من المخزن ولينكها هيقف.";
+      $("replaceModal").classList.add("on");
+      pendingUpload = true;
+      return;
     }
 
     setBusy(true);
