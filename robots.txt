@@ -2,5 +2,6 @@ User-agent: *
 Allow: /
 Disallow: /admin
 Disallow: /account
+Disallow: /apps
 
 Sitemap: https://7store.dpdns.org/sitemap.xml

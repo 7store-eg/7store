@@ -47,6 +47,10 @@ pages = 0
 for p in sorted(root.rglob('*.html')):
     if '.git' in p.parts or p.name == 'google97b7826230dfc1bd.html':
         continue
+    # the private app store under /apps/ is its own little site: no store helpers,
+    # no build stamp, and the mirror/gate scripts would break it
+    if p.parts and p.parts[0] == 'apps':
+        continue
     t = p.read_text(encoding='utf8')
     t2 = re.sub(r'index-\d{8}-\d{4}\.js', entry, t)
     t2 = re.sub(r'store-supabase-\d{8}-\d{4}\.js', chunk, t2)
