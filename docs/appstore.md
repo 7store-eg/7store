@@ -51,6 +51,35 @@ too, because a Postgres DELETE needs to read the row first.
 Do not add a plain INSERT policy to the `apps` bucket, and do not grant `anon` any
 table privilege. Everything goes through the RPCs.
 
+## One build per app, per platform
+
+`appstore_upload_commit` deletes every other version of the same app **and the same
+platform** before it inserts the new one, so a stale share slug stops resolving the
+moment a new build lands and the old file path is handed back as a delete ticket
+(the page removes the bytes). Per platform, not per app name: he keeps a phone build
+and a Windows build of the same project under one app name, and replacing by name
+alone would delete the other one. The app row keeps its icon; a blank label inherits
+the previous version's label.
+
+The page confirms the replace twice: an inline warning while he types an existing app
+name, and a modal before the upload starts.
+
+## The Android app
+
+`eg.store7.appstore` (label «مخزن التطبيقات», 41 KB) is a WebView on
+`/apps/manage/` with the owner key baked into `MainActivity.START_URL`, built from
+`/tmp/apk` with build-tools 34 + platform 34 + JDK 17 (aapt2, javac, d8, zipalign,
+apksigner). It hands each download to Android's DownloadManager and remembers the
+URL it last loaded with `#k=`, so regenerating the key only needs the new key pasted
+once inside the app.
+
+The APK contains his key: it must never be sent to anyone else.
+
+Signing key: keystore archived in `app_build_artifacts` as `appstore-keystore.jks`
+(alias `appstore`), password in the vault entry «متجر التطبيقات — مفتاح توقيع APK».
+A later rebuild needs that password through `tools vault write-file`, which asks the
+owner to allow sandbox use.
+
 ## Things that bite
 
 - `tools/release.sh` skips `apps/` when it rewrites pages. If a future release script
