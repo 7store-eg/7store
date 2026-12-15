@@ -82,7 +82,7 @@
       card.innerHTML =
         iconHtml(v.icon_path, letter) +
         '<div>' +
-          '<div class="vname">' + esc(v.app) + '</div>' +
+          '<div class="vname" dir="auto">' + esc(v.app) + '</div>' +
           '<div class="vmeta">' +
             '<span class="pill">v' + esc(v.version) + "</span>" +
             "<span>" + esc(STORE.fmtSize(v.size)) + "</span>" +
