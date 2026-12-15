@@ -55,8 +55,9 @@ table privilege. Everything goes through the RPCs.
 - `tools/release.sh` skips `apps/` when it rewrites pages. If a future release script
   forgets that, the store helpers (`s7mirror`, `s7gate`, `s7lazy`) get injected into
   the private page and the share page and break both.
-- `app.css` is served with a 4 hour cache. When a style change has to land at once,
-  bump the `?v=` on the stylesheet link in both pages.
+- `app.css` and the page scripts are served with a 4 hour cache, and the `_headers`
+  rules do not cover `/apps/`. After any change to a CSS or JS file, bump the `?v=`
+  on its tag in both pages, or phones keep running the old copy for hours.
 - App names are often Latin. `.vname` and `#appName` carry `dir="auto"`, otherwise
   "7 Save Share" renders as "Save Share 7" inside the Arabic page.
 - Download URLs carry `?v=<upload time>`. Without it the Supabase CDN keeps serving a
