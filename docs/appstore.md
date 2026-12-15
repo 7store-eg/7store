@@ -25,8 +25,9 @@ link per build to whoever needs it.
 - **Database**: tables `appstore_config`, `appstore_apps`, `appstore_versions`,
   `appstore_upload_tickets`, `appstore_delete_tickets`, plus the RPCs
   `appstore_list`, `appstore_upload_start`, `appstore_upload_commit`,
-  `appstore_delete`, `appstore_rotate_key`, `appstore_share`. Applied from
-  `db/2026-12-15-appstore.sql`. Only the sha256 of the key is stored.
+  `appstore_delete`, `appstore_rotate_key`, `appstore_set_label`, `appstore_share`.
+  Applied from `db/2026-12-15-appstore*.sql` in that order. Only the sha256 of the
+  key is stored.
 - **Files**: Supabase Storage bucket `apps`, public for download, no list policy.
   A build sits at `<ticket>/<file name>` where the ticket is 24 random hex
   characters, so a path cannot be guessed from the list.
@@ -58,6 +59,10 @@ table privilege. Everything goes through the RPCs.
 - `app.css` and the page scripts are served with a 4 hour cache, and the `_headers`
   rules do not cover `/apps/`. After any change to a CSS or JS file, bump the `?v=`
   on its tag in both pages, or phones keep running the old copy for hours.
+- `platform` is the file type (`phone` / `pc`) and picks the install notes; `label`
+  is the free text the owner and the person downloading read (presets «نسخة تليفون»,
+  «نسخة كمبيوتر»، «نسخة تليفون بربط الكمبيوتر»). Renaming a build is
+  `appstore_set_label`, never a re-upload.
 - App names are often Latin. `.vname` and `#appName` carry `dir="auto"`, otherwise
   "7 Save Share" renders as "Save Share 7" inside the Arabic page.
 - Download URLs carry `?v=<upload time>`. Without it the Supabase CDN keeps serving a
@@ -65,4 +70,6 @@ table privilege. Everything goes through the RPCs.
 - The key lives in the URL fragment on purpose: fragments are never sent to a server
   and never appear in Cloudflare logs. A lost key cannot be recovered, only replaced
   from a page that still has one.
-- Storage is the store's own Supabase project: 1 GB free for both, 300 MB per file.
+- Storage is the store's own Supabase project: 1 GB free for both, and the free
+  plan caps a single object at **50 MB** no matter what the bucket says. Anything
+  bigger (the two 91 MB Electron installers) has to stay on its GitHub release.
