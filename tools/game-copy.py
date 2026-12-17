@@ -19,6 +19,7 @@ COPY = ROOT / 'tools' / 'game-copy.json'
 
 STYLE = """
 .s7gcopy{max-width:820px;margin:0 auto;padding:18px 18px 40px;color:#e8e2d2;font:16px/1.95 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;direction:rtl;text-align:right}
+.s7gcopy h1{font-size:20px;margin:6px 0 10px;color:#ffd34e}
 .s7gcopy h2{font-size:19px;margin:26px 0 8px;color:#ffd34e}
 .s7gcopy h3{font-size:16px;margin:18px 0 4px;color:#f2dfb5}
 .s7gcopy p,.s7gcopy li{color:#d9d3c4}
@@ -30,14 +31,19 @@ STYLE = """
 """
 
 
-def block(slug: str, g: dict) -> str:
+def block(slug: str, g: dict, related: list) -> str:
     faq = ''.join(
         f'<div class="faq"><h3>{q}</h3><p>{a}</p></div>' for q, a in g['faq']
     )
     points = ''.join(f'<li>{p}</li>' for p in g['how'])
+    rel = ''.join(
+        f'<a href="{r["href"]}">{r["text"]}</a>'
+        for r in related
+        if r.get('href', '').startswith('/g/') and r.get('text')
+    )
     return f"""<section class="s7gcopy" id="about-game" aria-label="عن شحن {g['name']}">
 <style>{STYLE}</style>
-<h2>شحن {g['name']} في مصر</h2>
+<h1>شحن {g['name']} في مصر</h1>
 <p>{g['about']}</p>
 
 <div class="box">
@@ -55,6 +61,8 @@ def block(slug: str, g: dict) -> str:
 {faq}
 
 <div class="links">
+<a href="/">كل الألعاب</a>
+{rel}
 <a href="/refund/">سياسة الاسترجاع</a>
 <a href="/contact/">تواصل معنا</a>
 <a href="/faq/">كل الأسئلة</a>
@@ -72,8 +80,15 @@ def main() -> int:
             print('skip (no page):', slug)
             continue
         html = page.read_text(encoding='utf8')
+        m = re.search(r'<script type="application/json" id="s7seo-data">(.*?)</script>', html, re.S)
+        related = []
+        if m:
+            try:
+                related = json.loads(m.group(1)).get('related') or []
+            except Exception:
+                related = []
         html = re.sub(r'<section class="s7gcopy"[\s\S]*?</section>\s*', '', html)
-        html = html.replace('</body>', block(slug, g) + '</body>')
+        html = html.replace('</body>', block(slug, g, related) + '</body>')
         page.write_text(html, encoding='utf8')
         written += 1
     print('game copy written into', written, 'pages')

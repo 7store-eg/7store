@@ -1,0 +1,230 @@
+[
+ {
+  "slug": "pubg-mobile",
+  "name": "ببجي موبايل"
+ },
+ {
+  "slug": "free-fire",
+  "name": "فري فاير"
+ },
+ {
+  "slug": "mobile-legends",
+  "name": "موبايل ليجندز"
+ },
+ {
+  "slug": "genshin",
+  "name": "جينشين إمباكت"
+ },
+ {
+  "slug": "roblox",
+  "name": "روبلوكس"
+ },
+ {
+  "slug": "valorant",
+  "name": "فالورانت"
+ },
+ {
+  "slug": "cod-mobile",
+  "name": "كول أوف ديوتي موبايل"
+ },
+ {
+  "slug": "clash-of-clans",
+  "name": "كلاش أوف كلانس"
+ },
+ {
+  "slug": "yalla-ludo",
+  "name": "يلا لودو"
+ },
+ {
+  "slug": "blood-strike",
+  "name": "بلود سترايك"
+ },
+ {
+  "slug": "8-ball-pool",
+  "name": "8 بول بول"
+ },
+ {
+  "slug": "bermuda",
+  "name": "برمودا"
+ },
+ {
+  "slug": "captain-tsubasa-dream-team",
+  "name": "كابتن تسوباسا: دريم تيم"
+ },
+ {
+  "slug": "ea-sports-fc-mobile",
+  "name": "إي إيه سبورتس إف سي موبايل"
+ },
+ {
+  "slug": "ludo-club",
+  "name": "لودو كلوب"
+ },
+ {
+  "slug": "modern-strike-online",
+  "name": "مودرن سترايك أونلاين"
+ },
+ {
+  "slug": "world-war-heroes",
+  "name": "وورلد وور هيروز"
+ },
+ {
+  "slug": "top-eleven",
+  "name": "توب إليفن"
+ },
+ {
+  "slug": "arena-breakout",
+  "name": "أرينا بريك أوت"
+ },
+ {
+  "slug": "diablo-immortal",
+  "name": "ديابلو إمورتال"
+ },
+ {
+  "slug": "honor-of-kings",
+  "name": "هونر أوف كينجز"
+ },
+ {
+  "slug": "league-of-legends",
+  "name": "ليج أوف ليجندز"
+ },
+ {
+  "slug": "league-of-legends-wild-rift",
+  "name": "وايلد ريفت"
+ },
+ {
+  "slug": "legends-of-runeterra",
+  "name": "ليجندز أوف رونيتيرا"
+ },
+ {
+  "slug": "maplestory-m",
+  "name": "مابل ستوري إم"
+ },
+ {
+  "slug": "reverse-1999",
+  "name": "ريفيرس 1999"
+ },
+ {
+  "slug": "thetan-arena",
+  "name": "ثيتان أرينا"
+ },
+ {
+  "slug": "mythic-dawn-13-megami",
+  "name": "ميثيك داون"
+ },
+ {
+  "slug": "starfall-fantasy-neverland",
+  "name": "ستارفول فانتازي"
+ },
+ {
+  "slug": "heaven-domain-rebirth",
+  "name": "هيفن دومين ريبرث"
+ },
+ {
+  "slug": "tamashi-rise-of-yokai",
+  "name": "تاماشي"
+ },
+ {
+  "slug": "maple-haven-city-rush",
+  "name": "مابل هيفن"
+ },
+ {
+  "slug": "banishers-faiths-entwined",
+  "name": "بانيشرز"
+ },
+ {
+  "slug": "cooking-adventure",
+  "name": "كوكينج أدفنشر"
+ },
+ {
+  "slug": "culinary-tour",
+  "name": "كوليناري تور"
+ },
+ {
+  "slug": "westward-adventure",
+  "name": "ويستوارد أدفنشر"
+ },
+ {
+  "slug": "carrom-gold",
+  "name": "كاروم جولد"
+ },
+ {
+  "slug": "teen-patti-gold",
+  "name": "تين باتي جولد"
+ },
+ {
+  "slug": "mafia42-mafia-party-game",
+  "name": "مافيا 42"
+ },
+ {
+  "slug": "zepeto",
+  "name": "زيب تو"
+ },
+ {
+  "slug": "poppo-live",
+  "name": "بوبو لايف"
+ },
+ {
+  "slug": "chamet",
+  "name": "شاميت"
+ },
+ {
+  "slug": "mico-make-friends-live-chat-mena",
+  "name": "ميكو"
+ },
+ {
+  "slug": "meyo",
+  "name": "ميو"
+ },
+ {
+  "slug": "linky",
+  "name": "لينكي"
+ },
+ {
+  "slug": "amar-chat--real-friend",
+  "name": "أمار"
+ },
+ {
+  "slug": "xena-live--group-voice-chat",
+  "name": "زينا لايف"
+ },
+ {
+  "slug": "yoho-group-voice-chat",
+  "name": "يوهو"
+ },
+ {
+  "slug": "sugo",
+  "name": "سوجو"
+ },
+ {
+  "slug": "sugo-mena",
+  "name": "سوجو الشرق الأوسط"
+ },
+ {
+  "slug": "yalla-live",
+  "name": "يلا لايف"
+ },
+ {
+  "slug": "amazoneg-gift-cards",
+  "name": "بطاقات أمازون مصر"
+ },
+ {
+  "slug": "playstation-store-us",
+  "name": "بطاقات بلايستيشن (أمريكا)"
+ },
+ {
+  "slug": "playstation-vouchers-uae",
+  "name": "بطاقات بلايستيشن (الإمارات)"
+ },
+ {
+  "slug": "uber",
+  "name": "أوبر"
+ },
+ {
+  "slug": "turbo-vpn",
+  "name": "تيربو VPN"
+ },
+ {
+  "slug": "bookbot-phonics-books-for-kids",
+  "name": "بوكبوت"
+ }
+]

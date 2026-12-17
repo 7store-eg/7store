@@ -22,6 +22,7 @@ cd "$ROOT"
 # tree and nothing is reset. Keep edits in the files; they survive a release.
 echo "1/5 using the pages in the working tree (no reset to a base commit)"
 python3 tools/game-copy.py >/dev/null 2>&1 || true
+python3 tools/seo-home.py >/dev/null 2>&1 || true
 
 echo "2/5 pointing pages at bundles that exist and wiring the helpers"
 python3 - "$BUILD" <<'PY'
