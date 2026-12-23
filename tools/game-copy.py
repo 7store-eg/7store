@@ -16,6 +16,7 @@ import sys
 
 ROOT = pathlib.Path('.')
 COPY = ROOT / 'tools' / 'game-copy.json'
+GUIDES_FILE = ROOT / 'tools' / 'game-guides.html'
 
 STYLE = """
 .s7gcopy{max-width:820px;margin:0 auto;padding:18px 18px 40px;color:#e8e2d2;font:16px/1.95 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;direction:rtl;text-align:right}
@@ -31,6 +32,22 @@ STYLE = """
 """
 
 
+def load_guides() -> dict:
+    """مقالات المحتوى الطويلة لكل لعبة، مفصولة بتعليق <!-- ===== slug ===== -->."""
+    if not GUIDES_FILE.exists():
+        return {}
+    text = GUIDES_FILE.read_text(encoding='utf8')
+    out = {}
+    for m in re.finditer(r'<!--\s*=====\s*([a-z0-9-]+)\s*=====\s*-->(.*?)(?=<!--\s*=====|\Z)', text, re.S):
+        body = m.group(2).strip()
+        if body:
+            out[m.group(1)] = body
+    return out
+
+
+GUIDES = {}
+
+
 def block(slug: str, g: dict, related: list) -> str:
     faq = ''.join(
         f'<div class="faq"><h3>{q}</h3><p>{a}</p></div>' for q, a in g['faq']
@@ -41,6 +58,22 @@ def block(slug: str, g: dict, related: list) -> str:
         for r in related
         if r.get('href', '').startswith('/g/') and r.get('text')
     )
+    guide = GUIDES.get(slug)
+    if guide:
+        return f"""<section class="s7gcopy" id="about-game" aria-label="عن شحن {g['name']}">
+<style>{STYLE}</style>
+{guide}
+
+<div class="links">
+<a href="/">كل الألعاب</a>
+{rel}
+<a href="/refund/">سياسة الاسترجاع</a>
+<a href="/contact/">تواصل معنا</a>
+<a href="/faq/">كل الأسئلة</a>
+<a href="/guides/">الأدلة</a>
+</div>
+</section>
+"""
     return f"""<section class="s7gcopy" id="about-game" aria-label="عن شحن {g['name']}">
 <style>{STYLE}</style>
 <h1>شحن {g['name']} في مصر</h1>
@@ -72,6 +105,8 @@ def block(slug: str, g: dict, related: list) -> str:
 
 
 def main() -> int:
+    global GUIDES
+    GUIDES = load_guides()
     data = json.loads(COPY.read_text(encoding='utf8'))
     written = 0
     for slug, g in data.items():
@@ -91,7 +126,7 @@ def main() -> int:
         html = html.replace('</body>', block(slug, g, related) + '</body>')
         page.write_text(html, encoding='utf8')
         written += 1
-    print('game copy written into', written, 'pages')
+    print('game copy written into', written, 'pages,', len(GUIDES), 'with guide content')
     return 0
 
 

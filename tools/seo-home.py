@@ -77,6 +77,7 @@ def block(games: list) -> str:
 <a href="/about/">عن المتجر</a>
 <a href="/how-it-works/">طريقة الطلب</a>
 <a href="/games/">الألعاب</a>
+<a href="/guides/">الأدلة</a>
 <a href="/faq/">الأسئلة الشائعة</a>
 <a href="/contact/">تواصل معنا</a>
 <a href="/refund/">سياسة الاسترجاع</a>
