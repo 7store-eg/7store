@@ -28,4 +28,7 @@
 <url><loc>https://7store.dpdns.org/g/zepeto/</loc><lastmod>2026-12-11</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
 <url><loc>https://7store.dpdns.org/refund/</loc><lastmod>2026-12-14</lastmod><changefreq>yearly</changefreq><priority>0.4</priority></url>
 <url><loc>https://7store.dpdns.org/contact/</loc><lastmod>2026-12-14</lastmod><changefreq>yearly</changefreq><priority>0.4</priority></url>
+  <url><loc>https://7store.dpdns.org/games/</loc><lastmod>2026-12-23</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://7store.dpdns.org/about/</loc><lastmod>2026-12-23</lastmod><changefreq>monthly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://7store.dpdns.org/how-it-works/</loc><lastmod>2026-12-23</lastmod><changefreq>monthly</changefreq><priority>0.5</priority></url>
 </urlset>

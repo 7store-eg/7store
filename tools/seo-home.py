@@ -19,6 +19,7 @@ import sys
 ROOT = pathlib.Path('.')
 GAMES = ROOT / 'tools' / 'home-games.json'
 HOME = ROOT / 'index.html'
+INTRO = ROOT / 'tools' / 'home-intro.html'
 
 START = '<!--s7home-->'
 END = '<!--/s7home-->'
@@ -35,7 +36,15 @@ STYLE = """
 .s7hcopy .games a{display:block;padding:10px 12px;border:1px solid #2a2d36;border-radius:11px;color:#e8e2d2;text-decoration:none;font-weight:700;background:#111318}
 .s7hcopy .links{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
 .s7hcopy .links a{display:inline-block;padding:10px 14px;border:1px solid #2a2d36;border-radius:11px;color:#e8e2d2;text-decoration:none;font-weight:700}
+.s7hcopy .s7-home-about{border-top:1px solid #2a2d36;margin-top:26px;padding-top:6px}
+.s7hcopy .s7-home-about a{color:#ffd34e}
 """
+
+
+def intro_html() -> str:
+    if not INTRO.exists():
+        return ''
+    return INTRO.read_text(encoding='utf8').strip() + '\n\n'
 
 
 def block(games: list) -> str:
@@ -61,10 +70,13 @@ def block(games: list) -> str:
 <h2>الألعاب المتاحة للشحن</h2>
 <ul class="games">{items}</ul>
 
-<h2>أسعار الشحن ووقت التنفيذ</h2>
+{intro_html()}<h2>أسعار الشحن ووقت التنفيذ</h2>
 <p>السعر اللي بيظهر في صفحة اللعبة هو السعر النهائي قبل الدفع، وبيتحدّث مع سعر الشحن الرسمي. أول ما التحويل يتأكد، الشحن غالباً بيتنفّذ في أقل من ساعة؛ ولو الدفع اتأكد بعد 8 بالليل، الطلب بيتنفّذ أول الصبح. كل الشحن على آي دي اللاعب نفسه، ومفيش طلب لكلمة سر أو بيانات دخول في أي وقت.</p>
 
 <div class="links">
+<a href="/about/">عن المتجر</a>
+<a href="/how-it-works/">طريقة الطلب</a>
+<a href="/games/">الألعاب</a>
 <a href="/faq/">الأسئلة الشائعة</a>
 <a href="/contact/">تواصل معنا</a>
 <a href="/refund/">سياسة الاسترجاع</a>
