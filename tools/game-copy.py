@@ -60,6 +60,8 @@ def block(slug: str, g: dict, related: list) -> str:
     )
     guide = GUIDES.get(slug)
     if guide:
+        # أول عنوان في المقال هو عنوان الصفحة: h2 -> h1 (الصفحة لازم يبقى فيها h1 في الـHTML نفسه)
+        guide = re.sub(r'<h2>(.*?)</h2>', r'<h1>\1</h1>', guide, count=1, flags=re.S)
         return f"""<section class="s7gcopy" id="about-game" aria-label="عن شحن {g['name']}">
 <style>{STYLE}</style>
 {guide}
