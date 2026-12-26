@@ -4,6 +4,8 @@ var STORE = (function () {
   var SB_KEY = "sb_publishable_zg1pd7on5tF3nU_rcrrZLA_uqDp_1oZ";
   var BUCKET = "apps";
   var MAX_BYTES = 50 * 1024 * 1024; /* سقف التخزين المجاني 50 ميجا للملف */
+  var PART_BYTES = 19 * 1024 * 1024; /* حجم الجزء في الرفع المجزأ */
+  var CHUNK_OVER = 45 * 1024 * 1024; /* فوق كده الملف بيتقسم أجزاء */
 
   function headers(extra) {
     var h = { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY };
@@ -152,6 +154,6 @@ var STORE = (function () {
   return {
     rpc: rpc, upload: upload, del: del, publicUrl: publicUrl, shareUrl: shareUrl, download: download,
     privateUrl: privateUrl, fmtSize: fmtSize, fmtDate: fmtDate, copy: copy,
-    toast: toast, basePath: basePath, MAX_BYTES: MAX_BYTES
+    toast: toast, basePath: basePath, MAX_BYTES: MAX_BYTES, PART_BYTES: PART_BYTES, CHUNK_OVER: CHUNK_OVER
   };
 })();
