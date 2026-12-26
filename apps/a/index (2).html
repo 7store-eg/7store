@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive,nosnippet,noimageindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#08080a">
+<title>تحميل التطبيق</title>
+<link rel="stylesheet" href="../app.css?v=6">
+</head>
+<body>
+<div class="share">
+  <div id="loading" class="loading">
+    <div class="spin"></div>
+    بنجهز اللينك…
+  </div>
+
+  <div class="card share-card" id="card" hidden>
+    <div id="icoWrap"></div>
+    <h1 id="appName" dir="auto">—</h1>
+    <div class="vline">الإصدار <span id="ver">—</span></div>
+    <div class="platbig" id="platBadge"></div>
+    <div class="stats">
+      <span id="size">—</span>
+      <span id="date">—</span>
+    </div>
+    <a class="dl" id="dl" href="#">تحميل التطبيق</a>
+    <div class="notes" id="notesPhone" hidden>
+      <h2>طريقة التثبيت على الأندرويد</h2>
+      <ol>
+        <li>اضغط «تحميل التطبيق» واستنى الملف ينزل خالص.</li>
+        <li>افتح الملف من الإشعار أو من مجلد التنزيلات.</li>
+        <li>لو ظهرت رسالة إن التثبيت من مصدر غير معروف، اختار «السماح» أو «تثبيت على أي حال».</li>
+        <li>اضغط «تثبيت» واستنى ثانية، وبعدها افتح التطبيق.</li>
+      </ol>
+      <div class="hint" style="margin-top:8px">لو الملف مش بيفتح، اتأكد إن التحميل كمل لآخره وجرب تاني.</div>
+    </div>
+
+    <div class="notes" id="notesPc" hidden>
+      <h2>طريقة التشغيل على الكمبيوتر</h2>
+      <ol>
+        <li>نزّل الملف واستنى التحميل يخلص، وبعدها افتحه من مجلد التنزيلات.</li>
+        <li>لو المتصفح قال إن الملف ممكن يكون خطر، اختار «الاحتفاظ» (Keep) وبعدها «الاحتفاظ على أي حال».</li>
+        <li>لو ظهرت نافذة «Windows protected your PC»، اضغط «More info» وبعدها «Run anyway».</li>
+        <li>كمّل التثبيت العادي، وبعدها افتح البرنامج من سطح المكتب.</li>
+      </ol>
+      <div class="hint" style="margin-top:8px">البرنامج مش موقّع رقميًا، فالرسايل دي طبيعية. لو Windows شاله لوحده، شغّل الملف تاني واختار السماح.</div>
+    </div>
+  </div>
+
+  <div class="card" id="fail" hidden style="text-align:center">
+    <div style="font-size:26px;margin-bottom:6px">🔗</div>
+    <h1 style="font-size:17px">اللينك مش مظبوط</h1>
+    <p class="sub">النسخة دي مش موجودة أو اتشالت. اطلب لينك جديد من اللي بعتلك التطبيق.</p>
+  </div>
+
+  <div class="foot" id="foot"></div>
+</div>
+
+<script src="../config.js?v=7"></script>
+<script src="share.js?v=7"></script>
+</body>
+</html>
