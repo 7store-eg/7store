@@ -40,8 +40,48 @@
     $("date").textContent = STORE.fmtDate(r.created_at);
 
     var dl = $("dl");
-    dl.href = STORE.publicUrl(r.file_path, Date.parse(r.created_at) || "1");
-    dl.setAttribute("download", r.file_name || "app.apk");
+    var fileName = r.file_name || "app.apk";
+    dl.setAttribute("download", fileName);
+    if (r.parts && r.parts.length) {
+      dl.href = "#";
+      var busy = false;
+      dl.addEventListener("click", function (e) {
+        if (dl.dataset.ready === "1") return;
+        e.preventDefault();
+        if (busy) return;
+        busy = true;
+        var label = dl.textContent;
+        dl.textContent = "0/" + r.parts.length;
+        var bufs = [], i = 0;
+        function step() {
+          if (i >= r.parts.length) {
+            var blob = new Blob(bufs, { type: "application/octet-stream" });
+            dl.href = URL.createObjectURL(blob);
+            dl.dataset.ready = "1";
+            dl.textContent = label;
+            busy = false;
+            dl.click();
+            return;
+          }
+          fetch(STORE.publicUrl(r.parts[i])).then(function (res) {
+            if (!res.ok) throw new Error("part " + res.status);
+            return res.arrayBuffer();
+          }).then(function (ab) {
+            bufs.push(ab);
+            i++;
+            dl.textContent = i + "/" + r.parts.length;
+            step();
+          }).catch(function () {
+            dl.textContent = label;
+            busy = false;
+            alert("التحميل وقع في النص، جرب تاني");
+          });
+        }
+        step();
+      });
+    } else {
+      dl.href = STORE.publicUrl(r.file_path, Date.parse(r.created_at) || "1");
+    }
 
     document.title = (r.app || "تطبيق") + " — تحميل";
     $("loading").hidden = true;
