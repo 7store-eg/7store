@@ -260,7 +260,10 @@
     if (!app) return STORE.toast("اكتب اسم التطبيق");
     if (!ver) return STORE.toast("اكتب رقم الإصدار");
     if (!file) return STORE.toast("اختار ملف التطبيق");
-    if (file.size > STORE.MAX_BYTES) return STORE.toast("الملف أكبر من 50 ميجا، ده سقف التخزين المجاني");
+    if (file.size > STORE.CHUNK_OVER) {
+      if (pShowParts) { pShowParts(); }
+      return STORE.toast("الملف أكبر من الحد — استخدم رفع الأجزاء تحت");
+    }
 
     var prev = latest[app];
     if (prev && !confirmedReplace) {
@@ -372,7 +375,103 @@
     if (e.key === "Enter") { e.preventDefault(); $("keyGo").click(); }
   });
 
+  /* ---------------------------------------------------------- رفع على أجزاء (ملفات كبيرة) */
+  var PKEY = "appstore.parts.session";
+  var pBox = null, pInfo = null, pShowParts = null;
+
+  function pSess() { try { return JSON.parse(localStorage.getItem(PKEY) || "null"); } catch (e) { return null; } }
+  function pSet(s) { try { if (s) localStorage.setItem(PKEY, JSON.stringify(s)); else localStorage.removeItem(PKEY); } catch (e) {} }
+  function pPad(n) { return (n < 10 ? "0" : "") + n; }
+
+  function pRender() {
+    if (!pInfo) return;
+    var s = pSess();
+    if (!s) { pInfo.innerHTML = '<span class="mut">مفيش جلسة مفتوحة</span>'; return; }
+    pInfo.innerHTML = '<b>' + esc(s.app) + " v" + esc(s.ver) + '</b> — ' + esc(s.fileName) +
+      '<br>أجزاء مرفوعة: <b>' + s.parts.length + '</b> · الحجم الكلي: ' + STORE.fmtSize(s.size) +
+      '<br><span class="mut" style="font-size:11px;word-break:break-all">' + esc(s.ticket) + '</span>';
+  }
+
+  function pUploadParts(files) {
+    var s = pSess();
+    if (!s) return STORE.toast("ابدأ جلسة الأول");
+    var list = Array.prototype.slice.call(files || []);
+    if (!list.length) return;
+    var i = 0;
+    function next() {
+      if (i >= list.length) { pRender(); return STORE.toast("خلصت الأجزاء"); }
+      var f = list[i++];
+      var path = s.ticket + "/part" + pPad(s.parts.length);
+      STORE.upload(path, f, function () {}).then(function () {
+        s = pSess() || s;
+        s.parts.push(path);
+        pSet(s);
+        pRender();
+        next();
+      }).catch(function (err) {
+        console.error(err);
+        STORE.toast("جزء فشل: " + (err && err.message ? err.message : "خطأ"));
+      });
+    }
+    next();
+  }
+
+  function pStart() {
+    var app = $("pApp").value.trim(), ver = $("pVer").value.trim(),
+        name = $("pName").value.trim(), size = Number($("pSize").value || 0);
+    if (!app || !ver || !name) return STORE.toast("اكتب اسم التطبيق والإصدار واسم الملف");
+    STORE.rpc("appstore_upload_start", { p_key: key, p_app: app, p_version: ver, p_file_name: name, p_label: "" })
+      .then(function (st) {
+        if (!st || !st.ok) throw new Error(st && st.error);
+        pSet({ ticket: st.ticket, app: app, ver: ver, fileName: st.path.split("/").pop(), size: size, parts: [] });
+        pRender();
+        STORE.toast("الجلسة اتفتحت");
+      }).catch(function () { STORE.toast("مش عرفت أفتح جلسة"); });
+  }
+
+  function pCommit() {
+    var s = pSess();
+    if (!s || !s.parts.length) return STORE.toast("مفيش أجزاء");
+    if (!confirm("اقفل النسخة؟ " + s.parts.length + " جزء، " + STORE.fmtSize(s.size))) return;
+    STORE.rpc("appstore_upload_commit_parts", { p_key: key, p_ticket: s.ticket, p_size: s.size, p_parts: s.parts, p_icon_path: null })
+      .then(function (r) {
+        if (!r || !r.ok) throw new Error(r && r.error);
+        (r.removed || []).forEach(function (path) { STORE.del(path).catch(function () {}); });
+        pSet(null); pRender();
+        STORE.toast("النسخة اتحفظت");
+        return open(key);
+      }).catch(function (e) { console.error(e); STORE.toast("مش عرفت أقفل النسخة"); });
+  }
+
+  function pBuild() {
+    var host = panel;
+    if (!host) return;
+    pBox = document.createElement("section");
+    pBox.className = "ver";
+    pBox.style.cssText = "padding:12px;margin:12px 0;border:1px dashed #8884;border-radius:12px";
+    pBox.innerHTML =
+      '<div style="font-weight:700;margin-bottom:6px">رفع على أجزاء — للملفات الكبيرة</div>' +
+      '<div id="pInfo" style="font-size:12px;margin-bottom:8px"></div>' +
+      '<div style="display:grid;gap:6px;grid-template-columns:1fr 1fr">' +
+      '<input id="pApp" placeholder="اسم التطبيق"><input id="pVer" placeholder="الإصدار">' +
+      '<input id="pName" placeholder="اسم الملف الأصلي"><input id="pSize" placeholder="الحجم الكلي بالبايت">' +
+      '</div>' +
+      '<div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap">' +
+      '<button id="pStart" type="button">ابدأ جلسة</button>' +
+      '<label style="border:1px solid #8886;border-radius:8px;padding:6px 10px;cursor:pointer">اختار أجزاء<input id="pFiles" type="file" multiple hidden></label>' +
+      '<button id="pCommit" type="button">اقفل النسخة</button>' +
+      '</div>';
+    host.appendChild(pBox);
+    pInfo = $("pInfo");
+    $("pStart").addEventListener("click", pStart);
+    $("pCommit").addEventListener("click", pCommit);
+    $("pFiles").addEventListener("change", function (e) { pUploadParts(e.target.files); e.target.value = ""; });
+    pShowParts = function () { pBox.scrollIntoView({ behavior: "smooth", block: "center" }); };
+    pRender();
+  }
+
   /* ---------------------------------------------------------- البدء */
+
 
   var k = keyFromUrl();
   if (k) {
