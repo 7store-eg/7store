@@ -41,6 +41,7 @@
       if (!r || !r.ok) { key = null; showGate("الكود مش مظبوط."); return; }
       gate.hidden = true;
       panel.hidden = false;
+      if (!pBox) { try { pBuild(); } catch (e) { console.error(e); } }
       $("gateErr").textContent = "";
       items = r.items || [];
       render();
@@ -420,7 +421,7 @@
     var app = $("pApp").value.trim(), ver = $("pVer").value.trim(),
         name = $("pName").value.trim(), size = Number($("pSize").value || 0);
     if (!app || !ver || !name) return STORE.toast("اكتب اسم التطبيق والإصدار واسم الملف");
-    STORE.rpc("appstore_upload_start", { p_key: key, p_app: app, p_version: ver, p_file_name: name, p_label: "" })
+    STORE.rpc("appstore_upload_start", { p_key: key, p_app: app, p_version: ver, p_file_name: name, p_platform: (/\.(exe|msi|zip)$/i.test(name) ? "pc" : "phone"), p_label: "" })
       .then(function (st) {
         if (!st || !st.ok) throw new Error(st && st.error);
         pSet({ ticket: st.ticket, app: app, ver: ver, fileName: st.path.split("/").pop(), size: size, parts: [] });
