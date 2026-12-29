@@ -8,6 +8,8 @@
   var SEG = "7sto" + "re";
   var BASE = (location.pathname.split("/")[1] || "") === SEG ? "/" + SEG : "";
   var done = false;
+  var mode = "email";
+  try { var m0 = sessionStorage.getItem("s7su_mode"); if (m0 === "phone" || m0 === "email") mode = m0; } catch (e) {}
 
   function norm(p) {
     var d = String(p || "").replace(/[^0-9]/g, "");
@@ -165,6 +167,54 @@
     return wrap;
   }
 
+  function tabsBar() {
+    var bar = el("div", "display:flex;gap:8px;margin:0 0 12px;");
+    bar.id = "s7su-tabs";
+    ["phone", "email"].forEach(function (k) {
+      var b = el("button", "flex:1;padding:10px 12px;border-radius:10px;border:1px solid var(--line,#d1d5db);background:var(--bg,#fff);color:var(--txt,#111);font:inherit;font-weight:700;cursor:pointer;");
+      b.type = "button";
+      b.setAttribute("data-s7su-tab", k);
+      b.textContent = k === "phone" ? L("موبايل", "Phone") : L("إيميل", "Email");
+      b.addEventListener("click", function () { setMode(k); });
+      bar.appendChild(b);
+    });
+    return bar;
+  }
+
+  function paintTabs() {
+    var bar = document.getElementById("s7su-tabs");
+    if (!bar) return;
+    [].slice.call(bar.querySelectorAll("button")).forEach(function (b) {
+      var on = b.getAttribute("data-s7su-tab") === mode;
+      b.textContent = b.getAttribute("data-s7su-tab") === "phone" ? L("موبايل", "Phone") : L("إيميل", "Email");
+      b.style.background = on ? "var(--brand,#2563eb)" : "var(--bg,#fff)";
+      b.style.color = on ? "#fff" : "var(--txt,#111)";
+    });
+  }
+
+  function applyMode() {
+    var card = document.getElementById("s7signup-card");
+    var bar = document.getElementById("s7su-tabs");
+    if (!card || !bar) return;
+    var box = bar.parentElement;
+    if (!box) return;
+    var g = document.getElementById("s7google-btn");
+    if (g && g.parentElement !== box) box.appendChild(g);
+    card.style.display = mode === "phone" ? "" : "none";
+    [].slice.call(box.children).forEach(function (n) {
+      if (n === bar || n === card) return;
+      if (n === g) return;
+      n.style.display = mode === "phone" ? "none" : "";
+    });
+    paintTabs();
+  }
+
+  function setMode(k) {
+    mode = k;
+    try { sessionStorage.setItem("s7su_mode", k); } catch (e) {}
+    applyMode();
+  }
+
   function tryInject() {
     if (document.getElementById("s7signup-card")) return;
     var cands = [].slice.call(document.querySelectorAll("button")).filter(function (b) {
@@ -187,8 +237,10 @@
     var first = box.querySelector("input");
     var anchor = first;
     while (anchor && anchor.parentElement !== box) anchor = anchor.parentElement;
-    if (anchor) box.insertBefore(card, anchor);
-    else box.appendChild(card);
+    var bar = tabsBar();
+    if (anchor) { box.insertBefore(bar, anchor); box.insertBefore(card, anchor); }
+    else { box.appendChild(bar); box.appendChild(card); }
+    applyMode();
     done = true;
   }
 
@@ -206,7 +258,7 @@
     if (b) b.textContent = L("إنشاء الحساب", "Create account");
   }
 
-  function tick() { tryInject(); injectGoogle(); applyCardLang(); }
+  function tick() { tryInject(); injectGoogle(); applyCardLang(); applyMode(); }
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", function () { setInterval(tick, 700); });
   } else {
