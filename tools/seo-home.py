@@ -47,11 +47,36 @@ def intro_html() -> str:
     return INTRO.read_text(encoding='utf8').strip() + '\n\n'
 
 
+GUIDES = ROOT / 'guides'
+GUIDE_ORDER = ['player-id-guide', 'id-vs-login', 'payment-methods-egypt',
+               'choose-package', 'common-mistakes', 'account-safety']
+
+
+def guide_links() -> list:
+    """(slug, عنوان) لكل صفحة دليل موجودة، بترتيب مفيد للزائر."""
+    found = {}
+    for p in sorted(GUIDES.glob('*/index.html')):
+        t = p.read_text(encoding='utf8')
+        h1 = re.search(r'<h1[^>]*>(.*?)</h1>', t, re.S)
+        name = re.sub(r'<[^>]+>', '', h1.group(1)).strip() if h1 else p.parent.name
+        found[p.parent.name] = name
+    ordered = [(s, found.pop(s)) for s in GUIDE_ORDER if s in found]
+    ordered += sorted(found.items())
+    return ordered
+
+
 def block(games: list) -> str:
     items = ''.join(
         f'<li><a href="/g/{g["slug"]}/">{g["name"]}</a></li>' for g in games
     )
     count = len(games)
+    guides = ''.join(
+        f'<li><a href="/guides/{slug}/">{name}</a></li>' for slug, name in guide_links()
+    )
+    guides_block = (
+        '<h2>أدلة الشراء والدفع</h2>\n'
+        f'<ul class="games">{guides}</ul>\n' if guides else ''
+    )
     return f"""{START}
 <section class="s7hcopy" id="home-games" aria-label="عن 7 ستور">
 <style>{STYLE}</style>
@@ -69,6 +94,8 @@ def block(games: list) -> str:
 
 <h2>الألعاب المتاحة للشحن</h2>
 <ul class="games">{items}</ul>
+
+{guides_block}
 
 {intro_html()}<h2>أسعار الشحن ووقت التنفيذ</h2>
 <p>السعر اللي بيظهر في صفحة اللعبة هو السعر النهائي قبل الدفع، وبيتحدّث مع سعر الشحن الرسمي. أول ما التحويل يتأكد، الشحن غالباً بيتنفّذ في أقل من ساعة؛ ولو الدفع اتأكد بعد 8 بالليل، الطلب بيتنفّذ أول الصبح. كل الشحن على آي دي اللاعب نفسه، ومفيش طلب لكلمة سر أو بيانات دخول في أي وقت.</p>
