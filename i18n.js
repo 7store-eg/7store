@@ -21,7 +21,14 @@
     [/^منذ (\d+) يوم$/, '$1 days ago'],
     [/^(\d+) باقات?$/, '$1 packages'],
     [/^(\d+) د$/, '$1 min'],
-    [/^اختار باقة (.+)$/, function (m, g) { return 'Choose a package: ' + (D[g] || g) }]
+    [/^اختار باقة (.+)$/, function (m, g) { return 'Choose a package: ' + (D[g] || g) }],
+    [/^(\d+) طلب مطابق\.\s*إجمالي الطلبات المكتملة: ([\d.,]+)\s*(?:EGP|ج\.م)?$/, function (m, a, b) { return a + ' matching orders. Total completed orders: ' + b + ' EGP' }],
+    [/الإيميل أو كلمة السر غلط/, 'Wrong email or password'],
+    [/^ألعاب$/, 'Games'],
+    [/^(\d+) منتج$/, '$1 products'],
+    [/إعدادات الإشعارات/, 'Notification settings'],
+    [/^(\d+) طلب$/, '$1 orders'],
+    [/^(\d+) باقة$/, '$1 packages']
   ]
   function load(cb) {
     if (D) return cb()
